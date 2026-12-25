@@ -52,11 +52,14 @@ func _linear_copy(ctx : LoomData.EvaluationContext, in_data : LoomData.Data) -> 
 
 	if settings.generate_copy_id.strip_edges() != "":
 		var ids := PackedInt32Array()
-		ids.resize(copies * per_copy)
-		for n in range(1, copies):
-			var first : int = n * per_copy
-			for at in range(first, first + per_copy):
-				ids[at] = n
+		if LoomAccel.has_kernels():
+			ids = ClassDB.class_call_static(&"LoomKernels", &"block_ids", copies, per_copy)
+		else:
+			ids.resize(copies * per_copy)
+			for n in range(1, copies):
+				var first : int = n * per_copy
+				for at in range(first, first + per_copy):
+					ids[at] = n
 		out_data.registerStream(settings.generate_copy_id, ids)
 	return out_data
 
@@ -82,6 +85,20 @@ func _offset_copies(ctx : LoomData.EvaluationContext, out_data : LoomData.Data, 
 	if write_quats:
 		for n in copies:
 			turns.append(offsets[n].basis.get_rotation_quaternion())
+
+	if LoomAccel.has_kernels():
+		var turn_values := PackedVector4Array()
+		for turn in turns:
+			turn_values.append(LoomData.quatToVec4(turn))
+		var moved_points : Array = ClassDB.class_call_static(&"LoomKernels", &"offset_copies", placements.positions, placements.eulers, placements.sizes,
+			placements.quats if placements.use_quats else PackedVector4Array(), offsets, turn_values, write_eulers, write_quats)
+		if moved_points.size() == 3:
+			out_data.streams[LoomData.AttrPosition].container = moved_points[0]
+			if write_eulers:
+				out_data.streams[LoomData.AttrRotation].container = moved_points[1]
+			if write_quats:
+				out_data.streams[LoomData.AttrRotationQuat].container = moved_points[2]
+			return
 
 	for j in per_copy:
 		var placed := placements.atIndex(j)
@@ -165,9 +182,14 @@ func _source_to_targets_copy(source_data : LoomData.Data, targets_data : LoomDat
 		target_seeds = null
 
 	var selected_source := PackedInt32Array()
-	selected_source.resize(target_size)
-	for i in range(target_size):
-		selected_source[i] = _pick_source_index(i, source_size, target_seeds[i] if target_seeds != null else 0, target_seeds != null)
+	if LoomAccel.has_kernels() and (target_seeds == null or target_seeds is PackedInt32Array):
+		selected_source = ClassDB.class_call_static(&"LoomKernels", &"copy_source_picks", target_size, source_size,
+			settings.source_selection == LoomCopyNodeSettings.eSourceSelection.RandomDeterministic,
+			target_seeds if target_seeds != null else PackedInt32Array(), target_seeds != null, effective_seed())
+	if selected_source.size() != target_size:
+		selected_source.resize(target_size)
+		for i in range(target_size):
+			selected_source[i] = _pick_source_index(i, source_size, target_seeds[i] if target_seeds != null else 0, target_seeds != null)
 
 	var out_data = source_data.filter(selected_source)
 	_apply_attribute_inheritance(out_data, targets_data, settings.attribute_inheritance)
@@ -180,34 +202,44 @@ func _source_to_targets_copy(source_data : LoomData.Data, targets_data : LoomDat
 		var out_rot = out_data.getVector3Container(LoomData.AttrRotation)
 		var out_size = out_data.getVector3Container(LoomData.AttrSize)
 
-		for i in range(target_size):
-			var src_idx = selected_source[i]
-			var src_tr = source_trs.atIndex(src_idx)
-			var tgt_tr = target_trs.atIndex(i)
+		var placed_copies : Array = []
+		if LoomAccel.has_kernels() and out_pos.size() == target_size and out_rot.size() == target_size and out_size.size() == target_size:
+			placed_copies = ClassDB.class_call_static(&"LoomKernels", &"place_copies", source_trs.positions, source_trs.eulers, source_trs.sizes, source_trs.quats if source_trs.use_quats else PackedVector4Array(),
+				target_trs.positions, target_trs.eulers, target_trs.sizes, target_trs.quats if target_trs.use_quats else PackedVector4Array(),
+				selected_source, settings.combine_source_with_target_transform, out_size, settings.inherit_target_scale)
+		if placed_copies.size() == 3:
+			out_data.streams[LoomData.AttrPosition].container = placed_copies[0]
+			out_data.streams[LoomData.AttrRotation].container = placed_copies[1]
+			out_data.streams[LoomData.AttrSize].container = placed_copies[2]
+		else:
+			for i in range(target_size):
+				var src_idx = selected_source[i]
+				var src_tr = source_trs.atIndex(src_idx)
+				var tgt_tr = target_trs.atIndex(i)
 
-			var final_tr : Transform3D
-			if settings.combine_source_with_target_transform:
-				final_tr = tgt_tr * src_tr
-			else:
-				final_tr = tgt_tr
+				var final_tr : Transform3D
+				if settings.combine_source_with_target_transform:
+					final_tr = tgt_tr * src_tr
+				else:
+					final_tr = tgt_tr
 
-			out_pos[i] = final_tr.origin
-			out_rot[i] = LoomData.basisToEuler(final_tr.basis)
-			if settings.inherit_target_scale:
-				out_size[i] = target_trs.sizes[i]
+				out_pos[i] = final_tr.origin
+				out_rot[i] = LoomData.basisToEuler(final_tr.basis)
+				if settings.inherit_target_scale:
+					out_size[i] = target_trs.sizes[i]
 
 	if settings.generate_copy_id.strip_edges() != "":
-		var copy_ids := PackedInt32Array()
-		copy_ids.resize(target_size)
-		for i in range(target_size):
-			copy_ids[i] = selected_source[i]
+		var copy_ids := selected_source.duplicate()
 		out_data.registerStream(settings.generate_copy_id, copy_ids, LoomData.DataType.Int)
 
 	if settings.write_target_index_attribute.strip_edges() != "":
 		var target_ids := PackedInt32Array()
-		target_ids.resize(target_size)
-		for i in range(target_size):
-			target_ids[i] = i
+		if LoomAccel.has_kernels():
+			target_ids = ClassDB.class_call_static(&"LoomKernels", &"index_range", target_size)
+		else:
+			target_ids.resize(target_size)
+			for i in range(target_size):
+				target_ids[i] = i
 		out_data.registerStream(settings.write_target_index_attribute, target_ids, LoomData.DataType.Int)
 
 	return out_data

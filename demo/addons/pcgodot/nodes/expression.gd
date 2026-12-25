@@ -208,8 +208,28 @@ func execute( ctx : LoomData.EvaluationContext ):
 		slots.append_array( columns )
 		columns = []
 
+	# The native library computes plain arithmetic on whole columns and
+	# declines everything else, including a point that fails; Expression
+	# then runs point by point below and reports the error.
+	var computed : bool = false
+	if per_point and not tracing and LoomAccel.has_kernels():
+		var existing = _target.streams.get( settings.out_name, null )
+		var existing_type : int = -1
+		if existing != null and _NUMBER_TYPES.has( existing.data_type ):
+			existing_type = existing.data_type
+		var names := PackedStringArray()
+		for symbol in symbols:
+			names.append( str( symbol ) )
+		var inputs : Array = slots.slice( 0, first_column_slot )
+		inputs.append_array( columns )
+		var native : Array = ClassDB.class_call_static(&"LoomKernels", &"evaluate_expression", source_text, names, inputs, first_column_slot, _point_count, existing_type )
+		if native.size() == 2:
+			_sink_type = native[0]
+			_sink = native[1]
+			computed = true
+
 	# A point that cannot be evaluated fails the node: no partial stream.
-	if not _evaluate_points( slots, columns, first_column_slot, tracing ):
+	if not computed and not _evaluate_points( slots, columns, first_column_slot, tracing ):
 		return
 
 	if _sink != null:

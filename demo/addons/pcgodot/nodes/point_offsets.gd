@@ -63,50 +63,78 @@ func execute(ctx : LoomData.EvaluationContext):
 	if with_label:
 		label_of.resize(child_count)
 
-	var anchor_positions : PackedVector3Array = frames.positions
-	var anchor_eulers : PackedVector3Array = frames.eulers
-	var anchor_sizes : PackedVector3Array = frames.sizes
-	# The anchor orientation is the same for all of its children: build it once.
-	var anchor_bases : Array[Basis] = []
-	anchor_bases.resize(anchor_count)
-	for a : int in anchor_count:
-		anchor_bases[a] = LoomData.eulerToBasis(anchor_eulers[a])
-
-	var in_anchor_space : bool = settings.local_space
-	var compose_rotation : bool = settings.combine_rotation
-	var stretch_offsets : bool = settings.scale_offsets_by_anchor_size
-	var multiply_size : bool = settings.inherit_anchor_size
 	var labels : Array[String] = settings.labels
 
-	# One pattern entry at a time, so everything that belongs to the entry is
-	# looked up once and then applied to every anchor. Child (anchor a, entry
-	# k) lives at index a * pattern_size + k.
-	for k : int in pattern_size:
-		var shift : Vector3 = settings.offsets[k]
-		var turn := _entry_or_last(settings.rotations, k, Vector3.ZERO)
-		var turn_basis := LoomData.eulerToBasis(turn)
-		var extent := _entry_or_last(settings.sizes, k, Vector3.ONE)
-		var label : String = labels[k] if k < labels.size() else str(k)
-		var child : int = k
+	# The native library computes all children at once; the loop below it is
+	# the reference it is checked against. With a quaternion rotation stream
+	# the frames come from derived Euler angles and stay in the script.
+	var placed : Array = []
+	if LoomAccel.has_kernels() and not frames.use_quats:
+		var turns := PackedVector3Array()
+		var extents := PackedVector3Array()
+		for k : int in pattern_size:
+			turns.append( _entry_or_last(settings.rotations, k, Vector3.ZERO) )
+			extents.append( _entry_or_last(settings.sizes, k, Vector3.ONE) )
+		placed = ClassDB.class_call_static(&"LoomKernels", &"point_offsets", frames.positions, frames.eulers, frames.sizes,
+			PackedVector3Array(settings.offsets), turns, extents,
+			settings.local_space, settings.combine_rotation, settings.scale_offsets_by_anchor_size, settings.inherit_anchor_size)
+	if placed.size() == 3:
+		children.findStream(LoomData.AttrPosition).container = placed[0]
+		children.findStream(LoomData.AttrRotation).container = placed[1]
+		children.findStream(LoomData.AttrSize).container = placed[2]
+		if with_parent or with_slot:
+			var numbering : Array = ClassDB.class_call_static(&"LoomKernels", &"point_offset_indices", anchor_count, pattern_size)
+			parent_of = numbering[0]
+			slot_of = numbering[1]
+		if with_label:
+			var label_of_entry := PackedStringArray()
+			for k : int in pattern_size:
+				label_of_entry.append( labels[k] if k < labels.size() else str(k) )
+			label_of = ClassDB.class_call_static(&"LoomKernels", &"tile_strings", label_of_entry, anchor_count)
+	else:
+		var anchor_positions : PackedVector3Array = frames.positions
+		var anchor_eulers : PackedVector3Array = frames.eulers
+		var anchor_sizes : PackedVector3Array = frames.sizes
+		# The anchor orientation is the same for all of its children: build it once.
+		var anchor_bases : Array[Basis] = []
+		anchor_bases.resize(anchor_count)
 		for a : int in anchor_count:
-			var size_a : Vector3 = anchor_sizes[a]
-			var basis_a : Basis = anchor_bases[a]
-			var reach : Vector3 = shift * size_a if stretch_offsets else shift
-			child_positions[child] = anchor_positions[a] + (basis_a * reach if in_anchor_space else reach)
-			if compose_rotation:
-				# Radians back to the degrees the rotation stream stores.
-				var radians : Vector3 = (basis_a * turn_basis).get_euler()
-				child_rotations[child] = Vector3(rad_to_deg(radians.x), rad_to_deg(radians.y), rad_to_deg(radians.z))
-			else:
-				child_rotations[child] = anchor_eulers[a] + turn
-			child_sizes[child] = size_a * extent if multiply_size else extent
-			if with_parent:
-				parent_of[child] = a
-			if with_slot:
-				slot_of[child] = k
-			if with_label:
-				label_of[child] = label
-			child += pattern_size
+			anchor_bases[a] = LoomData.eulerToBasis(anchor_eulers[a])
+
+		var in_anchor_space : bool = settings.local_space
+		var compose_rotation : bool = settings.combine_rotation
+		var stretch_offsets : bool = settings.scale_offsets_by_anchor_size
+		var multiply_size : bool = settings.inherit_anchor_size
+
+		# One pattern entry at a time, so everything that belongs to the entry is
+		# looked up once and then applied to every anchor. Child (anchor a, entry
+		# k) lives at index a * pattern_size + k.
+		for k : int in pattern_size:
+			var shift : Vector3 = settings.offsets[k]
+			var turn := _entry_or_last(settings.rotations, k, Vector3.ZERO)
+			var turn_basis := LoomData.eulerToBasis(turn)
+			var extent := _entry_or_last(settings.sizes, k, Vector3.ONE)
+			var label : String = labels[k] if k < labels.size() else str(k)
+			var child : int = k
+			for a : int in anchor_count:
+				var size_a : Vector3 = anchor_sizes[a]
+				var basis_a : Basis = anchor_bases[a]
+				var reach : Vector3 = shift * size_a if stretch_offsets else shift
+				child_positions[child] = anchor_positions[a] + (basis_a * reach if in_anchor_space else reach)
+				if compose_rotation:
+					# Radians back to the degrees the rotation stream stores.
+					var radians : Vector3 = (basis_a * turn_basis).get_euler()
+					child_rotations[child] = Vector3(rad_to_deg(radians.x), rad_to_deg(radians.y), rad_to_deg(radians.z))
+				else:
+					child_rotations[child] = anchor_eulers[a] + turn
+				child_sizes[child] = size_a * extent if multiply_size else extent
+				if with_parent:
+					parent_of[child] = a
+				if with_slot:
+					slot_of[child] = k
+				if with_label:
+					label_of[child] = label
+				child += pattern_size
 
 	if with_parent:
 		children.registerStream(settings.parent_index_attribute, parent_of, LoomData.DataType.Int)
@@ -125,13 +153,19 @@ func _repeat_streams(anchors : LoomData.Data, anchor_count : int, repeats : int)
 		var stream : Dictionary = anchors.streams[key]
 		var from = stream.container
 		var from_size : int = from.size()
-		var column = LoomData.Data.newContainerOfType(stream.data_type)
-		column.resize(anchor_count * repeats)
-		for a : int in anchor_count:
-			var value = from[LoomData.bcast_idx(from_size, a)]
-			var first : int = a * repeats
-			for k : int in repeats:
-				column[first + k] = value
+		var column = null
+		# Only for a container that is the storage of its type: the copy then
+		# has the type newContainerOfType() gives.
+		if LoomAccel.has_kernels() and typeof(from) == LoomData.Data._PACKED_STORAGE.get(stream.data_type, TYPE_NIL):
+			column = ClassDB.class_call_static(&"LoomKernels", &"repeat_each", from, anchor_count, repeats)
+		if column == null:
+			column = LoomData.Data.newContainerOfType(stream.data_type)
+			column.resize(anchor_count * repeats)
+			for a : int in anchor_count:
+				var value = from[LoomData.bcast_idx(from_size, a)]
+				var first : int = a * repeats
+				for k : int in repeats:
+					column[first + k] = value
 		repeated.registerStream(stream.name, column, stream.data_type)
 	repeated.tags = anchors.tags.duplicate()
 	return repeated

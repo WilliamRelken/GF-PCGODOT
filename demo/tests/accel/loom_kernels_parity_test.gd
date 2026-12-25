@@ -554,3 +554,292 @@ func test_touching_any_mirrors_query() -> void:
 		index.insert(sets[0][0], sets[0][1])
 		assert_int(index.touching_any(sets[1][0], PackedVector3Array(), true).size()).is_equal(0)
 	LoomAccel.force_script = false
+
+# --- Point Offsets, Copy, Expression ---------------------------------------------
+
+const PointOffsetsNode = preload("res://addons/pcgodot/nodes/point_offsets.gd")
+const PointOffsetsSettings = preload("res://addons/pcgodot/nodes/point_offsets_settings.gd")
+const CopyNode = preload("res://addons/pcgodot/nodes/copy.gd")
+const ExpressionNode = preload("res://addons/pcgodot/nodes/expression.gd")
+
+## `data` with pitches at and around the poles (where Euler angles are read
+## back by a different formula) and, when asked, a quaternion rotation stream.
+func _with_poles(data : LoomData.Data, quats : bool) -> LoomData.Data:
+	var rotations : PackedVector3Array = data.streams[LoomData.AttrRotation].container
+	var pitches := [90.0, -90.0, 89.99, -89.99, 89.97, 90.03, 89.7, -89.75, 270.0, 0.0]
+	for i in rotations.size():
+		if i % 3 == 0:
+			rotations[i] = Vector3(pitches[(i / 3) % pitches.size()], rotations[i].y, rotations[i].z if i % 2 == 0 else 0.0)
+	data.streams[LoomData.AttrRotation].container = rotations
+	if quats:
+		var turns := PackedVector4Array()
+		for i in rotations.size():
+			var q := Quaternion.from_euler(Vector3(deg_to_rad(rotations[i].z), deg_to_rad(rotations[i].x), deg_to_rad(rotations[i].y)))
+			turns.append(Vector4(q.x, q.y, q.z, q.w))
+		data.registerStream(LoomData.AttrRotationQuat, turns, LoomData.DataType.Quaternion)
+	return data
+
+func _vectors(values : Array) -> Array[Vector3]:
+	var typed : Array[Vector3] = []
+	typed.assign(values)
+	return typed
+
+func test_point_offsets_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var anchors := _with_poles(_boxes(400, 51, 20.0, "per_point", true), false)
+	var with_objects := _with_poles(_boxes(60, 52, 20.0, "awkward", true), false)
+	var things : Array = []
+	for i in 60:
+		things.append(null if i % 2 == 0 else BoxMesh.new())
+	with_objects.registerStream("thing", Array(things, TYPE_OBJECT, &"Resource", null), LoomData.DataType.Resource)
+	var inputs := {
+		"plain": anchors,
+		"objects": with_objects,
+		"quats": _with_poles(_boxes(80, 53, 20.0, "per_point", true), true),
+		"shared size": _boxes(40, 54, 20.0, "shared"),
+		"one": _boxes(1, 55, 20.0, "per_point", true),
+	}
+	var patterns := [
+		[[Vector3(1, 0, 0)], [], [], []],
+		[[Vector3(1, 0, 0), Vector3(-1, 0.5, 0), Vector3(0, 0, 1.25), Vector3(0, -2, -1)], [Vector3(0, 90, 0), Vector3(45, 10, -30)], [Vector3(1, 2, 0.5)], ["a", "b"]],
+		[[Vector3.ZERO, Vector3(0.1, 0.2, 0.3), Vector3(3, 3, 3)], [Vector3(90, 0, 0), Vector3(-90, 30, 5), Vector3(89.99, 0, 0)], [Vector3.ONE, Vector3(-1, 0, 2), Vector3(0.5, 0.5, 0.5)], ["x", "y", "z", "unused"]],
+		[[], [], [], []],
+	]
+	var cases := 0
+	for input_name in inputs:
+		for pattern in patterns:
+			for flags in 16:
+				for names in [["parent_index", "offset_index", "offset_label"], ["", "", ""], ["p", "", "weight"]]:
+					if input_name != "plain" and (flags % 5 != 0 or names[0] == "p"):
+						continue
+					var settings := PointOffsetsSettings.new()
+					settings.offsets = _vectors(pattern[0])
+					settings.rotations = _vectors(pattern[1])
+					settings.sizes = _vectors(pattern[2])
+					var labels : Array[String] = []
+					labels.assign(pattern[3])
+					settings.labels = labels
+					settings.local_space = flags & 1 != 0
+					settings.combine_rotation = flags & 2 != 0
+					settings.scale_offsets_by_anchor_size = flags & 4 != 0
+					settings.inherit_anchor_size = flags & 8 != 0
+					settings.parent_index_attribute = names[0]
+					settings.offset_index_attribute = names[1]
+					settings.label_attribute = names[2]
+					var outcomes := _both(PointOffsetsNode, settings, [inputs[input_name]])
+					cases += 1
+					assert_bool(outcomes[0] == outcomes[1]) \
+						.override_failure_message("%s pattern=%d flags=%d names=%s: '%s' vs '%s'" % [input_name, patterns.find(pattern), flags, names, outcomes[0][0], outcomes[1][0]]).is_true()
+	assert_int(cases).is_greater(200)
+
+func test_copy_to_targets_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var sources := {
+		"plain": _with_poles(_boxes(7, 61, 2.0, "per_point", true), false),
+		"quats": _with_poles(_boxes(5, 62, 2.0, "per_point", true), true),
+		"one": _boxes(1, 63, 2.0, "per_point", true),
+		"awkward": _boxes(9, 64, 2.0, "awkward"),
+	}
+	var seeded := _with_poles(_boxes(300, 65, 40.0, "per_point", true), false)
+	var seeds := PackedInt32Array()
+	for i in 300:
+		seeds.append((i * 2654435761) & 0x7fffffff if i % 4 != 0 else -i)
+	seeded.registerStream(LoomData.AttrSeed, seeds, LoomData.DataType.Int)
+	var targets := {
+		"plain": _with_poles(_boxes(300, 66, 40.0, "per_point", true), false),
+		"seeded": seeded,
+		"quats": _with_poles(_boxes(120, 67, 40.0, "awkward", true), true),
+		"no size": _boxes(50, 68, 40.0, "none"),
+	}
+	var cases := 0
+	for source_name in sources:
+		for target_name in targets:
+			for selection in [LoomCopyNodeSettings.eSourceSelection.Cycle, LoomCopyNodeSettings.eSourceSelection.RandomDeterministic]:
+				for flags in 4:
+					for inheritance in 4:
+						if (source_name != "plain" or target_name == "no size") and inheritance != (flags + cases) % 4:
+							continue
+						var settings := LoomCopyNodeSettings.new()
+						settings.mode = LoomCopyNodeSettings.eMode.SourceToTargets
+						settings.source_selection = selection
+						settings.combine_source_with_target_transform = flags & 1 != 0
+						settings.inherit_target_scale = flags & 2 != 0
+						settings.attribute_inheritance = inheritance
+						settings.generate_copy_id = "copy" if cases % 2 == 0 else ""
+						settings.write_target_index_attribute = "target" if cases % 3 == 0 else ""
+						settings.random_seed = 900 + cases
+						var outcomes := _both(CopyNode, settings, [sources[source_name], targets[target_name]])
+						cases += 1
+						assert_bool(outcomes[0] == outcomes[1]) \
+							.override_failure_message("%s -> %s selection=%d flags=%d inheritance=%d: '%s' vs '%s'" % [source_name, target_name, selection, flags, inheritance, outcomes[0][0], outcomes[1][0]]).is_true()
+	assert_int(cases).is_greater(150)
+
+func test_linear_copy_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var inputs := {
+		"plain": _with_poles(_boxes(200, 71, 20.0, "per_point", true), false),
+		"quats": _with_poles(_boxes(90, 72, 20.0, "awkward", true), true),
+		"no size": _boxes(30, 73, 20.0, "none"),
+	}
+	var steps := [
+		[Vector3.ZERO, Vector3.ZERO],
+		[Vector3(1.5, 0, 0), Vector3.ZERO],
+		[Vector3(0.5, 0.25, -2), Vector3(0, 30, 0)],
+		[Vector3(0, 1, 0), Vector3(89.99, 10, 0)],
+		[Vector3(-1, 2, 3), Vector3(45, -120, 75)],
+	]
+	for input_name in inputs:
+		for copies in [0, 1, 2, 9]:
+			for step in steps:
+				var settings := LoomCopyNodeSettings.new()
+				settings.mode = LoomCopyNodeSettings.eMode.LinearCopies
+				settings.num_copies = copies
+				settings.translation = step[0]
+				settings.rotation = step[1]
+				settings.generate_copy_id = "copy" if copies != 2 else ""
+				var outcomes := _both(CopyNode, settings, [inputs[input_name]])
+				assert_bool(outcomes[0] == outcomes[1]) \
+					.override_failure_message("%s copies=%d step=%s: '%s' vs '%s'" % [input_name, copies, step, outcomes[0][0], outcomes[1][0]]).is_true()
+
+const EXPRESSION_ARGS := { "k": 1.75, "n": 3, "flag": true, "off": false, "vec": Vector3(0.5, -2.0, 4.0), "word": "w" }
+
+## Expressions the native evaluator must compute itself.
+const NATIVE_EXPRESSIONS : Array[String] = [
+	"f * 0.5 + 0.25", "v.y + f", "Index % 2 == 0", "sin(f) * g + k", "v * 2.0", "v * 2", "2 * v", "0.5 * v", "f * v", "i * v", "v * i",
+	"v / 2", "v / f", "v / i", "v / v", "v + v * v - v", "-v", "v == v", "v != Vector3(1, 2, 3)", "Vector3(f, i, 1.5)", "Vector3(f, g, Index).z",
+	"Vector3(l, d, 1e40)", "v.x * v.y - v.z", "(v * 0.1).x", "i + 1", "i * i - 3", "i / 2", "i % 3", "-i % 3", "i / -2", "l * l", "l * l * l * 31", "l + i", "-l", "l / 7", "l % 1000",
+	"l == l", "l > i", "l - 9007199254740993", "i + f", "f - i", "i * d", "d / i", "f / 0", "f / 0.0", "i / 2.0", "d * d", "l + 0.5", "l * 1.0 == l",
+	"f < g", "f <= g", "f > i", "f >= d", "f == g", "f != g", "f == f", "i == 3", "i != f", "b == 1", "b and f", "b or i", "f and g", "f or d", "not b", "!f", "!i",
+	"not f > 2", "not (f > 2) or g < 1 and i", "f > 0 && g > 0 || i", "f>0&&g>0", "not not f", "not -f", "-f", "- -f", "-i * -2", "2 * -f", "f - -g", "f--g", "f+-g*-i",
+	"true", "false", "true == (f > 0)", "true and false", "(f > 0) != (g > 0)", "flag and f > 0", "off or not flag", "flag == off",
+	"1", "2.5", "1e3", "1.5e-2", "1.", ".5 + f", "1.e2", "3.0E+2 * f", "007 + i", "PI * f", "TAU", "PI", "Size - Index", "Index / Size", "Index / (Size * 1.0)", "Index * Index % 7",
+	"f * k + n", "n % 3 + Index", "vec + v", "vec.x * f", "vec * k", "vec", "k", "n", "flag", "one * 2", "one + f", "one",
+	"abs(f)", "abs(i)", "abs(l)", "sign(f)", "sign(i)", "floor(f)", "floor(i)", "ceil(d)", "ceil(l)", "round(f)", "round(i)", "sqrt(abs(f))", "sqrt(f)",
+	"pow(f, 2)", "pow(f, g)", "pow(i, 2)", "atan2(f, g)", "fmod(f, 3)", "fposmod(f, 3.0)", "posmod(i, 3)", "posmod(l, -7)",
+	"min(f, g)", "max(f, g, d)", "min(f, g, d, one, k)", "min(i, 3)", "max(i, l, 2)", "clamp(f, -1.0, 1.0)", "clamp(f, g, d)", "clamp(i, -1, 1)", "clampf(f, 0, 1)", "clampi(i, 0, 5)",
+	"lerpf(f, g, 0.5)", "inverse_lerp(f, g, d)", "smoothstep(0, 1, f)", "remap(f, 0, 1, 10, 20)", "snappedf(f, 0.5)", "wrapf(f, 0, 1)", "wrapi(i, 0, 3)", "wrapi(i, 2, 2)",
+	"floori(f)", "ceili(f)", "roundi(d)", "absi(i)", "signi(i)", "signf(f)", "mini(i, 2)", "maxi(i, l)", "maxf(f, g)", "minf(f, 1)",
+	"is_nan(f)", "is_inf(f)", "is_finite(f)", "is_zero_approx(f)", "is_equal_approx(f, g)", "is_nan(f) or is_inf(g)",
+	"exp(f)", "log(f)", "sin(i)", "cos(f) + tan(g)", "asin(f)", "acos(f)", "atan(f)", "sinh(f)", "cosh(f)", "tanh(f)", "asinh(f)", "acosh(f)", "atanh(f)",
+	"deg_to_rad(f)", "rad_to_deg(f)", "pingpong(f, 2)", "move_toward(f, g, 0.5)", "floorf(f)", "ceilf(f)", "roundf(f)", "absf(f)",
+	"sin(f,)", "max(f, g,)", "  f\t+\n g  ", "((((f))))", "sin(cos(tan(f)))", "abs(sign(floor(f * 3.7)))",
+]
+
+## Expressions it must decline, leaving them (and their errors) to Expression.
+const DECLINED_EXPRESSIONS : Array[String] = [
+	"clamp(f, 0, 1)", "min(f, 1)", "max(i, 2.5)", "lerp(f, g, 0.5)", "str(f)", "f ** 2", "i & 3", "i | 3", "i ^ 3", "i << 1", "i >> 1", "~i",
+	"s + \"x\"", "c", "v2", "v4.x", "v[0]", "[f, g]", "{}", "f in [1.0]", "INF", "NAN", "-INF * f", "null", "self", "word", "word == \"w\"",
+	"f + ", "(f", "f g", "f )", "f 1", "f.5", "7 / i", "i % 0", "i / (i - i)", "Index % (Index - 3)", "posmod(i, 0)", "true + 1", "flag * 2", "v + 1", "1 / v", "1 + v", "v < v", "v % v", "5 % f", "f % 2",
+	"flag < off", "f == true", "- not f", "not v", "v and f", "unknown + 1", "f.x", "v.w", "v.length()", "f.abs()", "Vector3(1, 2)", "Vector3(v)", "Vector3(flag, 1, 2)",
+	"Color(f, f, f)", "Vector2(f, g)", "0x10 + i", "0b11", "abs(v)", "abs(flag)", "sin(flag)", "absi(f)", "mini(f, 2)", "sign(v)", "floor(v)", "clamp(i, 0.0, 1)", "typeof(f)",
+	"f = 1", "f & g", "sin", "Vector3", "1.5.x", "é + 1", "$f",
+]
+
+func _expression_outcomes(text : String, out_name : String, data : LoomData.Data) -> Array:
+	var settings := LoomExpressionNodeSettings.new()
+	settings.expression = text
+	settings.out_name = out_name
+	settings.args = EXPRESSION_ARGS
+	return _both(ExpressionNode, settings, [data])
+
+func test_expression_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var data := _attribute_data(300)
+	var cases := 0
+	for text in NATIVE_EXPRESSIONS + DECLINED_EXPRESSIONS:
+		# The default name, then every kind of stream the result can overwrite.
+		for out_name in ["expr", "f", "i", "b", "d", "l", "v", "s"]:
+			var outcomes := _expression_outcomes(text, out_name, data)
+			cases += 1
+			assert_bool(outcomes[0] == outcomes[1]) \
+				.override_failure_message("'%s' -> %s: '%s' vs '%s'" % [text, out_name, outcomes[0][0], outcomes[1][0]]).is_true()
+	# One point, and a stream shared by every point.
+	for count in [1, 2]:
+		for text in NATIVE_EXPRESSIONS:
+			var outcomes := _expression_outcomes(text, "expr", _attribute_data(count))
+			assert_bool(outcomes[0] == outcomes[1]).override_failure_message("'%s' on %d point(s)" % [text, count]).is_true()
+	assert_int(cases).is_greater(2000)
+
+## Asks the kernel directly, the way the node does, whether it computes `text`.
+func _computed_natively(text : String, data : LoomData.Data) -> bool:
+	var names := PackedStringArray(["Index", "Size"])
+	var values : Array = [0, data.size()]
+	for argument in EXPRESSION_ARGS:
+		names.append(argument)
+		values.append(EXPRESSION_ARGS[argument])
+	var first_column := values.size()
+	for stream_name in data.streams:
+		names.append(str(stream_name))
+		values.append(data.streams[stream_name].container)
+	return ClassDB.class_call_static(&"LoomKernels", &"evaluate_expression", text, names, values, first_column, data.size(), -1).size() == 2
+
+func test_expression_subset_is_what_the_kernel_computes() -> void:
+	if not _native():
+		return
+	var data := _attribute_data(50)
+	for text in NATIVE_EXPRESSIONS:
+		assert_bool(_computed_natively(text, data)).override_failure_message("'%s' was left to the script" % text).is_true()
+	for text in DECLINED_EXPRESSIONS:
+		assert_bool(_computed_natively(text, data)).override_failure_message("'%s' was computed natively" % text).is_false()
+
+const _FUZZ_ATOMS : Array[String] = [
+	"f", "g", "i", "b", "d", "l", "v", "one", "k", "n", "flag", "off", "vec", "Index", "Size", "v.x", "v.z", "vec.y",
+	"0", "1", "2", "3", "-1", "0.5", "2.0", "1e2", "0.0", "true", "false", "PI",
+]
+const _FUZZ_BINARY : Array[String] = [
+	"+", "-", "*", "/", "%", "+", "-", "*", "<", "<=", ">", ">=", "==", "!=", "and", "or", "&&", "||", "**", "&", "|",
+]
+const _FUZZ_CALLS : Array = [
+	["sin", 1], ["cos", 1], ["sqrt", 1], ["abs", 1], ["sign", 1], ["floor", 1], ["ceil", 1], ["round", 1], ["absf", 1], ["absi", 1],
+	["floori", 1], ["roundi", 1], ["is_nan", 1], ["is_finite", 1], ["exp", 1], ["atan", 1],
+	["min", 2], ["max", 2], ["min", 3], ["pow", 2], ["atan2", 2], ["fmod", 2], ["maxf", 2], ["mini", 2], ["snappedf", 2],
+	["clamp", 3], ["clampf", 3], ["clampi", 3], ["lerpf", 3], ["lerp", 3], ["smoothstep", 3], ["wrapf", 3],
+	["Vector3", 3], ["str", 1],
+]
+
+func _fuzz_expression(rng : RandomNumberGenerator, depth : int) -> String:
+	var roll := rng.randi_range(0, 9)
+	if depth <= 0 or roll < 2:
+		return _FUZZ_ATOMS[rng.randi_range(0, _FUZZ_ATOMS.size() - 1)]
+	if roll < 6:
+		var op := _FUZZ_BINARY[rng.randi_range(0, _FUZZ_BINARY.size() - 1)]
+		var text := "%s %s %s" % [_fuzz_expression(rng, depth - 1), op, _fuzz_expression(rng, depth - 1)]
+		return "(%s)" % text if rng.randi_range(0, 2) == 0 else text
+	if roll < 8:
+		return ["-", "not ", "!", "- -", "not -"][rng.randi_range(0, 4)] + _fuzz_expression(rng, depth - 1)
+	var call : Array = _FUZZ_CALLS[rng.randi_range(0, _FUZZ_CALLS.size() - 1)]
+	var arguments := PackedStringArray()
+	for a in call[1]:
+		arguments.append(_fuzz_expression(rng, depth - 1))
+	return "%s(%s)" % [call[0], ", ".join(arguments)]
+
+## Random expressions, valid or not: whatever Expression makes of each one (a
+## value of some type, or an error), the node must give the same with the
+## library loaded.
+func test_random_expressions_match_on_both_backends() -> void:
+	if not _native():
+		return
+	var data := _attribute_data(48)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261224
+	var native := 0
+	var failing := 0
+	var total := 4000
+	for round in total:
+		var text := _fuzz_expression(rng, rng.randi_range(1, 4))
+		var out_name : String = ["expr", "expr", "expr", "f", "i", "l", "d", "b"][round % 8]
+		var outcomes := _expression_outcomes(text, out_name, data)
+		assert_bool(outcomes[0] == outcomes[1]) \
+			.override_failure_message("'%s' -> %s: '%s' vs '%s'" % [text, out_name, outcomes[0][0], outcomes[1][0]]).is_true()
+		if outcomes[0][0] != "":
+			failing += 1
+		elif _computed_natively(text, data):
+			native += 1
+	# The run must exercise both the native path and the errors it leaves alone.
+	assert_int(native).is_greater(total / 5)
+	assert_int(failing).is_greater(total / 10)
+	print("random expressions: %d computed natively, %d errors, %d left to the script" % [native, failing, total - native - failing])

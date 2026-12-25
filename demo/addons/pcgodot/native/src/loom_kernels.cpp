@@ -11,6 +11,9 @@
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/packed_vector2_array.hpp>
 #include <godot_cpp/variant/packed_vector4_array.hpp>
+#include <godot_cpp/variant/quaternion.hpp>
+#include <godot_cpp/variant/transform3d.hpp>
+#include <godot_cpp/variant/vector4.hpp>
 
 #include <cmath>
 #include <algorithm>
@@ -196,6 +199,63 @@ enum Condition : int64_t {
 	LOGICAL_XOR,
 };
 
+// RandomNumberGenerator.randi_range(0, p_bound - 1) for p_bound of 2 or more:
+// RandomPCG::rand(bound), which rejects the draws that would bias the result.
+inline uint32_t bounded_rand(Pcg32 &p_generator, uint32_t p_bound) {
+	const uint32_t threshold = (0u - p_bound) % p_bound;
+	for (;;) {
+		const uint32_t drawn = p_generator.next();
+		if (drawn >= threshold) {
+			return drawn % p_bound;
+		}
+	}
+}
+
+// Basis.scaled(): row r times component r.
+inline Basis scaled_basis(Basis p_basis, const Vector3 &p_scale) {
+	p_basis.rows[0] *= p_scale.x;
+	p_basis.rows[1] *= p_scale.y;
+	p_basis.rows[2] *= p_scale.z;
+	return p_basis;
+}
+
+// TransformsStream.atIndex() without the origin: the rotation of a point,
+// from its quaternion when the data has them, scaled by its size.
+inline Basis point_basis(const Vector3 *p_eulers, const Vector4 *p_quats, const Vector3 *p_sizes, int64_t p_index) {
+	Basis rotation;
+	if (p_quats != nullptr) {
+		const Vector4 &q = p_quats[p_index];
+		rotation = Basis(Quaternion(q.x, q.y, q.z, q.w));
+	} else {
+		rotation = Basis::from_euler(radians_of(p_eulers[p_index]));
+	}
+	return scaled_basis(rotation, p_sizes[p_index]);
+}
+
+template <typename PackedArray>
+Variant repeat_from(const PackedArray &p_source, int64_t p_count, int64_t p_repeats) {
+	const int64_t held = p_source.size();
+	if (p_count < 0 || p_repeats < 0 || (held != 1 && held < p_count)) {
+		return Variant();
+	}
+	PackedArray repeated;
+	repeated.resize(p_count * p_repeats);
+	if (p_count * p_repeats == 0) {
+		return repeated;
+	}
+	const auto *from = p_source.ptr();
+	auto *to = repeated.ptrw();
+	const bool shared = held == 1;
+	int64_t at = 0;
+	for (int64_t i = 0; i < p_count; i++) {
+		const auto &value = from[shared ? 0 : i];
+		for (int64_t k = 0; k < p_repeats; k++) {
+			to[at++] = value;
+		}
+	}
+	return repeated;
+}
+
 template <typename PackedArray>
 Variant pick_from(const PackedArray &p_source, const PackedInt32Array &p_picks) {
 	const int64_t count = p_picks.size();
@@ -337,6 +397,29 @@ void LoomKernels::_bind_methods() {
 			D_METHOD("sample_noise", "centers", "eulers", "rooms", "table", "tries", "node_seed", "point_scale", "scale_with_region"),
 			&LoomKernels::sample_noise);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("pick", "source", "picks"), &LoomKernels::pick);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("repeat_each", "source", "count", "repeats"), &LoomKernels::repeat_each);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("point_offsets", "positions", "eulers", "sizes", "offsets", "turns", "extents",
+					"local_space", "combine_rotation", "scale_offsets", "inherit_size"),
+			&LoomKernels::point_offsets);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("point_offset_indices", "anchors", "pattern"), &LoomKernels::point_offset_indices);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("tile_strings", "values", "times"), &LoomKernels::tile_strings);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("copy_source_picks", "targets", "sources", "random", "seeds", "use_seeds", "node_seed"),
+			&LoomKernels::copy_source_picks);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("place_copies", "source_positions", "source_eulers", "source_sizes", "source_quats",
+					"target_positions", "target_eulers", "target_sizes", "target_quats", "picks", "combine",
+					"picked_sizes", "inherit_target_scale"),
+			&LoomKernels::place_copies);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("offset_copies", "positions", "eulers", "sizes", "quats", "offsets", "turns", "write_eulers", "write_quats"),
+			&LoomKernels::offset_copies);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("block_ids", "blocks", "length"), &LoomKernels::block_ids);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("index_range", "count"), &LoomKernels::index_range);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("evaluate_expression", "text", "symbols", "values", "first_column", "count", "existing_type"),
+			&LoomKernels::evaluate_expression);
 	ClassDB::bind_static_method("LoomKernels",
 			D_METHOD("split_by_range", "container", "data_type", "count", "range_min", "range_max",
 					"inclusive_min", "inclusive_max", "use_absolute_value"),
@@ -881,4 +964,314 @@ Array LoomKernels::transform_points(
 	result[1] = out_rotations;
 	result[2] = out_sizes;
 	return result;
+}
+
+// --- Point Offsets ---------------------------------------------------------------
+
+Variant LoomKernels::repeat_each(const Variant &p_source, int64_t p_count, int64_t p_repeats) {
+	switch (p_source.get_type()) {
+		case Variant::PACKED_VECTOR3_ARRAY:
+			return repeat_from<PackedVector3Array>(p_source, p_count, p_repeats);
+		case Variant::PACKED_FLOAT32_ARRAY:
+			return repeat_from<PackedFloat32Array>(p_source, p_count, p_repeats);
+		case Variant::PACKED_INT32_ARRAY:
+			return repeat_from<PackedInt32Array>(p_source, p_count, p_repeats);
+		case Variant::PACKED_COLOR_ARRAY:
+			return repeat_from<PackedColorArray>(p_source, p_count, p_repeats);
+		case Variant::PACKED_STRING_ARRAY:
+			return repeat_from<PackedStringArray>(p_source, p_count, p_repeats);
+		case Variant::PACKED_BYTE_ARRAY:
+			return repeat_from<PackedByteArray>(p_source, p_count, p_repeats);
+		case Variant::PACKED_VECTOR4_ARRAY:
+			return repeat_from<PackedVector4Array>(p_source, p_count, p_repeats);
+		case Variant::PACKED_VECTOR2_ARRAY:
+			return repeat_from<PackedVector2Array>(p_source, p_count, p_repeats);
+		case Variant::PACKED_INT64_ARRAY:
+			return repeat_from<PackedInt64Array>(p_source, p_count, p_repeats);
+		case Variant::PACKED_FLOAT64_ARRAY:
+			return repeat_from<PackedFloat64Array>(p_source, p_count, p_repeats);
+		default:
+			return Variant();
+	}
+}
+
+Array LoomKernels::point_offsets(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+		const PackedVector3Array &p_sizes, const PackedVector3Array &p_offsets, const PackedVector3Array &p_turns,
+		const PackedVector3Array &p_extents, bool p_local_space, bool p_combine_rotation, bool p_scale_offsets,
+		bool p_inherit_size) {
+	const int64_t anchors = p_positions.size();
+	const int64_t pattern = p_offsets.size();
+	if (p_eulers.size() != anchors || p_sizes.size() != anchors || p_turns.size() != pattern || p_extents.size() != pattern) {
+		return Array();
+	}
+	PackedVector3Array out_positions;
+	PackedVector3Array out_rotations;
+	PackedVector3Array out_sizes;
+	out_positions.resize(anchors * pattern);
+	out_rotations.resize(anchors * pattern);
+	out_sizes.resize(anchors * pattern);
+	if (anchors * pattern > 0) {
+		const Vector3 *positions = p_positions.ptr();
+		const Vector3 *eulers = p_eulers.ptr();
+		const Vector3 *sizes = p_sizes.ptr();
+		const Vector3 *offsets = p_offsets.ptr();
+		const Vector3 *turns = p_turns.ptr();
+		const Vector3 *extents = p_extents.ptr();
+		Vector3 *to_positions = out_positions.ptrw();
+		Vector3 *to_rotations = out_rotations.ptrw();
+		Vector3 *to_sizes = out_sizes.ptrw();
+
+		std::vector<Basis> turn_bases((size_t)pattern);
+		for (int64_t k = 0; k < pattern; k++) {
+			turn_bases[(size_t)k] = Basis::from_euler(radians_of(turns[k]));
+		}
+		int64_t child = 0;
+		for (int64_t a = 0; a < anchors; a++) {
+			const Basis frame = Basis::from_euler(radians_of(eulers[a]));
+			const Vector3 size = sizes[a];
+			for (int64_t k = 0; k < pattern; k++, child++) {
+				const Vector3 reach = p_scale_offsets ? offsets[k] * size : offsets[k];
+				to_positions[child] = positions[a] + (p_local_space ? frame.xform(reach) : reach);
+				if (p_combine_rotation) {
+					to_rotations[child] = degrees_of(euler_yxz_of(frame * turn_bases[(size_t)k]));
+				} else {
+					to_rotations[child] = eulers[a] + turns[k];
+				}
+				to_sizes[child] = p_inherit_size ? size * extents[k] : extents[k];
+			}
+		}
+	}
+	Array result;
+	result.push_back(out_positions);
+	result.push_back(out_rotations);
+	result.push_back(out_sizes);
+	return result;
+}
+
+Array LoomKernels::point_offset_indices(int64_t p_anchors, int64_t p_pattern) {
+	PackedInt32Array parents;
+	PackedInt32Array slots;
+	const int64_t total = (p_anchors > 0 && p_pattern > 0) ? p_anchors * p_pattern : 0;
+	parents.resize(total);
+	slots.resize(total);
+	if (total > 0) {
+		int32_t *to_parents = parents.ptrw();
+		int32_t *to_slots = slots.ptrw();
+		int64_t child = 0;
+		for (int64_t a = 0; a < p_anchors; a++) {
+			for (int64_t k = 0; k < p_pattern; k++, child++) {
+				to_parents[child] = (int32_t)a;
+				to_slots[child] = (int32_t)k;
+			}
+		}
+	}
+	Array result;
+	result.push_back(parents);
+	result.push_back(slots);
+	return result;
+}
+
+PackedStringArray LoomKernels::tile_strings(const PackedStringArray &p_values, int64_t p_times) {
+	PackedStringArray tiled;
+	const int64_t held = p_values.size();
+	const int64_t total = (p_times > 0) ? held * p_times : 0;
+	tiled.resize(total);
+	if (total > 0) {
+		const String *from = p_values.ptr();
+		String *to = tiled.ptrw();
+		int64_t at = 0;
+		for (int64_t n = 0; n < p_times; n++) {
+			for (int64_t k = 0; k < held; k++) {
+				to[at++] = from[k];
+			}
+		}
+	}
+	return tiled;
+}
+
+// --- Copy ------------------------------------------------------------------------
+
+PackedInt32Array LoomKernels::copy_source_picks(int64_t p_targets, int64_t p_sources, bool p_random,
+		const PackedInt32Array &p_seeds, bool p_use_seeds, int64_t p_node_seed) {
+	PackedInt32Array picks;
+	if (p_targets <= 0 || p_sources <= 0 || p_sources > 0x7fffffff || (p_random && p_use_seeds && p_seeds.size() < p_targets)) {
+		return picks;
+	}
+	picks.resize(p_targets);
+	int32_t *to = picks.ptrw();
+	if (!p_random) {
+		for (int64_t i = 0; i < p_targets; i++) {
+			to[i] = (int32_t)(i % p_sources);
+		}
+		return picks;
+	}
+	const int32_t *seeds = p_seeds.ptr();
+	Pcg32 generator;
+	for (int64_t i = 0; i < p_targets; i++) {
+		// The generator is seeded for every target, as in the script, though a
+		// single source needs no draw.
+		const uint64_t seed = p_use_seeds
+				? (uint64_t)((int64_t)seeds[i] ^ p_node_seed)
+				: (uint64_t)p_node_seed + (uint64_t)i * 7919u;
+		if (p_sources == 1) {
+			to[i] = 0;
+			continue;
+		}
+		generator.seed(seed);
+		to[i] = (int32_t)bounded_rand(generator, (uint32_t)p_sources);
+	}
+	return picks;
+}
+
+Array LoomKernels::place_copies(const PackedVector3Array &p_source_positions, const PackedVector3Array &p_source_eulers,
+		const PackedVector3Array &p_source_sizes, const PackedVector4Array &p_source_quats,
+		const PackedVector3Array &p_target_positions, const PackedVector3Array &p_target_eulers,
+		const PackedVector3Array &p_target_sizes, const PackedVector4Array &p_target_quats,
+		const PackedInt32Array &p_picks, bool p_combine, const PackedVector3Array &p_picked_sizes,
+		bool p_inherit_target_scale) {
+	const int64_t sources = p_source_positions.size();
+	const int64_t targets = p_picks.size();
+	const bool source_quats = !p_source_quats.is_empty();
+	const bool target_quats = !p_target_quats.is_empty();
+	if (p_source_sizes.size() != sources || (source_quats ? p_source_quats.size() : p_source_eulers.size()) != sources) {
+		return Array();
+	}
+	if (p_target_positions.size() != targets || p_target_sizes.size() != targets || p_picked_sizes.size() != targets ||
+			(target_quats ? p_target_quats.size() : p_target_eulers.size()) != targets) {
+		return Array();
+	}
+	const int32_t *picks = p_picks.ptr();
+	for (int64_t i = 0; i < targets; i++) {
+		if (picks[i] < 0 || picks[i] >= sources) {
+			return Array();
+		}
+	}
+	PackedVector3Array out_positions;
+	PackedVector3Array out_rotations;
+	PackedVector3Array out_sizes = p_inherit_target_scale ? p_target_sizes : p_picked_sizes;
+	out_positions.resize(targets);
+	out_rotations.resize(targets);
+	if (targets > 0) {
+		const Vector3 *source_positions = p_source_positions.ptr();
+		const Vector3 *source_eulers = p_source_eulers.ptr();
+		const Vector3 *source_sizes = p_source_sizes.ptr();
+		const Vector4 *source_q = source_quats ? p_source_quats.ptr() : nullptr;
+		const Vector3 *target_positions = p_target_positions.ptr();
+		const Vector3 *target_eulers = p_target_eulers.ptr();
+		const Vector3 *target_sizes = p_target_sizes.ptr();
+		const Vector4 *target_q = target_quats ? p_target_quats.ptr() : nullptr;
+		Vector3 *to_positions = out_positions.ptrw();
+		Vector3 *to_rotations = out_rotations.ptrw();
+		for (int64_t i = 0; i < targets; i++) {
+			const Basis target_basis = point_basis(target_eulers, target_q, target_sizes, i);
+			if (p_combine) {
+				const int64_t s = picks[i];
+				const Basis source_basis = point_basis(source_eulers, source_q, source_sizes, s);
+				to_positions[i] = xform(target_basis, target_positions[i], source_positions[s]);
+				to_rotations[i] = degrees_of(euler_yxz_of(target_basis * source_basis));
+			} else {
+				to_positions[i] = target_positions[i];
+				to_rotations[i] = degrees_of(euler_yxz_of(target_basis));
+			}
+		}
+	}
+	Array result;
+	result.push_back(out_positions);
+	result.push_back(out_rotations);
+	result.push_back(out_sizes);
+	return result;
+}
+
+Array LoomKernels::offset_copies(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+		const PackedVector3Array &p_sizes, const PackedVector4Array &p_quats, const Array &p_offsets,
+		const PackedVector4Array &p_turns, bool p_write_eulers, bool p_write_quats) {
+	const int64_t per_copy = p_positions.size();
+	const int64_t copies = p_offsets.size();
+	const bool use_quats = !p_quats.is_empty();
+	if (p_sizes.size() != per_copy || (use_quats ? p_quats.size() : p_eulers.size()) != per_copy) {
+		return Array();
+	}
+	if (p_write_quats && (!use_quats || p_turns.size() != copies)) {
+		return Array();
+	}
+	std::vector<Transform3D> offsets((size_t)copies);
+	for (int64_t n = 0; n < copies; n++) {
+		const Variant offset = p_offsets[n];
+		if (offset.get_type() != Variant::TRANSFORM3D) {
+			return Array();
+		}
+		offsets[(size_t)n] = offset;
+	}
+	PackedVector3Array out_positions;
+	PackedVector3Array out_eulers;
+	PackedVector4Array out_quats;
+	out_positions.resize(per_copy * copies);
+	if (p_write_eulers) {
+		out_eulers.resize(per_copy * copies);
+	}
+	if (p_write_quats) {
+		out_quats.resize(per_copy * copies);
+	}
+	if (per_copy * copies > 0) {
+		const Vector3 *positions = p_positions.ptr();
+		const Vector3 *eulers = p_eulers.ptr();
+		const Vector3 *sizes = p_sizes.ptr();
+		const Vector4 *quats = use_quats ? p_quats.ptr() : nullptr;
+		const Vector4 *turns = p_write_quats ? p_turns.ptr() : nullptr;
+		Vector3 *to_positions = out_positions.ptrw();
+		Vector3 *to_eulers = p_write_eulers ? out_eulers.ptrw() : nullptr;
+		Vector4 *to_quats = p_write_quats ? out_quats.ptrw() : nullptr;
+		for (int64_t j = 0; j < per_copy; j++) {
+			const Basis placed = point_basis(eulers, quats, sizes, j);
+			Quaternion facing;
+			if (p_write_quats) {
+				facing = Quaternion(quats[j].x, quats[j].y, quats[j].z, quats[j].w);
+			}
+			int64_t at = j;
+			for (int64_t n = 0; n < copies; n++, at += per_copy) {
+				const Transform3D &offset = offsets[(size_t)n];
+				to_positions[at] = xform(placed, positions[j], offset.origin);
+				if (p_write_eulers) {
+					to_eulers[at] = degrees_of(euler_yxz_of(placed * offset.basis));
+				}
+				if (p_write_quats) {
+					const Quaternion turned = facing * Quaternion(turns[n].x, turns[n].y, turns[n].z, turns[n].w);
+					to_quats[at] = Vector4(turned.x, turned.y, turned.z, turned.w);
+				}
+			}
+		}
+	}
+	Array result;
+	result.push_back(out_positions);
+	result.push_back(out_eulers);
+	result.push_back(out_quats);
+	return result;
+}
+
+PackedInt32Array LoomKernels::block_ids(int64_t p_blocks, int64_t p_length) {
+	PackedInt32Array ids;
+	const int64_t total = (p_blocks > 0 && p_length > 0) ? p_blocks * p_length : 0;
+	ids.resize(total);
+	if (total > 0) {
+		int32_t *to = ids.ptrw();
+		int64_t at = 0;
+		for (int64_t n = 0; n < p_blocks; n++) {
+			for (int64_t k = 0; k < p_length; k++) {
+				to[at++] = (int32_t)n;
+			}
+		}
+	}
+	return ids;
+}
+
+PackedInt32Array LoomKernels::index_range(int64_t p_count) {
+	PackedInt32Array indices;
+	if (p_count > 0) {
+		indices.resize(p_count);
+		int32_t *to = indices.ptrw();
+		for (int64_t i = 0; i < p_count; i++) {
+			to[i] = (int32_t)i;
+		}
+	}
+	return indices;
 }

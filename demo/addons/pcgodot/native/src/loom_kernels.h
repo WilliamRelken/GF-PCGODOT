@@ -7,6 +7,8 @@
 #include <godot_cpp/variant/packed_int32_array.hpp>
 #include <godot_cpp/variant/packed_float64_array.hpp>
 #include <godot_cpp/variant/packed_int64_array.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/packed_vector4_array.hpp>
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/variant.hpp>
 #include <godot_cpp/variant/vector3.hpp>
@@ -112,6 +114,80 @@ public:
 	static Array sample_noise(const PackedVector3Array &p_centers, const PackedVector3Array &p_eulers,
 			const PackedVector3Array &p_rooms, const PackedFloat64Array &p_table, int64_t p_tries, int64_t p_node_seed,
 			const Vector3 &p_point_scale, bool p_scale_with_region);
+
+	// --- Point Offsets and Copy -------------------------------------------------
+
+	/// Every element of the packed array `p_source` `p_repeats` times in a
+	/// row, for the first `p_count` elements; a one-element array is spread
+	/// over all of them. Null when `p_source` is not a packed array or holds
+	/// neither one element nor at least `p_count`.
+	static Variant repeat_each(const Variant &p_source, int64_t p_count, int64_t p_repeats);
+
+	/// The children of the Point Offsets node, anchor after anchor in pattern
+	/// order. The three pattern arrays hold one entry per offset. Returns
+	/// [positions, rotations, sizes], or an empty Array when the anchor arrays
+	/// or the pattern arrays differ in length.
+	static Array point_offsets(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+			const PackedVector3Array &p_sizes, const PackedVector3Array &p_offsets, const PackedVector3Array &p_turns,
+			const PackedVector3Array &p_extents, bool p_local_space, bool p_combine_rotation, bool p_scale_offsets,
+			bool p_inherit_size);
+
+	/// [parent of every child, pattern slot of every child] for `p_anchors`
+	/// anchors with `p_pattern` children each.
+	static Array point_offset_indices(int64_t p_anchors, int64_t p_pattern);
+
+	/// `p_values` repeated as a whole `p_times` times.
+	static PackedStringArray tile_strings(const PackedStringArray &p_values, int64_t p_times);
+
+	/// Copy node, SourceToTargets: the source point picked for every target.
+	/// Cycles through the sources, or (`p_random`) draws one from a generator
+	/// seeded per target: from the target's seed xor `p_node_seed` when
+	/// `p_use_seeds`, else from `p_node_seed` + index * 7919.
+	static PackedInt32Array copy_source_picks(int64_t p_targets, int64_t p_sources, bool p_random,
+			const PackedInt32Array &p_seeds, bool p_use_seeds, int64_t p_node_seed);
+
+	/// Copy node, SourceToTargets: the transform of every copy, target after
+	/// target. A quaternion array that is not empty replaces the Euler array
+	/// of its side. `p_picked_sizes` are the sizes the copies already have.
+	/// Returns [positions, rotations, sizes], or an empty Array when the
+	/// arrays do not fit together.
+	static Array place_copies(const PackedVector3Array &p_source_positions, const PackedVector3Array &p_source_eulers,
+			const PackedVector3Array &p_source_sizes, const PackedVector4Array &p_source_quats,
+			const PackedVector3Array &p_target_positions, const PackedVector3Array &p_target_eulers,
+			const PackedVector3Array &p_target_sizes, const PackedVector4Array &p_target_quats,
+			const PackedInt32Array &p_picks, bool p_combine, const PackedVector3Array &p_picked_sizes,
+			bool p_inherit_target_scale);
+
+	/// Copy node, LinearCopies: every point moved by each of `p_offsets`
+	/// (Transform3D per copy) in its own frame, copy after copy. `p_turns` is
+	/// the rotation of each offset as a quaternion. Returns
+	/// [positions, rotations, quaternions]; the last two are empty unless
+	/// asked for. An empty Array when the arrays do not fit together.
+	static Array offset_copies(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+			const PackedVector3Array &p_sizes, const PackedVector4Array &p_quats, const Array &p_offsets,
+			const PackedVector4Array &p_turns, bool p_write_eulers, bool p_write_quats);
+
+	/// `p_blocks` runs of `p_length` equal numbers: 0, 1, 2 ...
+	static PackedInt32Array block_ids(int64_t p_blocks, int64_t p_length);
+
+	/// 0, 1, 2 ... p_count - 1.
+	static PackedInt32Array index_range(int64_t p_count);
+
+	// --- Expression -------------------------------------------------------------
+
+	/// The Expression node for the arithmetic subset described in
+	/// loom_expression.cpp, computed a column at a time with the values and
+	/// the rounding Godot's Expression class gives. `p_symbols` are the input
+	/// names in the order Expression.parse() received them and `p_values`
+	/// their values: anything for Index, the point count, the arguments, then
+	/// from `p_first_column` on the stream containers. `p_existing_type` is
+	/// the LoomData.DataType of a numeric stream the result overwrites, or -1.
+	/// Call it only for a text Expression.parse() accepted. Returns
+	/// [LoomData.DataType, container], or an empty Array when the text, a
+	/// value or the result is outside the subset or a point fails; the caller
+	/// then runs Expression itself.
+	static Array evaluate_expression(const String &p_text, const PackedStringArray &p_symbols, const Array &p_values,
+			int64_t p_first_column, int64_t p_count, int64_t p_existing_type);
 
 protected:
 	static void _bind_methods();
