@@ -28,6 +28,9 @@ static func holds_numbers( container ) -> bool:
 ## Arrays). An index outside `source` stops the loop (the engine reports it)
 ## and the result is then shorter than `picks`.
 static func pick( source, picks : PackedInt32Array ):
+	if LoomAccel.has_kernels():
+		# The same gather in the native library.
+		return ClassDB.class_call_static( &"LoomKernels", &"pick", source, picks )
 	var count := picks.size()
 	# One arm per storage, tried in order of how common the storage is. Each
 	# loop is spelled out with typed locals; that is what makes it fast.

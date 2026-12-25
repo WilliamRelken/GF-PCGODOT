@@ -287,6 +287,16 @@ func execute( ctx : LoomData.EvaluationContext ):
 			return
 		var values_b = operand_b.container
 		var threshold : float = getSettingValue(ctx, "threshold")
+		if LoomAccel.has_kernels():
+			# The conversion to doubles and the comparison below, in the native
+			# library. It answers an empty Array for operands it cannot read as
+			# doubles (Int64, mismatched containers); those go on as before.
+			var halves : Array = ClassDB.class_call_static(&"LoomKernels", &"split_by_condition",
+				values_a, operand_a.data_type, values_b, operand_b.data_type, count, condition, threshold)
+			if halves.size() == 2:
+				set_output(0, in_a.filter(halves[0]))
+				set_output(1, in_a.filter(halves[1]))
+				return
 		var doubles_a := _per_point_float64(values_a, operand_a.data_type, count)
 		var doubles_b := _per_point_float64(values_b, operand_b.data_type, count)
 		if not doubles_a.is_empty() and not doubles_b.is_empty():

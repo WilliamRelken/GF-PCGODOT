@@ -119,6 +119,18 @@ func execute(_ctx : LoomData.EvaluationContext):
 	var inclusive_max : bool = settings.inclusive_max
 	var use_absolute_value : bool = settings.use_absolute_value
 
+	if LoomAccel.has_kernels() and stream.data_type != LoomData.DataType.String:
+		# The conversion and the range test below, in the native library. It
+		# answers an empty Array for a container it cannot read; the loops
+		# below then deal with it as before.
+		var halves : Array = ClassDB.class_call_static(&"LoomKernels", &"split_by_range",
+			stream.container, stream.data_type, num_points,
+			range_min, range_max, inclusive_min, inclusive_max, use_absolute_value)
+		if halves.size() == 2:
+			set_output(0, in_data.filter(halves[0]))
+			set_output(1, in_data.filter(halves[1]))
+			return
+
 	# Every point's value as a float (the coercions of _stream_value_as_float),
 	# converted once with a typed loop per stream type. `valid` is only needed
 	# for String streams, where a non-parseable value goes to Outside.

@@ -3,9 +3,18 @@
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/basis.hpp>
+#include <godot_cpp/variant/color.hpp>
+#include <godot_cpp/variant/packed_byte_array.hpp>
+#include <godot_cpp/variant/packed_color_array.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/packed_vector2_array.hpp>
+#include <godot_cpp/variant/packed_vector4_array.hpp>
 
 #include <cmath>
 #include <cstdint>
+#include <vector>
 
 #ifdef _MSC_VER
 #include <intrin.h>
@@ -121,11 +130,173 @@ inline Vector3 radians_of(const Vector3 &p_degrees) {
 			(real_t)((double)p_degrees.z * (PI_D / 180.0)));
 }
 
+// Basis.get_euler() (YXZ order) as Godot 4.6 to 4.8 compute it. The copy in
+// the bundled godot-cpp switches to the gimbal-lock form at a wider angle
+// (CMP_EPSILON, about 0.26 degrees from the pole) than the engine does
+// (0.00000025, about 0.04 degrees), so it cannot be used here.
+inline Vector3 euler_yxz_of(const Basis &p_basis) {
+	const real_t epsilon = 0.00000025;
+	const Vector3 *rows = p_basis.rows;
+	const real_t m12 = rows[1][2];
+	if (m12 < (1 - epsilon)) {
+		if (m12 > -(1 - epsilon)) {
+			if (rows[1][0] == 0 && rows[0][1] == 0 && rows[0][2] == 0 && rows[2][0] == 0 && rows[0][0] == 1) {
+				// A pure X rotation.
+				return Vector3(std::atan2(-m12, rows[1][1]), 0, 0);
+			}
+			return Vector3(std::asin(-m12), std::atan2(rows[0][2], rows[2][2]), std::atan2(rows[1][0], rows[1][1]));
+		}
+		return Vector3((real_t)(PI_D * 0.5), std::atan2(rows[0][1], rows[0][0]), 0);
+	}
+	return Vector3((real_t)(-PI_D * 0.5), -std::atan2(rows[0][1], rows[0][0]), 0);
+}
+
 inline Vector3 degrees_of(const Vector3 &p_radians) {
 	return Vector3(
 			(real_t)((double)p_radians.x * (180.0 / PI_D)),
 			(real_t)((double)p_radians.y * (180.0 / PI_D)),
 			(real_t)((double)p_radians.z * (180.0 / PI_D)));
+}
+
+// --- LoomData.DataType and LoomFilterNodeSettings.eCondition values -----------
+
+enum DataType : int64_t {
+	TYPE_BOOL = 0,
+	TYPE_INT = 1,
+	TYPE_FLOAT = 2,
+	TYPE_VECTOR = 3,
+	TYPE_COLOR = 8,
+	TYPE_DOUBLE = 14,
+};
+
+enum Condition : int64_t {
+	EQUAL,
+	NOT_EQUAL,
+	GREATER,
+	GREATER_OR_EQUAL,
+	LESS,
+	LESS_OR_EQUAL,
+	ALMOST_EQUAL,
+	LOGICAL_AND,
+	LOGICAL_OR,
+	LOGICAL_XOR,
+};
+
+template <typename PackedArray>
+Variant pick_from(const PackedArray &p_source, const PackedInt32Array &p_picks) {
+	const int64_t count = p_picks.size();
+	const int64_t held = p_source.size();
+	PackedArray picked;
+	picked.resize(count);
+	if (count == 0) {
+		return picked;
+	}
+	const int32_t *picks = p_picks.ptr();
+	const auto *from = p_source.ptr();
+	auto *to = picked.ptrw();
+	for (int64_t i = 0; i < count; i++) {
+		int64_t index = picks[i];
+		if (index < 0) {
+			index += held;
+		}
+		ERR_FAIL_COND_V_MSG(index < 0 || index >= held, Variant(),
+				"pick: index " + String::num_int64(picks[i]) + " is outside an array of " + String::num_int64(held) + " elements.");
+		to[i] = from[index];
+	}
+	return picked;
+}
+
+// One double per point from a numeric container, or false when it cannot be
+// read. `p_exact_bool` keeps a Bool byte as its number (Filter); otherwise any
+// non-zero byte counts as 1 (Attribute Filter Range).
+bool doubles_of(const Variant &p_container, int64_t p_data_type, int64_t p_count, bool p_exact_bool, bool p_allow_shapes, std::vector<double> &r_values) {
+	r_values.resize((size_t)p_count);
+	double *out = r_values.data();
+	// Element `i` of a container of `held` values, or false when it has neither
+	// one value nor one per point.
+#define LOOM_FILL(m_array_type, m_expression) \
+	{ \
+		const m_array_type array = p_container; \
+		const int64_t held = array.size(); \
+		if (held != 1 && held < p_count) { \
+			return false; \
+		} \
+		const auto *c = array.ptr(); \
+		const bool shared = held == 1; \
+		for (int64_t i = 0; i < p_count; i++) { \
+			const auto &value = c[shared ? 0 : i]; \
+			out[i] = (m_expression); \
+		} \
+		return true; \
+	}
+	switch (p_data_type) {
+		case TYPE_FLOAT:
+			if (p_container.get_type() != Variant::PACKED_FLOAT32_ARRAY) {
+				return false;
+			}
+			LOOM_FILL(PackedFloat32Array, (double)value)
+		case TYPE_INT:
+			if (p_container.get_type() != Variant::PACKED_INT32_ARRAY) {
+				return false;
+			}
+			LOOM_FILL(PackedInt32Array, (double)value)
+		case TYPE_BOOL:
+			if (p_container.get_type() != Variant::PACKED_BYTE_ARRAY) {
+				return false;
+			}
+			if (p_exact_bool) {
+				LOOM_FILL(PackedByteArray, (double)value)
+			}
+			LOOM_FILL(PackedByteArray, value != 0 ? 1.0 : 0.0)
+		case TYPE_DOUBLE:
+			if (p_allow_shapes || p_container.get_type() != Variant::PACKED_FLOAT64_ARRAY) {
+				return false;
+			}
+			LOOM_FILL(PackedFloat64Array, value)
+		case TYPE_VECTOR:
+			if (!p_allow_shapes || p_container.get_type() != Variant::PACKED_VECTOR3_ARRAY) {
+				return false;
+			}
+			// length() is a 32-bit float in GDScript too.
+			LOOM_FILL(PackedVector3Array, (double)value.length())
+		case TYPE_COLOR:
+			if (!p_allow_shapes || p_container.get_type() != Variant::PACKED_COLOR_ARRAY) {
+				return false;
+			}
+			// GDScript adds the three channels as doubles.
+			LOOM_FILL(PackedColorArray, ((double)value.r + (double)value.g + (double)value.b) / 3.0)
+		default:
+			return false;
+	}
+#undef LOOM_FILL
+}
+
+// Splits 0..count-1 in two index lists by `p_test(i)`.
+template <typename Test>
+Array split_indices(int64_t p_count, Test p_test) {
+	PackedInt32Array inside;
+	PackedInt32Array outside;
+	inside.resize(p_count);
+	outside.resize(p_count);
+	int64_t inside_count = 0;
+	int64_t outside_count = 0;
+	if (p_count > 0) {
+		int32_t *in = inside.ptrw();
+		int32_t *out = outside.ptrw();
+		for (int64_t i = 0; i < p_count; i++) {
+			if (p_test(i)) {
+				in[inside_count++] = (int32_t)i;
+			} else {
+				out[outside_count++] = (int32_t)i;
+			}
+		}
+	}
+	inside.resize(inside_count);
+	outside.resize(outside_count);
+	Array result;
+	result.push_back(inside);
+	result.push_back(outside);
+	return result;
 }
 
 } // namespace
@@ -137,6 +308,93 @@ void LoomKernels::_bind_methods() {
 					"offset_low", "offset_high", "turn_low", "turn_high", "scale_low", "scale_high",
 					"uniform_scale", "turn_in_point_space"),
 			&LoomKernels::transform_points);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("pick", "source", "picks"), &LoomKernels::pick);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("split_by_range", "container", "data_type", "count", "range_min", "range_max",
+					"inclusive_min", "inclusive_max", "use_absolute_value"),
+			&LoomKernels::split_by_range);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("split_by_condition", "values_a", "type_a", "values_b", "type_b", "count", "condition", "threshold"),
+			&LoomKernels::split_by_condition);
+}
+
+Variant LoomKernels::pick(const Variant &p_source, const PackedInt32Array &p_picks) {
+	switch (p_source.get_type()) {
+		case Variant::PACKED_VECTOR3_ARRAY:
+			return pick_from<PackedVector3Array>(p_source, p_picks);
+		case Variant::PACKED_FLOAT32_ARRAY:
+			return pick_from<PackedFloat32Array>(p_source, p_picks);
+		case Variant::PACKED_INT32_ARRAY:
+			return pick_from<PackedInt32Array>(p_source, p_picks);
+		case Variant::PACKED_COLOR_ARRAY:
+			return pick_from<PackedColorArray>(p_source, p_picks);
+		case Variant::PACKED_STRING_ARRAY:
+			return pick_from<PackedStringArray>(p_source, p_picks);
+		case Variant::PACKED_BYTE_ARRAY:
+			return pick_from<PackedByteArray>(p_source, p_picks);
+		case Variant::PACKED_VECTOR4_ARRAY:
+			return pick_from<PackedVector4Array>(p_source, p_picks);
+		case Variant::PACKED_VECTOR2_ARRAY:
+			return pick_from<PackedVector2Array>(p_source, p_picks);
+		case Variant::PACKED_INT64_ARRAY:
+			return pick_from<PackedInt64Array>(p_source, p_picks);
+		case Variant::PACKED_FLOAT64_ARRAY:
+			return pick_from<PackedFloat64Array>(p_source, p_picks);
+		default:
+			return Variant();
+	}
+}
+
+Array LoomKernels::split_by_range(const Variant &p_container, int64_t p_data_type, int64_t p_count,
+		double p_range_min, double p_range_max, bool p_inclusive_min, bool p_inclusive_max, bool p_use_absolute_value) {
+	std::vector<double> values;
+	if (p_count < 0 || !doubles_of(p_container, p_data_type, p_count, false, true, values)) {
+		return Array();
+	}
+	const double *v = values.data();
+	return split_indices(p_count, [=](int64_t i) {
+		const double value = p_use_absolute_value ? std::fabs(v[i]) : v[i];
+		if (!(p_inclusive_min ? value >= p_range_min : value > p_range_min)) {
+			return false;
+		}
+		return p_inclusive_max ? value <= p_range_max : value < p_range_max;
+	});
+}
+
+Array LoomKernels::split_by_condition(const Variant &p_values_a, int64_t p_type_a, const Variant &p_values_b, int64_t p_type_b,
+		int64_t p_count, int64_t p_condition, double p_threshold) {
+	std::vector<double> values_a;
+	std::vector<double> values_b;
+	if (p_count < 0 || !doubles_of(p_values_a, p_type_a, p_count, true, false, values_a) ||
+			!doubles_of(p_values_b, p_type_b, p_count, true, false, values_b)) {
+		return Array();
+	}
+	const double *a = values_a.data();
+	const double *b = values_b.data();
+	switch (p_condition) {
+		case EQUAL:
+			return split_indices(p_count, [=](int64_t i) { return a[i] == b[i]; });
+		case NOT_EQUAL:
+			return split_indices(p_count, [=](int64_t i) { return a[i] != b[i]; });
+		case GREATER:
+			return split_indices(p_count, [=](int64_t i) { return a[i] > b[i]; });
+		case GREATER_OR_EQUAL:
+			return split_indices(p_count, [=](int64_t i) { return a[i] >= b[i]; });
+		case LESS:
+			return split_indices(p_count, [=](int64_t i) { return a[i] < b[i]; });
+		case LESS_OR_EQUAL:
+			return split_indices(p_count, [=](int64_t i) { return a[i] <= b[i]; });
+		case ALMOST_EQUAL:
+			return split_indices(p_count, [=](int64_t i) { return std::fabs(a[i] - b[i]) < p_threshold; });
+		case LOGICAL_AND:
+			return split_indices(p_count, [=](int64_t i) { return a[i] != 0.0 && b[i] != 0.0; });
+		case LOGICAL_OR:
+			return split_indices(p_count, [=](int64_t i) { return a[i] != 0.0 || b[i] != 0.0; });
+		case LOGICAL_XOR:
+			return split_indices(p_count, [=](int64_t i) { return (a[i] != 0.0) != (b[i] != 0.0); });
+		default:
+			return split_indices(p_count, [](int64_t) { return false; });
+	}
 }
 
 PackedInt64Array LoomKernels::point_seeds(const PackedVector3Array &p_positions, int64_t p_node_seed) {
@@ -214,7 +472,7 @@ Array LoomKernels::transform_points(
 			const Vector3 turn = p_turn_low + turn_span * Vector3(rx, ry, rz);
 			if (p_turn_in_point_space) {
 				const Basis turned = frame * Basis::from_euler(radians_of(turn));
-				rotations[i] = degrees_of(turned.get_euler());
+				rotations[i] = degrees_of(euler_yxz_of(turned));
 			} else {
 				rotations[i] += turn;
 			}
