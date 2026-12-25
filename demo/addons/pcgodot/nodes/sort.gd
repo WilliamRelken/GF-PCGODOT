@@ -36,7 +36,10 @@ func execute( ctx : LoomData.EvaluationContext ):
 
 	var order : PackedInt32Array = LoomAccel.sort_order( key_stream.container )
 	if settings.sort_descending:
-		order = _descending( order, key_stream.container )
+		var reversed = null
+		if LoomAccel.has_kernels():
+			reversed = ClassDB.class_call_static( &"LoomKernels", &"descending_order", order, key_stream.container )
+		order = reversed if reversed != null else _descending( order, key_stream.container )
 	set_output( 0, source.filter( order ) )
 
 ## The descending counterpart of the ascending order `ascending` of `keys`.

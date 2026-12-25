@@ -9,6 +9,7 @@
 #include <godot_cpp/variant/packed_int64_array.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/packed_vector4_array.hpp>
+#include <godot_cpp/variant/transform3d.hpp>
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/variant.hpp>
 #include <godot_cpp/variant/vector3.hpp>
@@ -209,6 +210,20 @@ public:
 	/// integer, byte or string array, as PackedInt32Arrays, groups and indices
 	/// in first-seen order. Null for any other container.
 	static Variant group_indices(const Variant &p_values);
+
+	// --- Grid and Sort -----------------------------------------------------------
+
+	/// Grid node: the lattice of p_count_x * p_count_y * p_count_z cells (X
+	/// fastest, then Y, then Z), each scaled by `p_spacing` and moved by
+	/// `p_placement`.
+	static PackedVector3Array grid_positions(int64_t p_count_x, int64_t p_count_y, int64_t p_count_z,
+			const Transform3D &p_placement, const Vector3 &p_spacing);
+
+	/// Sort node, descending: the groups of equal keys of the ascending
+	/// order `p_ascending` from the last to the first, each in its own order.
+	/// All NaN form one group. Keys are a float, int or string array; null
+	/// for anything else or for an index outside the keys.
+	static Variant descending_order(const PackedInt32Array &p_ascending, const Variant &p_keys);
 
 	// --- Expression -------------------------------------------------------------
 

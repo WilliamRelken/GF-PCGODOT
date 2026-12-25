@@ -22,6 +22,7 @@
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
+#include <cstring>
 #include <vector>
 
 #ifdef _MSC_VER
@@ -44,6 +45,14 @@ inline int leading_zeros(uint32_t p_value) {
 #else
 	return __builtin_clz(p_value);
 #endif
+}
+
+// 2^p_exponent for exponents of normal floats, built from its bits.
+inline float power_of_two(int p_exponent) {
+	const uint32_t bits = (uint32_t)(p_exponent + 127) << 23;
+	float value;
+	std::memcpy(&value, &bits, sizeof(value));
+	return value;
 }
 
 struct Pcg32 {
@@ -73,7 +82,9 @@ struct Pcg32 {
 		if (proto_exp_offset == 0) {
 			return 0;
 		}
-		return std::ldexp((float)(next() | 0x80000001), -32 - leading_zeros(proto_exp_offset));
+		// ldexp(x, -32 - zeros): x is at least 2^31, so scaling it by that
+		// power of two is exact and gives the same float.
+		return (float)(next() | 0x80000001) * power_of_two(-32 - leading_zeros(proto_exp_offset));
 	}
 };
 
@@ -428,6 +439,8 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("bounds_boxes", "positions", "min", "max"), &LoomKernels::bounds_boxes);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("first_in_cells", "positions", "cell_size"), &LoomKernels::first_in_cells);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("group_indices", "values"), &LoomKernels::group_indices);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("grid_positions", "count_x", "count_y", "count_z", "placement", "spacing"), &LoomKernels::grid_positions);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("descending_order", "ascending", "keys"), &LoomKernels::descending_order);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("index_range", "count"), &LoomKernels::index_range);
 	ClassDB::bind_static_method("LoomKernels",
 			D_METHOD("evaluate_expression", "text", "symbols", "values", "first_column", "count", "existing_type"),
@@ -1527,6 +1540,81 @@ Variant LoomKernels::group_indices(const Variant &p_values) {
 			}
 			return groups;
 		}
+		default:
+			return Variant();
+	}
+}
+
+// --- Grid ------------------------------------------------------------------------
+
+PackedVector3Array LoomKernels::grid_positions(int64_t p_count_x, int64_t p_count_y, int64_t p_count_z,
+		const Transform3D &p_placement, const Vector3 &p_spacing) {
+	PackedVector3Array positions;
+	if (p_count_x <= 0 || p_count_y <= 0 || p_count_z <= 0) {
+		return positions;
+	}
+	positions.resize(p_count_x * p_count_y * p_count_z);
+	Vector3 *to = positions.ptrw();
+	int64_t at = 0;
+	for (int64_t z = 0; z < p_count_z; z++) {
+		// A cell index becomes a Vector3 component through a double.
+		const real_t cell_z = (real_t)(double)z * p_spacing.z;
+		for (int64_t y = 0; y < p_count_y; y++) {
+			const real_t cell_y = (real_t)(double)y * p_spacing.y;
+			for (int64_t x = 0; x < p_count_x; x++) {
+				const Vector3 cell((real_t)(double)x * p_spacing.x, cell_y, cell_z);
+				to[at++] = xform(p_placement.basis, p_placement.origin, cell);
+			}
+		}
+	}
+	return positions;
+}
+
+// --- Sort ------------------------------------------------------------------------
+
+namespace {
+
+template <typename PackedArray, typename Same>
+Variant descending_from(const PackedInt32Array &p_ascending, const PackedArray &p_keys, Same p_same) {
+	const int64_t count = p_ascending.size();
+	const int64_t held = p_keys.size();
+	const int32_t *ascending = p_ascending.ptr();
+	const auto *keys = p_keys.ptr();
+	for (int64_t i = 0; i < count; i++) {
+		if (ascending[i] < 0 || ascending[i] >= held) {
+			return Variant();
+		}
+	}
+	PackedInt32Array result;
+	result.resize(count);
+	int32_t *to = count > 0 ? result.ptrw() : nullptr;
+	int64_t at = 0;
+	int64_t group_end = count;
+	while (group_end > 0) {
+		int64_t group_start = group_end - 1;
+		while (group_start > 0 && p_same(keys[ascending[group_start - 1]], keys[ascending[group_start]])) {
+			group_start--;
+		}
+		for (int64_t i = group_start; i < group_end; i++) {
+			to[at++] = ascending[i];
+		}
+		group_end = group_start;
+	}
+	return result;
+}
+
+} // namespace
+
+Variant LoomKernels::descending_order(const PackedInt32Array &p_ascending, const Variant &p_keys) {
+	switch (p_keys.get_type()) {
+		case Variant::PACKED_FLOAT32_ARRAY:
+			return descending_from<PackedFloat32Array>(p_ascending, p_keys, [](float p_a, float p_b) {
+				return (std::isnan(p_a) && std::isnan(p_b)) || p_a == p_b;
+			});
+		case Variant::PACKED_INT32_ARRAY:
+			return descending_from<PackedInt32Array>(p_ascending, p_keys, [](int32_t p_a, int32_t p_b) { return p_a == p_b; });
+		case Variant::PACKED_STRING_ARRAY:
+			return descending_from<PackedStringArray>(p_ascending, p_keys, [](const String &p_a, const String &p_b) { return p_a == p_b; });
 		default:
 			return Variant();
 	}

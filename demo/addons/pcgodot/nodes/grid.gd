@@ -38,7 +38,15 @@ func execute(ctx : LoomData.EvaluationContext):
 	var spacing : Vector3 = getSettingValue(ctx, "step", Vector3.ONE)
 	var point_size : Vector3 = Vector3.ONE * getSettingValue(ctx, "size", 1.0)
 
-	if total > 0:
+	if total > 0 and LoomAccel.has_kernels():
+		var placement := Transform3D(LoomData.eulerToBasis(euler), origin)
+		positions = ClassDB.class_call_static(&"LoomKernels", &"grid_positions", count_x, count_y, count_z, placement, spacing)
+		grid.streams[LoomData.AttrPosition].container = positions
+		rotations.fill(euler)
+		sizes.fill(point_size)
+		grid.streams[LoomData.AttrRotation].container = rotations
+		grid.streams[LoomData.AttrSize].container = sizes
+	elif total > 0:
 		var placement := Transform3D(LoomData.eulerToBasis(euler), origin)
 		var layer : int = count_x * count_y
 		for i : int in total:

@@ -984,3 +984,59 @@ func test_partition_matches_on_both_backends() -> void:
 				assert_int(outcomes[1][1].size()).is_equal(4)
 	var nothing := _both(PartitionNode, LoomPartitionNodeSettings.new(), [LoomData.Data.new()])
 	assert_bool(nothing[0] == nothing[1]).is_true()
+
+# --- Grid and Sort ---------------------------------------------------------------
+
+const GridNode = preload("res://addons/pcgodot/nodes/grid.gd")
+const SortNode = preload("res://addons/pcgodot/nodes/sort.gd")
+
+func test_grid_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	for counts in [[0, 3, 3], [1, 1, 1], [7, 1, 5], [3, 4, 5], [40, 2, 33], [-2, 1, 1], [1, 1, 300]]:
+		for placing in [[Vector3.ZERO, Vector3.ZERO, Vector3.ONE], [Vector3(1.5, -2, 1e6), Vector3(30, 45, 60), Vector3(0.1, 2.5, -0.3)],
+				[Vector3(-7, 0.001, 3), Vector3(89.99, 180, -90), Vector3(1e-3, 0, 1e4)]]:
+			var settings := LoomGridNodeSettings.new()
+			settings.x = counts[0]
+			settings.y = counts[1]
+			settings.z = counts[2]
+			settings.origin = placing[0]
+			settings.rotation = placing[1]
+			settings.step = placing[2]
+			settings.size = 0.75
+			settings.random_seed = 11
+			var outcomes := _both(GridNode, settings, [])
+			assert_bool(outcomes[0] == outcomes[1]) \
+				.override_failure_message("grid %s %s: '%s' vs '%s'" % [counts, placing, outcomes[0][0], outcomes[1][0]]).is_true()
+			assert_int(outcomes[1][1].size()).is_equal(1)
+
+func test_sort_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var data := _attribute_data(3000)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var wide := PackedInt32Array()
+	var tied := PackedFloat32Array()
+	var words := PackedStringArray()
+	for k in 3000:
+		wide.append([-2147483648, 2147483647, 0, -1, 1][k % 5] if k % 7 == 0 else rng.randi_range(-2147483648, 2147483647))
+		tied.append([0.0, -0.0, NAN, -NAN, INF, -INF, 1e-45, -1e-45, 3.4e38, -3.4e38][k % 10] if k % 3 == 0 else float(rng.randi_range(-4, 4)))
+		words.append(["b", "a", "", "B", "ab", "é", "a"][k % 7] if k % 2 == 0 else str(rng.randi_range(0, 30)))
+	data.registerStream("wide", wide, LoomData.DataType.Int)
+	data.registerStream("tied", tied, LoomData.DataType.Float)
+	data.registerStream("words", words, LoomData.DataType.String)
+	for attribute in ["f", "g", "i", "s", "wide", "tied", "words", "one", "d", "v", "missing"]:
+		for descending in [false, true]:
+			var settings := LoomSortNodeSettings.new()
+			settings.sort_by = attribute
+			settings.sort_descending = descending
+			var outcomes := _both(SortNode, settings, [data])
+			assert_bool(outcomes[0] == outcomes[1]) \
+				.override_failure_message("sort by %s descending=%s: '%s' vs '%s'" % [attribute, descending, outcomes[0][0], outcomes[1][0]]).is_true()
+	# The native order itself against the script's, on the awkward keys.
+	for keys in [tied, wide, PackedFloat32Array(), PackedInt32Array([5])]:
+		LoomAccel.force_script = true
+		var by_script := LoomAccel.sort_order(keys)
+		LoomAccel.force_script = false
+		assert_bool(LoomAccel.sort_order(keys) == by_script).is_true()
