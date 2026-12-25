@@ -48,6 +48,7 @@ var _fill_usec := 0
 var _start_usec := 0
 var _peak := {}
 var _overlay_wait := 0.0
+var _passes_at_start := 0
 
 func _ready() -> void:
 	_bench_seconds = float(OS.get_environment("FOREST_BENCH")) if OS.has_environment("FOREST_BENCH") else 0.0
@@ -179,6 +180,7 @@ func _process(delta : float) -> void:
 		_fill_usec = Time.get_ticks_usec() - _start_usec
 		_note("around the start point", _cells_done)
 		_bench_started = true
+		_passes_at_start = world.target_updates
 	if _bench_started and _bench_seconds > 0.0:
 		_frame_ms.append(frame)
 		_tick_ms.append(tick)
@@ -274,6 +276,7 @@ func _finish() -> void:
 	print("FOREST route: %d frames in %.1f s, %.1f fps average" % [frames.size(), total / 1000.0, frames.size() * 1000.0 / maxf(total, 1.0)])
 	print("FOREST frame ms: median %.2f, 95%% %.2f, 99%% %.2f, worst %.2f" % [_percentile(frames, 0.5), _percentile(frames, 0.95), _percentile(frames, 0.99), frames[frames.size() - 1]])
 	print("FOREST generation ms per frame: median %.2f, 95%% %.2f, worst %.2f, %.1f%% of all frame time" % [_percentile(ticks, 0.5), _percentile(ticks, 0.95), ticks[ticks.size() - 1], 100.0 * tick_total / maxf(total, 1.0)])
+	print("FOREST scheduler: %d full passes over the wanted cells in %d frames" % [world.target_updates - _passes_at_start, frames.size()])
 	print("FOREST cells generated in all: %d, alive now by cell size: %s" % [_cells_done, by_level])
 	print("FOREST alive now: %d instances in %d multimeshes" % [counts[0], counts[1]])
 	print("FOREST peak per frame: %.2f million triangles drawn, %d draw calls, %d objects" % [

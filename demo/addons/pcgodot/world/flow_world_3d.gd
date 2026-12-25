@@ -135,6 +135,7 @@ class CellRecord:
 	var variables : Dictionary = {}
 	var errors : Array = []
 	## Priority distance (XZ distance from the nearest source to the cell centre).
+	## Kept current while the cell is queued, which is when it is read.
 	var distance : float = 0.0
 	## Requested through the manual API or OnLoad: never cleaned up by the
 	## runtime scheduler.
@@ -142,6 +143,11 @@ class CellRecord:
 	## The last run of this cell finished: outputs, captured and variables are
 	## valid. False while it is queued or generating, and after a cancelled run.
 	var complete : bool = false
+	## The coarser cells that contain this one (see _parent_keys), for the
+	## levels in parent_levels; worked out once per set of levels.
+	var parents : Array[Vector3i] = []
+	var parent_levels : PackedInt32Array = PackedInt32Array()
+	var has_parents : bool = false
 
 var _cells : Dictionary = {}		# Vector3i key -> CellRecord
 var _active : Array = []			# records in Generating, time-sliced
@@ -149,6 +155,18 @@ var _pool : Array = []				# pooled LoomGraphNode3D components (out of the tree)
 var _rr : int = 0
 var _was_busy : bool = false
 var _cap_warned : Dictionary = {}	# level -> true once the radius cap warned
+
+# Runtime targets are worked out in full only when they can have changed (see
+# _update_runtime_targets). What the last full pass saw:
+var _targets_dirty : bool = true		# cells were touched outside that pass
+var _targets_settings : Array = []		# levels, radii, bounds, graph, source scales
+var _targets_positions : PackedVector3Array = PackedVector3Array()
+var _targets_wanted : Dictionary = {}	# wanted key -> the sources (by index) that want it
+# How far (XZ) a source may move before some cell changes sides of a
+# generation or cleanup radius. Gathered while the pass tests distances.
+var _targets_margin : float = 0.0
+## Full passes over the runtime targets so far (statistics, tests).
+var target_updates : int = 0
 
 # --- Inspector buttons ------------------------------------------------------------------
 
@@ -303,6 +321,7 @@ func generate_cell(level : int, coord : Vector2i, force : bool = false) -> Dicti
 			return {}
 	else:
 		coord = Vector2i.ZERO
+	_targets_dirty = true
 	var record : CellRecord = _cells.get(_key(level, coord))
 	if record != null:
 		record.manual = true
@@ -327,12 +346,14 @@ func generate_cell(level : int, coord : Vector2i, force : bool = false) -> Dicti
 ## Cleans up one cell now: cancels its run, frees its spawned content and pools
 ## its component. Finer cells generated from it keep their content.
 func cleanup_cell(level : int, coord : Vector2i) -> void:
+	_targets_dirty = true
 	var record : CellRecord = _cells.get(_key(level, coord if level != UNBOUNDED else Vector2i.ZERO))
 	if record != null:
 		_cleanup(record)
 
 ## Cleans up every cell, finest level first, and clears the queue.
 func cleanup_all() -> void:
+	_targets_dirty = true
 	var records : Array = _cells.values()
 	records.sort_custom(func(a, b): return LoomWorldGrid.is_coarser(b.level, a.level))
 	for record in records:
@@ -347,6 +368,7 @@ func queue_all() -> void:
 ## Queues the cells of every level overlapping `aabb` for the scheduler; tick()
 ## (every frame in OnLoad and Runtime mode) generates them.
 func queue_bounds(aabb : AABB) -> void:
+	_targets_dirty = true
 	var center := aabb.get_center()
 	for level in get_levels():
 		var coords : Array[Vector2i] = []
@@ -460,6 +482,7 @@ func _new_record(level : int, coord : Vector2i) -> CellRecord:
 	record.key = _key(level, coord)
 	record.state = CellState.Queued
 	_cells[record.key] = record
+	_targets_dirty = true
 	return record
 
 func _overlaps_world(aabb : AABB) -> bool:
@@ -517,6 +540,7 @@ func _complete(record : CellRecord) -> void:
 # run finished; a cell whose run was cancelled goes back to the queue (its
 # component, with any partial content, is reused by the next run).
 func _revive(record : CellRecord) -> void:
+	_targets_dirty = true
 	record.state = CellState.Generated if record.complete else CellState.Queued
 
 func _cleanup(record : CellRecord) -> void:
@@ -652,7 +676,9 @@ static func _source_entry(node : Node3D) -> Dictionary:
 
 # Cells of `level` inside the world whose footprint is within `r` of `p`
 # (distance <= r, so a cell exactly r away is included).
-func _cells_near(p : Vector3, r : float, level : int) -> Array[Vector2i]:
+# `centers`, when given, receives the XZ distance from `p` to the centre of each
+# returned cell (what _center_distance gives), in the same order.
+func _cells_near(p : Vector3, r : float, level : int, centers = null) -> Array[Vector2i]:
 	var result : Array[Vector2i] = []
 	if level <= 0 or r < 0.0 or is_inf(r):
 		return result if not is_inf(r) else LoomWorldGrid.cells_in(world_bounds, level, world_bounds)
@@ -662,6 +688,20 @@ func _cells_near(p : Vector3, r : float, level : int) -> Array[Vector2i]:
 	var x1 := int(minf(floorf((p.x + r) / level), ceilf(world_bounds.end.x / level) - 1.0))
 	var z0 := int(maxf(ceilf((p.z - r) / level) - 1.0, floorf(world_bounds.position.z / level)))
 	var z1 := int(minf(floorf((p.z + r) / level), ceilf(world_bounds.end.z / level) - 1.0))
+	# The cells left out on each side, when the world has any there, are
+	# farther than r by at least the gap to the first of them.
+	var low_x := ceilf((p.x - r) / level) - 1.0
+	if low_x >= floorf(world_bounds.position.x / level):
+		_targets_margin = minf(_targets_margin, (p.x - r) - low_x * level)
+	var high_x := floorf((p.x + r) / level)
+	if high_x <= ceilf(world_bounds.end.x / level) - 1.0:
+		_targets_margin = minf(_targets_margin, (high_x + 1.0) * level - (p.x + r))
+	var low_z := ceilf((p.z - r) / level) - 1.0
+	if low_z >= floorf(world_bounds.position.z / level):
+		_targets_margin = minf(_targets_margin, (p.z - r) - low_z * level)
+	var high_z := floorf((p.z + r) / level)
+	if high_z <= ceilf(world_bounds.end.z / level) - 1.0:
+		_targets_margin = minf(_targets_margin, (high_z + 1.0) * level - (p.z + r))
 	if float(x1 - x0 + 1) * float(z1 - z0 + 1) > float(MAX_RUNTIME_CELLS_PER_LEVEL):
 		# Keep the window of cells nearest the source (clamped into the world).
 		var half := (int(sqrt(float(MAX_RUNTIME_CELLS_PER_LEVEL))) - 1) / 2
@@ -671,6 +711,8 @@ func _cells_near(p : Vector3, r : float, level : int) -> Array[Vector2i]:
 		x1 = mini(x1, cx + half)
 		z0 = maxi(z0, cz - half)
 		z1 = mini(z1, cz + half)
+		# The window follows the source: every move can change it.
+		_targets_margin = 0.0
 		if not _cap_warned.has(level):
 			_cap_warned[level] = true
 			push_warning("LoomWorld3D: generation radius %s at grid size %d covers more than %d cells around a source; only the %d x %d cells nearest each source are generated (MAX_RUNTIME_CELLS_PER_LEVEL)." % [r, level, MAX_RUNTIME_CELLS_PER_LEVEL, 2 * half + 1, 2 * half + 1])
@@ -679,30 +721,74 @@ func _cells_near(p : Vector3, r : float, level : int) -> Array[Vector2i]:
 			var bounds := get_cell_bounds(level, Vector2i(cx, cz))
 			if bounds.size.x <= 0.0 or bounds.size.z <= 0.0:
 				continue
-			if LoomWorldGrid.distance_to_footprint(p, bounds) <= r:
+			var distance := LoomWorldGrid.distance_to_footprint(p, bounds)
+			_targets_margin = minf(_targets_margin, absf(distance - r))
+			if distance <= r:
 				result.append(Vector2i(cx, cz))
+				if centers != null:
+					var c := bounds.get_center()
+					centers.append(Vector2(p.x - c.x, p.z - c.z).length())
 	return result
 
 # Queues the cells the sources want, revives cells waiting for cleanup that are
 # wanted again, and marks for cleanup the cells no source keeps (finest level
 # first, so a cell still needed by a finer cell is kept).
+#
+# Which cells are wanted and which are dropped only changes when a source
+# crosses a generation or cleanup radius of some cell, or when the settings
+# or the cells themselves change. The full pass notes how far the sources are
+# from the nearest such crossing (_targets_margin); until one of them has
+# moved that far, a frame only refreshes the priority of the queued cells.
 func _update_runtime_targets() -> void:
 	var srcs := get_generation_sources()
 	var levels := get_levels()
+	var settings : Array = [levels, generation_radius.duplicate(), cleanup_radius_multiplier, world_bounds, graph, _compiled()]
+	var positions := PackedVector3Array()
+	for src in srcs:
+		positions.append(src.position)
+		settings.append(float(src.radius_scale))
+	if not _targets_dirty and settings == _targets_settings and positions.size() == _targets_positions.size():
+		var moved := 0.0
+		for i in positions.size():
+			var from := _targets_positions[i]
+			moved = maxf(moved, Vector2(positions[i].x - from.x, positions[i].z - from.z).length())
+		# Short of the margin by a little, for the rounding of the distances.
+		if moved < _targets_margin * 0.98 - 0.01:
+			_refresh_queued_priorities(positions)
+			return
+	_targets_settings = settings
+	_targets_positions = positions
+	_targets_margin = INF
+	target_updates += 1
 	var wanted := {}	# key -> priority distance
+	var wanted_by := {}	# key -> indices of the sources that want it
 	for level in levels:
 		var base_radius := get_generation_radius(level)
-		for src in srcs:
+		for source_index in srcs.size():
+			var src : Dictionary = srcs[source_index]
 			var p : Vector3 = src.position
 			var r : float = base_radius * float(src.radius_scale)
 			if level == UNBOUNDED:
-				if LoomWorldGrid.distance_to_footprint(p, world_bounds) <= r:
+				var reach := LoomWorldGrid.distance_to_footprint(p, world_bounds)
+				_targets_margin = minf(_targets_margin, absf(reach - r))
+				if reach <= r:
 					var k0 := _key(UNBOUNDED, Vector2i.ZERO)
 					wanted[k0] = minf(wanted.get(k0, INF), _center_distance(p, UNBOUNDED, Vector2i.ZERO))
+					_note_wanted_by(wanted_by, k0, source_index)
 				continue
-			for coord in _cells_near(p, r, level):
-				var k := _key(level, coord)
-				wanted[k] = minf(wanted.get(k, INF), _center_distance(p, level, coord))
+			if is_inf(r):
+				# Every cell of the world, without a distance test.
+				for coord in _cells_near(p, r, level):
+					var k := _key(level, coord)
+					wanted[k] = minf(wanted.get(k, INF), _center_distance(p, level, coord))
+					_note_wanted_by(wanted_by, k, source_index)
+				continue
+			var centers : Array = []
+			var near := _cells_near(p, r, level, centers)
+			for i in near.size():
+				var k := _key(level, near[i])
+				wanted[k] = minf(wanted.get(k, INF), centers[i])
+				_note_wanted_by(wanted_by, k, source_index)
 	for key in wanted:
 		var record : CellRecord = _cells.get(key)
 		if record == null:
@@ -713,9 +799,18 @@ func _update_runtime_targets() -> void:
 	# Cells of a level the graph no longer has (the graph was edited) are
 	# dropped like cells no source wants; the per-level pass below never
 	# visits them. Manual cells are kept, as on every level.
+	var keys_by_level := {}	# level -> keys of its cells, in the order the world holds them
 	for key in _cells.keys():
 		var record : CellRecord = _cells.get(key)
-		if record == null or record.manual or levels.has(record.level) or record.state == CellState.CleaningUp:
+		if record == null:
+			continue
+		if levels.has(record.level):
+			if keys_by_level.has(record.level):
+				keys_by_level[record.level].append(key)
+			else:
+				keys_by_level[record.level] = [key]
+			continue
+		if record.manual or record.state == CellState.CleaningUp:
 			continue
 		if record.state == CellState.Queued:
 			_cells.erase(key)
@@ -732,19 +827,26 @@ func _update_runtime_targets() -> void:
 	ordered_levels.reverse()
 	for level in ordered_levels:
 		var cleanup_radius := get_generation_radius(level) * cleanup_radius_multiplier
-		for key in _cells.keys():
+		for key in keys_by_level.get(level, []):
 			var record : CellRecord = _cells.get(key)
-			if record == null or record.level != level or record.state == CellState.CleaningUp:
+			if record == null or record.state == CellState.CleaningUp:
 				continue
 			var keep : bool = record.manual or wanted.has(key) or pinned.has(key)
 			if not keep and record.state != CellState.Queued:
 				var bounds := get_cell_bounds(record.level, record.coord) if level != UNBOUNDED else world_bounds
 				for src in srcs:
-					if LoomWorldGrid.distance_to_footprint(src.position, bounds) <= cleanup_radius * float(src.radius_scale):
+					var limit := cleanup_radius * float(src.radius_scale)
+					var distance := LoomWorldGrid.distance_to_footprint(src.position, bounds)
+					_targets_margin = minf(_targets_margin, absf(distance - limit))
+					if distance <= limit:
 						keep = true
 						break
 			if keep:
-				for parent_key in _parent_keys(levels, record.level, record.coord):
+				if not record.has_parents or record.parent_levels != levels:
+					record.parents = _parent_keys(levels, record.level, record.coord)
+					record.parent_levels = levels
+					record.has_parents = true
+				for parent_key in record.parents:
 					pinned[parent_key] = true
 				continue
 			if record.state == CellState.Queued:
@@ -756,3 +858,27 @@ func _update_runtime_targets() -> void:
 					record.run = null
 					record.complete = false
 				record.state = CellState.CleaningUp
+	_targets_wanted = wanted_by
+	# A margin that is not a number (a radius that is) never lets a frame skip.
+	if is_nan(_targets_margin):
+		_targets_margin = 0.0
+	_targets_dirty = false
+
+# Between full passes: the queued cells the sources want take their priority
+# from where the sources that want them are now, as the full pass would give
+# them.
+func _refresh_queued_priorities(positions : PackedVector3Array) -> void:
+	for key in _cells:
+		var record : CellRecord = _cells[key]
+		if record.state != CellState.Queued or not _targets_wanted.has(key):
+			continue
+		var nearest := INF
+		for source_index in _targets_wanted[key]:
+			nearest = minf(nearest, _center_distance(positions[source_index], record.level, record.coord))
+		record.distance = nearest
+
+static func _note_wanted_by(wanted_by : Dictionary, key : Vector3i, source_index : int) -> void:
+	if wanted_by.has(key):
+		wanted_by[key].append(source_index)
+	else:
+		wanted_by[key] = PackedInt32Array([source_index])
