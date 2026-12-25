@@ -24,10 +24,12 @@ class Builder:
 		colors.append(c)
 		return verts.size() - 1
 
+	## The shapes below list their corners anticlockwise as seen from outside;
+	## the engine draws the clockwise side, so the order is turned here.
 	func tri(a : int, b : int, c : int) -> void:
 		indices.append(a)
-		indices.append(b)
 		indices.append(c)
+		indices.append(b)
 
 	func quad(a : int, b : int, c : int, d : int) -> void:
 		tri(a, b, c)
