@@ -23,6 +23,10 @@ public:
 	int size() const;
 	bool insert(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes);
 	PackedInt32Array query(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_hit) const;
+	/// Positions (in the given arrays) of the boxes that touch at least one
+	/// stored box (p_return_hit) or none (!p_return_hit), ascending. The
+	/// mirror image of query(): it stops at the first stored box found.
+	PackedInt32Array touching_any(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_hit) const;
 	PackedInt32Array greedy_insert(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_rejected);
 
 protected:

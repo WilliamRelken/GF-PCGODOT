@@ -13,6 +13,7 @@ void LoomBoxIndex::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("size"), &LoomBoxIndex::size);
 	ClassDB::bind_method(D_METHOD("insert", "centers", "sizes"), &LoomBoxIndex::insert);
 	ClassDB::bind_method(D_METHOD("query", "centers", "sizes", "return_hit"), &LoomBoxIndex::query);
+	ClassDB::bind_method(D_METHOD("touching_any", "centers", "sizes", "return_hit"), &LoomBoxIndex::touching_any);
 	ClassDB::bind_method(D_METHOD("greedy_insert", "centers", "sizes", "return_rejected"), &LoomBoxIndex::greedy_insert);
 }
 
@@ -168,6 +169,23 @@ bool LoomBoxIndex::insert(const PackedVector3Array &p_centers, const PackedVecto
 	return true;
 }
 
+// The positions whose flag is set (p_wanted) or clear (!p_wanted), ascending.
+static PackedInt32Array chosen_ids(const std::vector<uint8_t> &p_flags, bool p_wanted) {
+	PackedInt32Array chosen;
+	chosen.resize(static_cast<int64_t>(p_flags.size()));
+	int64_t kept = 0;
+	if (!p_flags.empty()) {
+		int32_t *out = chosen.ptrw();
+		for (size_t id = 0; id < p_flags.size(); ++id) {
+			if ((p_flags[id] != 0) == p_wanted) {
+				out[kept++] = static_cast<int32_t>(id);
+			}
+		}
+	}
+	chosen.resize(kept);
+	return chosen;
+}
+
 // Indices of the stored boxes that at least one of the given boxes touches
 // (p_return_hit) or that none of them touches (!p_return_hit), ascending.
 PackedInt32Array LoomBoxIndex::query(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_hit) const {
@@ -183,13 +201,25 @@ PackedInt32Array LoomBoxIndex::query(const PackedVector3Array &p_centers, const 
 			});
 		}
 	}
-	PackedInt32Array chosen;
-	for (int32_t id = 0; id < static_cast<int32_t>(hit.size()); ++id) {
-		if ((hit[id] != 0) == p_return_hit) {
-			chosen.push_back(id);
-		}
+	return chosen_ids(hit, p_return_hit);
+}
+
+PackedInt32Array LoomBoxIndex::touching_any(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_hit) const {
+	if (p_centers.size() != p_sizes.size()) {
+		return PackedInt32Array();
 	}
-	return chosen;
+	const int64_t count = p_centers.size();
+	std::vector<uint8_t> hit(static_cast<size_t>(count), 0);
+	const Vector3 *centers = p_centers.ptr();
+	const Vector3 *sizes = p_sizes.ptr();
+	for (int64_t i = 0; i < count; ++i) {
+		uint8_t &flag = hit[static_cast<size_t>(i)];
+		visit_touching(make_box(centers[i], sizes[i]), [&flag](int32_t) {
+			flag = 1;
+			return false;
+		});
+	}
+	return chosen_ids(hit, p_return_hit);
 }
 
 // Takes the boxes in order. A box that touches any stored box is rejected;

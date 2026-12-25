@@ -51,6 +51,19 @@ func query(centers: PackedVector3Array, sizes: PackedVector3Array, return_hit: b
 			chosen.append(id)
 	return chosen
 
+## Positions (in the given arrays) of the boxes that touch at least one stored
+## box (`return_hit`) or none, ascending: query() seen from the other side.
+func touching_any(centers: PackedVector3Array, sizes: PackedVector3Array, return_hit: bool) -> PackedInt32Array:
+	var chosen := PackedInt32Array()
+	if centers.size() != sizes.size():
+		return chosen
+	for i in range(centers.size()):
+		var half : Vector3 = sizes[i] * 0.5
+		var touched : bool = not _touching(centers[i] - half, centers[i] + half, true).is_empty()
+		if touched == return_hit:
+			chosen.append(i)
+	return chosen
+
 func greedy_insert(centers: PackedVector3Array, sizes: PackedVector3Array, return_rejected: bool) -> PackedInt32Array:
 	var count := centers.size()
 	var rejected := PackedByteArray()

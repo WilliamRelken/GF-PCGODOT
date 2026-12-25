@@ -13,6 +13,7 @@
 #include <godot_cpp/variant/packed_vector4_array.hpp>
 
 #include <cmath>
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -156,6 +157,19 @@ inline Vector3 degrees_of(const Vector3 &p_radians) {
 			(real_t)((double)p_radians.x * (180.0 / PI_D)),
 			(real_t)((double)p_radians.y * (180.0 / PI_D)),
 			(real_t)((double)p_radians.z * (180.0 / PI_D)));
+}
+
+// RandomNumberGenerator.randf_range(): 32-bit float arithmetic, as RandomPCG::random(float, float).
+inline float randf_range(Pcg32 &p_generator, float p_from, float p_to) {
+	return p_generator.randf() * (p_to - p_from) + p_from;
+}
+
+// Transform3D(basis, origin) * vector.
+inline Vector3 xform(const Basis &p_basis, const Vector3 &p_origin, const Vector3 &p_vector) {
+	return Vector3(
+			p_basis.rows[0].dot(p_vector) + p_origin.x,
+			p_basis.rows[1].dot(p_vector) + p_origin.y,
+			p_basis.rows[2].dot(p_vector) + p_origin.z);
 }
 
 // --- LoomData.DataType and LoomFilterNodeSettings.eCondition values -----------
@@ -308,6 +322,20 @@ void LoomKernels::_bind_methods() {
 					"offset_low", "offset_high", "turn_low", "turn_high", "scale_low", "scale_high",
 					"uniform_scale", "turn_in_point_space"),
 			&LoomKernels::transform_points);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("point_seed_stream", "positions", "node_seed"), &LoomKernels::point_seed_stream);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("first_non_finite", "positions"), &LoomKernels::first_non_finite);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("safe_sizes", "sizes"), &LoomKernels::safe_sizes);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("strictly_increasing_below", "indices", "limit"), &LoomKernels::strictly_increasing_below);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("scatter_in_boxes", "centers", "sizes", "eulers", "per_box", "seed"), &LoomKernels::scatter_in_boxes);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("sample_sequence", "centers", "eulers", "rooms", "per_region", "shift", "flat", "group_sizes", "rng_state"),
+			&LoomKernels::sample_sequence);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("sample_grid", "centers", "eulers", "rooms", "spacing", "cap_x", "cap_y", "cap_z"),
+			&LoomKernels::sample_grid);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("sample_noise", "centers", "eulers", "rooms", "table", "tries", "node_seed", "point_scale", "scale_with_region"),
+			&LoomKernels::sample_noise);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("pick", "source", "picks"), &LoomKernels::pick);
 	ClassDB::bind_static_method("LoomKernels",
 			D_METHOD("split_by_range", "container", "data_type", "count", "range_min", "range_max",
@@ -316,6 +344,367 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels",
 			D_METHOD("split_by_condition", "values_a", "type_a", "values_b", "type_b", "count", "condition", "threshold"),
 			&LoomKernels::split_by_condition);
+}
+
+PackedInt32Array LoomKernels::point_seed_stream(const PackedVector3Array &p_positions, int64_t p_node_seed) {
+	PackedInt32Array seeds;
+	const int64_t count = p_positions.size();
+	seeds.resize(count);
+	if (count > 0) {
+		const Vector3 *positions = p_positions.ptr();
+		int32_t *out = seeds.ptrw();
+		for (int64_t i = 0; i < count; i++) {
+			out[i] = (int32_t)point_seed(positions[i], p_node_seed);
+		}
+	}
+	return seeds;
+}
+
+int64_t LoomKernels::first_non_finite(const PackedVector3Array &p_positions) {
+	const int64_t count = p_positions.size();
+	const Vector3 *positions = p_positions.ptr();
+	for (int64_t i = 0; i < count; i++) {
+		const Vector3 &p = positions[i];
+		if (!(std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z))) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+PackedVector3Array LoomKernels::safe_sizes(const PackedVector3Array &p_sizes) {
+	PackedVector3Array sizes = p_sizes;
+	const int64_t count = sizes.size();
+	if (count == 0) {
+		return sizes;
+	}
+	Vector3 *out = sizes.ptrw();
+	for (int64_t i = 0; i < count; i++) {
+		Vector3 s = out[i];
+		if (!(std::isfinite(s.x) && std::isfinite(s.y) && std::isfinite(s.z))) {
+			s = Vector3(1, 1, 1);
+		}
+		s = Vector3(std::fabs(s.x), std::fabs(s.y), std::fabs(s.z));
+		// is_zero_approx() on the component read as a double.
+		if ((double)s.x < 0.00001) {
+			s.x = (real_t)0.0001;
+		}
+		if ((double)s.y < 0.00001) {
+			s.y = (real_t)0.0001;
+		}
+		if ((double)s.z < 0.00001) {
+			s.z = (real_t)0.0001;
+		}
+		out[i] = s;
+	}
+	return sizes;
+}
+
+bool LoomKernels::strictly_increasing_below(const PackedInt32Array &p_indices, int64_t p_limit) {
+	const int64_t count = p_indices.size();
+	const int32_t *indices = p_indices.ptr();
+	int64_t previous = -1;
+	for (int64_t i = 0; i < count; i++) {
+		const int64_t value = indices[i];
+		if (value <= previous || value >= p_limit) {
+			return false;
+		}
+		previous = value;
+	}
+	return true;
+}
+
+Array LoomKernels::scatter_in_boxes(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes,
+		const PackedVector3Array &p_eulers, int64_t p_per_box, int64_t p_seed) {
+	const int64_t boxes = p_centers.size();
+	if (p_sizes.size() != boxes || p_eulers.size() != boxes || p_per_box < 0) {
+		return Array();
+	}
+	const int64_t total = boxes * p_per_box;
+	PackedVector3Array positions;
+	PackedVector3Array rotations;
+	positions.resize(total);
+	rotations.resize(total);
+	if (total > 0) {
+		const Vector3 *centers = p_centers.ptr();
+		const Vector3 *sizes = p_sizes.ptr();
+		const Vector3 *eulers = p_eulers.ptr();
+		Vector3 *out_positions = positions.ptrw();
+		Vector3 *out_rotations = rotations.ptrw();
+		Pcg32 generator;
+		generator.seed((uint64_t)p_seed);
+		int64_t at = 0;
+		for (int64_t box = 0; box < boxes; box++) {
+			const Vector3 origin = centers[box];
+			const Vector3 euler = eulers[box];
+			const Basis orientation = Basis::from_euler(radians_of(euler));
+			const Vector3 reach = sizes[box] * (real_t)0.5;
+			for (int64_t n = 0; n < p_per_box; n++) {
+				const real_t rx = randf_range(generator, -reach.x, reach.x);
+				const real_t ry = randf_range(generator, -reach.y, reach.y);
+				const real_t rz = randf_range(generator, -reach.z, reach.z);
+				out_positions[at] = origin + orientation.xform(Vector3(rx, ry, rz));
+				out_rotations[at] = euler;
+				at++;
+			}
+		}
+	}
+	Array result;
+	result.push_back(positions);
+	result.push_back(rotations);
+	return result;
+}
+
+namespace {
+
+// Plastic-number steps of the two-dimensional low-discrepancy sequence.
+const double PLASTIC = 1.32471795724474602596;
+const double STEP_U = 1.0 / PLASTIC;
+const double STEP_V = 1.0 / (PLASTIC * PLASTIC);
+
+// Entry `p_number` of the sequence in the XZ plane of the unit cube. GDScript
+// stores the raw value in a Vector2 (32-bit) before taking its fraction.
+inline Vector3 sequence_entry(int64_t p_number, double p_shift) {
+	const float raw_u = (float)(p_shift + STEP_U * (double)p_number);
+	const float raw_v = (float)(p_shift + STEP_V * (double)p_number);
+	const float u = (float)((double)raw_u - std::floor((double)raw_u));
+	const float v = (float)((double)raw_v - std::floor((double)raw_v));
+	return Vector3(u, 0, v);
+}
+
+inline bool same_length(const PackedVector3Array &p_a, const PackedVector3Array &p_b, const PackedVector3Array &p_c) {
+	return p_a.size() == p_b.size() && p_a.size() == p_c.size();
+}
+
+} // namespace
+
+Array LoomKernels::sample_sequence(const PackedVector3Array &p_centers, const PackedVector3Array &p_eulers,
+		const PackedVector3Array &p_rooms, int64_t p_per_region, double p_shift, bool p_flat,
+		const PackedInt64Array &p_group_sizes, int64_t p_rng_state) {
+	if (!same_length(p_centers, p_eulers, p_rooms) || p_per_region < 0) {
+		return Array();
+	}
+	const int64_t regions = p_centers.size();
+	const int64_t total = regions * p_per_region;
+	const bool write_groups = p_group_sizes.size() > 0;
+
+	PackedVector3Array positions;
+	PackedVector3Array rotations;
+	PackedInt32Array origins;
+	PackedInt32Array groups;
+	positions.resize(total);
+	rotations.resize(total);
+	origins.resize(total);
+	if (write_groups) {
+		groups.resize(total);
+	}
+
+	Pcg32 generator;
+	generator.state = (uint64_t)p_rng_state;
+	generator.inc = (Pcg32::DEFAULT_INC << 1u) | 1u;
+
+	if (total > 0) {
+		const Vector3 *centers = p_centers.ptr();
+		const Vector3 *eulers = p_eulers.ptr();
+		const Vector3 *rooms = p_rooms.ptr();
+		const int64_t *group_sizes = p_group_sizes.ptr();
+		const int64_t group_count = p_group_sizes.size();
+		Vector3 *out_positions = positions.ptrw();
+		Vector3 *out_rotations = rotations.ptrw();
+		int32_t *out_origins = origins.ptrw();
+		int32_t *out_groups = write_groups ? groups.ptrw() : nullptr;
+
+		// The flat sequence is the same for every region.
+		std::vector<Vector3> flat_entries;
+		if (p_flat) {
+			flat_entries.resize((size_t)p_per_region);
+			for (int64_t number = 0; number < p_per_region; number++) {
+				flat_entries[(size_t)number] = sequence_entry(number, p_shift);
+			}
+		}
+
+		int64_t cursor = 0;
+		for (int64_t region = 0; region < regions; region++) {
+			const Vector3 euler = eulers[region];
+			const Vector3 room = rooms[region];
+			const Basis basis = Basis::from_euler(radians_of(euler));
+			const Vector3 origin = centers[region];
+			Vector3 corner = -room * (real_t)0.5;
+			if (p_flat) {
+				corner.y = 0;
+			}
+			int64_t group = 0;
+			int64_t group_end = write_groups ? group_sizes[0] : 0;
+			for (int64_t number = 0; number < p_per_region; number++) {
+				Vector3 in_cube;
+				if (p_flat) {
+					in_cube = flat_entries[(size_t)number];
+				} else {
+					in_cube = sequence_entry(number, p_shift);
+					in_cube.y = generator.randf();
+				}
+				out_positions[cursor] = xform(basis, origin, in_cube * room + corner);
+				out_rotations[cursor] = euler;
+				out_origins[cursor] = (int32_t)region;
+				if (write_groups) {
+					while (number >= group_end && group + 1 < group_count) {
+						group++;
+						group_end += group_sizes[group];
+					}
+					out_groups[cursor] = (int32_t)group;
+				}
+				cursor++;
+			}
+		}
+	}
+
+	Array result;
+	result.push_back(positions);
+	result.push_back(rotations);
+	result.push_back(origins);
+	result.push_back(groups);
+	result.push_back((int64_t)generator.state);
+	return result;
+}
+
+Array LoomKernels::sample_grid(const PackedVector3Array &p_centers, const PackedVector3Array &p_eulers,
+		const PackedVector3Array &p_rooms, double p_spacing, int64_t p_cap_x, int64_t p_cap_y, int64_t p_cap_z) {
+	if (!same_length(p_centers, p_eulers, p_rooms) || !(p_spacing > 0.0) || p_cap_x < 0 || p_cap_y < 0 || p_cap_z < 0) {
+		return Array();
+	}
+	const int64_t regions = p_centers.size();
+	const Vector3 *centers = p_centers.ptr();
+	const Vector3 *eulers = p_eulers.ptr();
+	const Vector3 *rooms = p_rooms.ptr();
+	const Vector3 pitch = Vector3(1, 1, 1) * (real_t)p_spacing;
+
+	// Counts per region first, so the outputs are allocated once.
+	std::vector<int64_t> counts((size_t)regions * 3);
+	int64_t total = 0;
+	for (int64_t region = 0; region < regions; region++) {
+		const Vector3 room = rooms[region];
+		const int64_t columns = MIN(MAX((int64_t)1, (int64_t)((double)room.x / p_spacing)), p_cap_x);
+		const int64_t layers = MIN(MAX((int64_t)1, (int64_t)((double)room.y / p_spacing)), p_cap_y);
+		const int64_t rows = MIN(MAX((int64_t)1, (int64_t)((double)room.z / p_spacing)), p_cap_z);
+		counts[(size_t)region * 3] = columns;
+		counts[(size_t)region * 3 + 1] = layers;
+		counts[(size_t)region * 3 + 2] = rows;
+		total += columns * layers * rows;
+	}
+
+	PackedVector3Array positions;
+	PackedVector3Array rotations;
+	PackedInt32Array origins;
+	positions.resize(total);
+	rotations.resize(total);
+	origins.resize(total);
+	if (total > 0) {
+		Vector3 *out_positions = positions.ptrw();
+		Vector3 *out_rotations = rotations.ptrw();
+		int32_t *out_origins = origins.ptrw();
+		int64_t cursor = 0;
+		for (int64_t region = 0; region < regions; region++) {
+			const int64_t columns = counts[(size_t)region * 3];
+			const int64_t layers = counts[(size_t)region * 3 + 1];
+			const int64_t rows = counts[(size_t)region * 3 + 2];
+			const Vector3 euler = eulers[region];
+			const Basis basis = Basis::from_euler(radians_of(euler));
+			const Vector3 origin = centers[region];
+			// Counting from the middle keeps the grid centred for even counts too.
+			const Vector3 middle((real_t)((double)(columns - 1) * 0.5), (real_t)((double)(layers - 1) * 0.5), (real_t)((double)(rows - 1) * 0.5));
+			for (int64_t row = 0; row < rows; row++) {
+				for (int64_t layer = 0; layer < layers; layer++) {
+					for (int64_t column = 0; column < columns; column++) {
+						const Vector3 step(
+								(real_t)((double)column - (double)middle.x),
+								(real_t)((double)layer - (double)middle.y),
+								(real_t)((double)row - (double)middle.z));
+						out_positions[cursor] = xform(basis, origin, step * pitch);
+						out_rotations[cursor] = euler;
+						out_origins[cursor] = (int32_t)region;
+						cursor++;
+					}
+				}
+			}
+		}
+	}
+
+	Array result;
+	result.push_back(positions);
+	result.push_back(rotations);
+	result.push_back(origins);
+	return result;
+}
+
+Array LoomKernels::sample_noise(const PackedVector3Array &p_centers, const PackedVector3Array &p_eulers,
+		const PackedVector3Array &p_rooms, const PackedFloat64Array &p_table, int64_t p_tries, int64_t p_node_seed,
+		const Vector3 &p_point_scale, bool p_scale_with_region) {
+	const int64_t entry_count = p_table.size() / 2;
+	if (!same_length(p_centers, p_eulers, p_rooms) || entry_count <= 0) {
+		return Array();
+	}
+	const int64_t regions = p_centers.size();
+	const int64_t tries = MAX((int64_t)0, p_tries);
+	const Vector3 *centers = p_centers.ptr();
+	const Vector3 *eulers = p_eulers.ptr();
+	const Vector3 *rooms = p_rooms.ptr();
+	const double *table = p_table.ptr();
+
+	std::vector<Vector3> positions;
+	std::vector<Vector3> rotations;
+	std::vector<Vector3> scales;
+	std::vector<int32_t> origins;
+	for (int64_t region = 0; region < regions; region++) {
+		const Vector3 euler = eulers[region];
+		const Vector3 room = rooms[region];
+		const Basis basis = Basis::from_euler(radians_of(euler));
+		const Vector3 origin = centers[region];
+		// The square pattern is stretched over the longer side of the region and
+		// whatever falls outside the shorter side is dropped.
+		const double side = MAX((double)room.x, (double)room.z);
+		const Vector3 stretch((real_t)side, 1, (real_t)side);
+		const double reach_x = MIN((double)room.x, side) * 0.5;
+		const double reach_z = MIN((double)room.z, side) * 0.5;
+		const Vector3 region_scale = p_scale_with_region ? p_point_scale * room : p_point_scale;
+		// posmod( node_seed + region * 256, entry_count )
+		int64_t first_entry = (p_node_seed + region * 256) % entry_count;
+		if (first_entry < 0) {
+			first_entry += entry_count;
+		}
+		for (int64_t number = 0; number < tries; number++) {
+			const int64_t entry = (number + first_entry) % entry_count;
+			const Vector3 spot = Vector3((real_t)(table[entry * 2] - 0.5), 0, (real_t)(table[entry * 2 + 1] - 0.5)) * stretch;
+			if (std::fabs((double)spot.x) > reach_x || std::fabs((double)spot.z) > reach_z) {
+				continue;
+			}
+			positions.push_back(xform(basis, origin, spot));
+			rotations.push_back(euler);
+			scales.push_back(region_scale);
+			origins.push_back((int32_t)region);
+		}
+	}
+
+	const int64_t total = (int64_t)positions.size();
+	PackedVector3Array out_positions;
+	PackedVector3Array out_rotations;
+	PackedVector3Array out_scales;
+	PackedInt32Array out_origins;
+	out_positions.resize(total);
+	out_rotations.resize(total);
+	out_scales.resize(total);
+	out_origins.resize(total);
+	if (total > 0) {
+		std::copy(positions.begin(), positions.end(), out_positions.ptrw());
+		std::copy(rotations.begin(), rotations.end(), out_rotations.ptrw());
+		std::copy(scales.begin(), scales.end(), out_scales.ptrw());
+		std::copy(origins.begin(), origins.end(), out_origins.ptrw());
+	}
+	Array result;
+	result.push_back(out_positions);
+	result.push_back(out_rotations);
+	result.push_back(out_scales);
+	result.push_back(out_origins);
+	return result;
 }
 
 Variant LoomKernels::pick(const Variant &p_source, const PackedInt32Array &p_picks) {

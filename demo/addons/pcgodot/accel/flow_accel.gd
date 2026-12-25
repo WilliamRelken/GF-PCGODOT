@@ -33,8 +33,8 @@ static func point_index():
 	return ScriptPointIndex.new()
 
 ## Box-overlap index: clear(), size(), insert(centers, sizes),
-## query(centers, sizes, return_hit), greedy_insert(centers, sizes,
-## return_rejected). Sizes are full sizes; touching boxes overlap.
+## query(centers, sizes, return_hit), touching_any(centers, sizes, return_hit),
+## greedy_insert(centers, sizes, return_rejected). Sizes are full sizes; touching boxes overlap.
 static func box_index():
 	if is_native():
 		return ClassDB.instantiate(&"LoomBoxIndex")

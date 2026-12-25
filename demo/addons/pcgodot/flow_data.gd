@@ -203,6 +203,9 @@ static func point_seed( pos : Vector3, node_seed : int ) -> int:
 ## Array per point (the hash of an Array depends only on its elements, so the
 ## values are identical); about 40% cheaper than calling point_seed per point.
 static func point_seed_stream( positions : PackedVector3Array, node_seed : int ) -> PackedInt32Array:
+	if LoomAccel.has_kernels():
+		# The same hash in the native library.
+		return ClassDB.class_call_static( &"LoomKernels", &"point_seed_stream", positions, node_seed )
 	var out := PackedInt32Array()
 	var count := positions.size()
 	out.resize( count )

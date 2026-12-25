@@ -78,6 +78,22 @@ func _attribute_new_points( origin : int, point_count : int ) -> void:
 	for at in range( known, point_count ):
 		_origin_of_point[at] = origin
 
+## Appends what a native layout produced to the output streams, which the
+## layouts otherwise grow point by point.
+func _append_layout( result : LoomData.Data, new_positions : PackedVector3Array, new_rotations : PackedVector3Array, new_scales : PackedVector3Array, origins : PackedInt32Array ) -> void:
+	result.getVector3Container( LoomData.AttrPosition ).append_array( new_positions )
+	result.getVector3Container( LoomData.AttrRotation ).append_array( new_rotations )
+	result.getVector3Container( LoomData.AttrSize ).append_array( new_scales )
+	if _remember_origin:
+		_origin_of_point.append_array( origins )
+
+## `count` copies of `value`.
+static func _repeated( value : Vector3, count : int ) -> PackedVector3Array:
+	var filled := PackedVector3Array()
+	filled.resize( count )
+	filled.fill( value )
+	return filled
+
 # ---------------------------------------------------------------------------
 # Regular grid
 
@@ -101,7 +117,17 @@ func _grid_layout( ctx : LoomData.EvaluationContext, regions : LoomData.Transfor
 	var point_scale : Vector3 = cell if as_scale else Vector3.ONE
 	var pitch : Vector3 = Vector3.ONE * spacing
 
-	for region in regions.size():
+	var grid : Array = []
+	if LoomAccel.has_kernels():
+		# The loop below, in the native library ([positions, rotations, origins]).
+		grid = ClassDB.class_call_static( &"LoomKernels", &"sample_grid",
+			regions.positions, regions.eulers, regions.sizes, spacing, cap_x, cap_y, cap_z )
+	# Regions the native library has already laid out are skipped below.
+	var first_region := 0
+	if grid.size() == 3:
+		_append_layout( result, grid[0], grid[1], _repeated( point_scale, grid[0].size() ), grid[2] )
+		first_region = regions.size()
+	for region in range( first_region, regions.size() ):
 		var room := regions.sizes[region]
 		var columns : int = mini( max( 1, int( room.x / spacing ) ), cap_x )
 		var layers : int = mini( max( 1, int( room.y / spacing ) ), cap_y )
@@ -169,6 +195,20 @@ func _sequence_layout( ctx : LoomData.EvaluationContext, regions : LoomData.Tran
 	# The flat sequence is the same for every region. The 3D one takes its
 	# height from the node's random generator, one draw per point, so it has to
 	# be produced point by point in output order.
+	if LoomAccel.has_kernels():
+		# The loops below, in the native library
+		# ([positions, rotations, origins, groups, generator state]).
+		var sequence : Array = ClassDB.class_call_static( &"LoomKernels", &"sample_sequence",
+			regions.positions, regions.eulers, regions.sizes, per_region, shift, flat,
+			PackedInt64Array( group_sizes ) if write_groups else PackedInt64Array(), rng.state )
+		if sequence.size() == 5:
+			_append_layout( result, sequence[0], sequence[1], _repeated( point_scale, sequence[0].size() ), sequence[2] )
+			if write_groups:
+				group_of_point.append_array( sequence[3] )
+			if not flat:
+				rng.state = sequence[4]
+			return
+
 	var flat_entries := PackedVector3Array()
 	if flat:
 		flat_entries.resize( per_region )
@@ -279,6 +319,15 @@ func _noise_layout( ctx : LoomData.EvaluationContext, regions : LoomData.Transfo
 	var entry_count : int = table.size() / 2
 	var node_seed : int = effective_seed()
 	var scale_with_region : bool = settings.legacy_scale_from_extent
+
+	if LoomAccel.has_kernels():
+		# The loop below, in the native library
+		# ([positions, rotations, scales, origins]).
+		var noise : Array = ClassDB.class_call_static( &"LoomKernels", &"sample_noise",
+			regions.positions, regions.eulers, regions.sizes, table, tries, node_seed, point_scale, scale_with_region )
+		if noise.size() == 4:
+			_append_layout( result, noise[0], noise[1], noise[2], noise[3] )
+			return
 
 	for region in regions.size():
 		var euler : Vector3 = regions.eulers[region]

@@ -5,6 +5,7 @@
 #include <godot_cpp/classes/object.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/packed_int32_array.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
 #include <godot_cpp/variant/packed_int64_array.hpp>
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/variant.hpp>
@@ -62,6 +63,55 @@ public:
 	/// caller then compares value by value).
 	static Array split_by_condition(const Variant &p_values_a, int64_t p_type_a, const Variant &p_values_b, int64_t p_type_b,
 			int64_t p_count, int64_t p_condition, double p_threshold);
+
+	/// LoomData.point_seed_stream(): point_seeds() as a 32-bit seed stream.
+	static PackedInt32Array point_seed_stream(const PackedVector3Array &p_positions, int64_t p_node_seed);
+
+	// --- Difference node -------------------------------------------------------
+
+	/// Index of the first position with a NaN or infinite component, or -1.
+	static int64_t first_non_finite(const PackedVector3Array &p_positions);
+
+	/// The sizes the Difference node uses for its boxes: a non-finite size
+	/// becomes (1, 1, 1), every component is made positive and a component
+	/// close to zero becomes 0.0001.
+	static PackedVector3Array safe_sizes(const PackedVector3Array &p_sizes);
+
+	/// True when `p_indices` is strictly increasing and every index is in
+	/// 0..p_limit-1.
+	static bool strictly_increasing_below(const PackedInt32Array &p_indices, int64_t p_limit);
+
+	// --- Samplers --------------------------------------------------------------
+
+	/// Surface Sampler on point boxes: `p_per_box` uniform points inside every
+	/// oriented box, from one generator seeded with `p_seed` (x, y, z draws per
+	/// point, box after box). Returns [positions, rotations], or an empty
+	/// Array when the three inputs differ in length.
+	static Array scatter_in_boxes(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes,
+			const PackedVector3Array &p_eulers, int64_t p_per_box, int64_t p_seed);
+
+	/// Sample Points, low-discrepancy layout: `p_per_region` points in every
+	/// region (a point with its Euler rotation and the size of its box).
+	/// `p_flat` keeps them on the XZ plane; otherwise each point draws its
+	/// height from the generator whose state is `p_rng_state`. Returns
+	/// [positions, rotations, origins, groups, rng state]; `groups` is empty
+	/// when `p_group_sizes` is.
+	static Array sample_sequence(const PackedVector3Array &p_centers, const PackedVector3Array &p_eulers,
+			const PackedVector3Array &p_rooms, int64_t p_per_region, double p_shift, bool p_flat,
+			const PackedInt64Array &p_group_sizes, int64_t p_rng_state);
+
+	/// Sample Points, regular grid layout: a centred grid of `p_spacing` in
+	/// every region, at most the caps per axis. Returns
+	/// [positions, rotations, origins].
+	static Array sample_grid(const PackedVector3Array &p_centers, const PackedVector3Array &p_eulers,
+			const PackedVector3Array &p_rooms, double p_spacing, int64_t p_cap_x, int64_t p_cap_y, int64_t p_cap_z);
+
+	/// Sample Points, blue-noise layout: up to `p_tries` entries of the noise
+	/// table (u, v pairs) per region, keeping those inside it. Returns
+	/// [positions, rotations, scales, origins].
+	static Array sample_noise(const PackedVector3Array &p_centers, const PackedVector3Array &p_eulers,
+			const PackedVector3Array &p_rooms, const PackedFloat64Array &p_table, int64_t p_tries, int64_t p_node_seed,
+			const Vector3 &p_point_scale, bool p_scale_with_region);
 
 protected:
 	static void _bind_methods();

@@ -347,3 +347,210 @@ func test_filter_matches_on_both_backends() -> void:
 				assert_bool(outcomes[0] == outcomes[1]) \
 					.override_failure_message("condition=%d A=%s B=%s second=%s: '%s' vs '%s'" % [condition, names[0], names[1], second != null, outcomes[0][0], outcomes[1][0]]).is_true()
 	assert_int(cases).is_equal(11 * 14 * 3)
+
+# --- seed stream, Difference and the samplers --------------------------------------
+
+const DifferenceNode = preload("res://addons/pcgodot/nodes/difference.gd")
+const DifferenceSettings = preload("res://addons/pcgodot/nodes/difference_settings.gd")
+const SurfaceSamplerNode = preload("res://addons/pcgodot/nodes/surface_sampler.gd")
+const SamplePointsNode = preload("res://addons/pcgodot/nodes/sample_points.gd")
+const VolumeSamplerNode = preload("res://addons/pcgodot/nodes/volume_sampler.gd")
+const VolumeSamplerSettings = preload("res://addons/pcgodot/nodes/volume_sampler_settings.gd")
+
+## Points on a jittered lattice so that boxes of neighbours overlap, touch or
+## stay apart. `sizes`: "per_point", "shared", "none", or "awkward" (zero,
+## negative, tiny and non-finite sizes mixed in).
+func _boxes(count : int, seed_value : int, spread : float, sizes : String, extras : bool = false) -> LoomData.Data:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var positions := PackedVector3Array()
+	var rotations := PackedVector3Array()
+	var extents := PackedVector3Array()
+	for i in count:
+		positions.append(Vector3(rng.randf_range(-spread, spread), rng.randf_range(-2.0, 2.0), rng.randf_range(-spread, spread)))
+		rotations.append(Vector3(rng.randf_range(-180.0, 180.0), rng.randf_range(-180.0, 180.0), rng.randf_range(-180.0, 180.0)))
+		var s := Vector3(rng.randf_range(0.2, 3.0), rng.randf_range(0.2, 3.0), rng.randf_range(0.2, 3.0))
+		if sizes == "awkward":
+			match i % 9:
+				0: s = Vector3.ZERO
+				1: s = Vector3(-1.5, 2.0, -0.5)
+				2: s = Vector3(0.000005, 0.00002, 1.0)
+				3: s = Vector3(NAN, 1.0, 1.0)
+				4: s = Vector3(1.0, INF, 1.0)
+		extents.append(s)
+	var d := LoomData.Data.new()
+	d.registerStream(LoomData.AttrPosition, positions, LoomData.DataType.Vector)
+	d.registerStream(LoomData.AttrRotation, rotations, LoomData.DataType.Vector)
+	match sizes:
+		"shared":
+			d.registerStream(LoomData.AttrSize, PackedVector3Array([Vector3(1.5, 1.0, 2.0)]), LoomData.DataType.Vector)
+		"none":
+			pass
+		_:
+			d.registerStream(LoomData.AttrSize, extents, LoomData.DataType.Vector)
+	if extras:
+		var weights := PackedFloat32Array()
+		var labels := PackedStringArray()
+		for i in count:
+			weights.append(rng.randf())
+			labels.append("p%d" % i)
+		d.registerStream("weight", weights, LoomData.DataType.Float)
+		d.registerStream("label", labels, LoomData.DataType.String)
+		d.registerStream("shared_value", PackedFloat32Array([4.5]), LoomData.DataType.Float)
+	return d
+
+func test_point_seed_stream_matches_the_script_hash() -> void:
+	if not _native():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var positions := PackedVector3Array([Vector3.ZERO, Vector3(-0.0, 0.0005, -0.0005), Vector3(1e9, -1e9, 0.0015)])
+	for i in 20000:
+		positions.append(Vector3(rng.randf_range(-1e4, 1e4), rng.randf_range(-100.0, 100.0), rng.randf_range(-1e4, 1e4)))
+	for node_seed in [0, 12345, -7, 2147483647, 1 << 40]:
+		LoomAccel.force_script = true
+		var scripted := LoomData.point_seed_stream(positions, node_seed)
+		LoomAccel.force_script = false
+		var native := LoomData.point_seed_stream(positions, node_seed)
+		assert_bool(native == scripted).override_failure_message("node_seed %d" % node_seed).is_true()
+	assert_int(LoomData.point_seed_stream(PackedVector3Array(), 1).size()).is_equal(0)
+
+func test_difference_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var cases := 0
+	for sizes in ["per_point", "shared", "none", "awkward"]:
+		var a := _boxes(1500, 21, 40.0, sizes, true)
+		var b := _boxes(400, 22, 40.0, sizes)
+		for operation in DifferenceSettings.eOperation.values():
+			for density_function in DifferenceSettings.eDensityFunction.values():
+				for overlap_source in [DifferenceSettings.eOverlapSource.FromA, DifferenceSettings.eOverlapSource.MergeAAndB]:
+					var settings = DifferenceSettings.new()
+					settings.operation = operation
+					settings.density_function = density_function
+					settings.intersection_overlap_source = overlap_source
+					settings.union_overlap_source = overlap_source
+					var outcomes := _both(DifferenceNode, settings, [a, b])
+					cases += 1
+					assert_bool(outcomes[0] == outcomes[1]) \
+						.override_failure_message("sizes=%s op=%d fn=%d source=%d: '%s' vs '%s'" % [sizes, operation, density_function, overlap_source, outcomes[0][0], outcomes[1][0]]).is_true()
+	assert_int(cases).is_greater(100)
+	# A non-finite position is reported with the same index on both backends.
+	var broken := _boxes(50, 5, 10.0, "per_point")
+	broken.getVector3Container(LoomData.AttrPosition)[37] = Vector3(1.0, NAN, 2.0)
+	for inputs in [[broken, _boxes(10, 6, 10.0, "per_point")], [_boxes(10, 6, 10.0, "per_point"), broken]]:
+		var outcomes := _both(DifferenceNode, DifferenceSettings.new(), inputs)
+		assert_bool(outcomes[0] == outcomes[1]).is_true()
+		assert_str(outcomes[1][0]).contains("index 37")
+
+func test_surface_sampler_on_boxes_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	for per_box in [0, 1, 7, 200]:
+		for sizes in ["per_point", "awkward"]:
+			var settings := LoomSurfaceSamplerNodeSettings.new()
+			settings.num_points = per_box
+			settings.point_size = Vector3(0.5, 2.0, 1.25)
+			settings.random_seed = 4242 + per_box
+			var outcomes := _both(SurfaceSamplerNode, settings, [_boxes(300, 31, 25.0, sizes)])
+			assert_bool(outcomes[0] == outcomes[1]) \
+				.override_failure_message("per_box=%d sizes=%s: '%s' vs '%s'" % [per_box, sizes, outcomes[0][0], outcomes[1][0]]).is_true()
+			assert_int(outcomes[1][1].size()).is_equal(1)
+
+func test_sample_points_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var plain := _boxes(250, 41, 30.0, "per_point", true)
+	var bounded := _boxes(250, 42, 30.0, "per_point", true)
+	var lows := PackedVector3Array()
+	var highs := PackedVector3Array()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for i in 250:
+		lows.append(Vector3(rng.randf_range(-3.0, 0.0), rng.randf_range(-1.0, 0.0), rng.randf_range(-0.2, 0.0)))
+		highs.append(Vector3(rng.randf_range(0.0, 3.0), rng.randf_range(0.0, 1.0), rng.randf_range(0.0, 5.0)))
+	bounded.registerStream(LoomData.AttrBoundsMin, lows, LoomData.DataType.Vector)
+	bounded.registerStream(LoomData.AttrBoundsMax, highs, LoomData.DataType.Vector)
+	var cases := 0
+	for source in [plain, bounded, _boxes(40, 43, 30.0, "awkward"), _boxes(0, 44, 1.0, "per_point")]:
+		for distribution in LoomSamplePointsNodeSettings.eDistribution.values():
+			for variant in 4:
+				var settings := LoomSamplePointsNodeSettings.new()
+				settings.distribution = distribution
+				settings.random_seed = 100 + variant
+				settings.inherit_attributes = variant % 2 == 1
+				settings.legacy_scale_from_extent = variant >= 2
+				settings.phase = [0.0, 0.37, -1.25, 12.5][variant]
+				settings.size = [1.0, 0.5, 2.0, 1.0][variant]
+				var group_sizes : Array[int] = []
+				group_sizes.assign([[32], [5, 0, 3], [1, 2, -4, 6], [16]][variant])
+				settings.groups = group_sizes
+				settings.out_group_id = ["", "group", "group", ""][variant]
+				settings.num_samples = [64, 300, 5, 0][variant]
+				settings.sampling_distance = [0.2, 0.5, 1.0, 0.33][variant]
+				settings.max_x = [32, 4, 6, 0][variant]
+				settings.max_y = [32, 3, 1, 5][variant]
+				settings.max_z = [32, 5, 2, 5][variant]
+				settings.new_size_factor = [1.0, 0.8, 1.5, 1.0][variant]
+				var outcomes := _both(SamplePointsNode, settings, [source])
+				cases += 1
+				assert_bool(outcomes[0] == outcomes[1]) \
+					.override_failure_message("points=%d distribution=%d variant=%d: '%s' vs '%s'" % [source.size(), distribution, variant, outcomes[0][0], outcomes[1][0]]).is_true()
+	assert_int(cases).is_equal(64)
+
+func test_volume_sampler_on_points_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var outcomes := _both(VolumeSamplerNode, VolumeSamplerSettings.new(), [_boxes(200, 51, 30.0, "per_point", true)])
+	assert_bool(outcomes[0] == outcomes[1]).override_failure_message("'%s' vs '%s'" % [outcomes[0][0], outcomes[1][0]]).is_true()
+	assert_int(outcomes[1][1].size()).is_equal(1)
+
+## touching_any() must answer what query() answers from the other side: the
+## Difference node relies on it to index only the smaller of its two inputs.
+## Boxes sit on an integer lattice so that many pairs touch exactly on a face,
+## an edge or a corner; a few are huge (the index's "wide" list), flat or empty.
+func test_touching_any_mirrors_query() -> void:
+	var backends := [true, false] if ClassDB.class_exists(&"LoomBoxIndex") else [true]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 808
+	var sets := []
+	for count in [700, 90]:
+		var centers := PackedVector3Array()
+		var sizes := PackedVector3Array()
+		for i in count:
+			centers.append(Vector3(rng.randi_range(-20, 20), rng.randi_range(-2, 2), rng.randi_range(-20, 20)))
+			var s := Vector3(rng.randi_range(0, 3), rng.randi_range(0, 3), rng.randi_range(0, 3))
+			if i % 53 == 0:
+				s = Vector3(4000.0, 1.0, 4000.0)
+			elif i % 7 == 0:
+				s += Vector3(rng.randf(), rng.randf(), rng.randf())
+			sizes.append(s)
+		sets.append([centers, sizes])
+	var answers := []
+	for script in backends:
+		LoomAccel.force_script = script
+		for pair in [[sets[0], sets[1]], [sets[1], sets[0]]]:
+			var stored : Array = pair[0]
+			var given : Array = pair[1]
+			var index_of_stored = LoomAccel.box_index()
+			index_of_stored.insert(stored[0], stored[1])
+			var index_of_given = LoomAccel.box_index()
+			index_of_given.insert(given[0], given[1])
+			for hit in [true, false]:
+				# Which of the `given` boxes touch a `stored` one, asked both ways.
+				var mirrored : PackedInt32Array = index_of_stored.touching_any(given[0], given[1], hit)
+				var direct : PackedInt32Array = index_of_given.query(stored[0], stored[1], hit)
+				assert_bool(mirrored == direct).override_failure_message("script=%s hit=%s: %d vs %d indices" % [script, hit, mirrored.size(), direct.size()]).is_true()
+				assert_int(mirrored.size()).is_greater(0)
+				answers.append(mirrored)
+	LoomAccel.force_script = false
+	if backends.size() == 2:
+		for k in 4:
+			assert_bool(answers[k] == answers[k + 4]).override_failure_message("script and native differ in case %d" % k).is_true()
+	# Arrays of different lengths give no answer, on both backends.
+	for script in backends:
+		LoomAccel.force_script = script
+		var index = LoomAccel.box_index()
+		index.insert(sets[0][0], sets[0][1])
+		assert_int(index.touching_any(sets[1][0], PackedVector3Array(), true).size()).is_equal(0)
+	LoomAccel.force_script = false

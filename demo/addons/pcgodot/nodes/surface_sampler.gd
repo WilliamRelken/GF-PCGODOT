@@ -175,21 +175,30 @@ func _scatter_in_boxes( boxes : Dictionary, per_box : int, extent : Vector3, nod
 	densities.resize( total )
 	densities.fill( 1.0 )
 
-	var rng := RandomNumberGenerator.new()
-	rng.seed = node_seed
-	var write_at : int = 0
-	for box in centers.size():
-		var origin : Vector3 = centers[box]
-		var euler : Vector3 = eulers[box]
-		var orientation : Basis = LoomData.eulerToBasis( euler )
-		var reach : Vector3 = sizes[box] * 0.5
-		for _n in per_box:
-			var rx : float = rng.randf_range( -reach.x, reach.x )
-			var ry : float = rng.randf_range( -reach.y, reach.y )
-			var rz : float = rng.randf_range( -reach.z, reach.z )
-			positions[write_at] = origin + orientation * Vector3( rx, ry, rz )
-			rotations[write_at] = euler
-			write_at += 1
+	var scattered : Array = []
+	if LoomAccel.has_kernels():
+		# The loop below, in the native library ([positions, rotations]); an
+		# empty answer means it could not take the boxes.
+		scattered = ClassDB.class_call_static( &"LoomKernels", &"scatter_in_boxes", centers, sizes, eulers, per_box, node_seed )
+	if scattered.size() == 2:
+		positions = scattered[0]
+		rotations = scattered[1]
+	else:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = node_seed
+		var write_at : int = 0
+		for box in centers.size():
+			var origin : Vector3 = centers[box]
+			var euler : Vector3 = eulers[box]
+			var orientation : Basis = LoomData.eulerToBasis( euler )
+			var reach : Vector3 = sizes[box] * 0.5
+			for _n in per_box:
+				var rx : float = rng.randf_range( -reach.x, reach.x )
+				var ry : float = rng.randf_range( -reach.y, reach.y )
+				var rz : float = rng.randf_range( -reach.z, reach.z )
+				positions[write_at] = origin + orientation * Vector3( rx, ry, rz )
+				rotations[write_at] = euler
+				write_at += 1
 
 	var out_data := LoomData.Data.new()
 	out_data.registerStream( LoomData.AttrPosition, positions, LoomData.DataType.Vector )

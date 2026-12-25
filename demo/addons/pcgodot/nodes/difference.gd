@@ -44,6 +44,10 @@ func _safe_sizes(data : LoomData.Data, expected_size : int, input_label : String
 			"sizes": PackedVector3Array()
 		}
 
+	if LoomAccel.has_kernels():
+		# The clean-up loop below, in the native library.
+		return { "ok": true, "error": "", "sizes": ClassDB.class_call_static(&"LoomKernels", &"safe_sizes", out_sizes) }
+
 	for i in range(out_sizes.size()):
 		var s : Vector3 = out_sizes[i]
 		if not s.is_finite():
@@ -97,6 +101,10 @@ func _sanitize_indices(indices, max_size : int) -> PackedInt32Array:
 	# which the general path below would return unchanged.
 	if indices is PackedInt32Array:
 		var typed : PackedInt32Array = indices
+		if LoomAccel.has_kernels():
+			if ClassDB.class_call_static(&"LoomKernels", &"strictly_increasing_below", typed, max_size):
+				return typed.duplicate()
+			return _sanitize_unordered(indices, max_size)
 		var ordered := true
 		var prev := -1
 		for v in typed:
@@ -106,6 +114,12 @@ func _sanitize_indices(indices, max_size : int) -> PackedInt32Array:
 			prev = v
 		if ordered:
 			return typed.duplicate()
+	return _sanitize_unordered(indices, max_size)
+
+## The general case of _sanitize_indices: indices in any order, with repeats
+## and values outside 0..max_size-1.
+func _sanitize_unordered(indices, max_size : int) -> PackedInt32Array:
+	var out := PackedInt32Array()
 	var seen := {}
 	for idx in indices:
 		var i = int(idx)
@@ -267,14 +281,24 @@ func execute(ctx : LoomData.EvaluationContext):
 	if posA.size() != in_dataA.size() or posB.size() != in_dataB.size():
 		setError("Inputs A/B must provide %s with one entry per point" % LoomData.AttrPosition)
 		return
-	for i in range(posA.size()):
-		if not posA[i].is_finite():
-			setError("Input A has non-finite position at index %d" % i)
+	if LoomAccel.has_kernels():
+		var bad_a : int = ClassDB.class_call_static(&"LoomKernels", &"first_non_finite", posA)
+		if bad_a >= 0:
+			setError("Input A has non-finite position at index %d" % bad_a)
 			return
-	for i in range(posB.size()):
-		if not posB[i].is_finite():
-			setError("Input B has non-finite position at index %d" % i)
+		var bad_b : int = ClassDB.class_call_static(&"LoomKernels", &"first_non_finite", posB)
+		if bad_b >= 0:
+			setError("Input B has non-finite position at index %d" % bad_b)
 			return
+	else:
+		for i in range(posA.size()):
+			if not posA[i].is_finite():
+				setError("Input A has non-finite position at index %d" % i)
+				return
+		for i in range(posB.size()):
+			if not posB[i].is_finite():
+				setError("Input B has non-finite position at index %d" % i)
+				return
 
 	# Use effective bounds (bounds_min/bounds_max when present, else size-derived)
 	# for both the broadphase RTree and the narrowphase so they stay consistent.
@@ -297,17 +321,54 @@ func execute(ctx : LoomData.EvaluationContext):
 	# query over the other set; the queries are pure, so skipping unused ones
 	# changes nothing). A_Minus_B, the default, needs one query instead of four.
 	var needs := _needed_index_lists(op, density_function)
-	var tA = LoomAccel.box_index()
-	var tB = LoomAccel.box_index()
-	if needs.a_only or needs.a_overlap:
-		tA.insert(bp_a.centers, bp_a.sizes)
-	if needs.b_only or needs.b_overlap:
-		tB.insert(bp_b.centers, bp_b.sizes)
-
-	var a_only = _sanitize_indices(tA.query(bp_b.centers, bp_b.sizes, false), in_dataA.size()) if needs.a_only else PackedInt32Array()
-	var a_overlap = _sanitize_indices(tA.query(bp_b.centers, bp_b.sizes, true), in_dataA.size()) if needs.a_overlap else PackedInt32Array()
-	var b_only = _sanitize_indices(tB.query(bp_a.centers, bp_a.sizes, false), in_dataB.size()) if needs.b_only else PackedInt32Array()
-	var b_overlap = _sanitize_indices(tB.query(bp_a.centers, bp_a.sizes, true), in_dataB.size()) if needs.b_overlap else PackedInt32Array()
+	# Which boxes of one set touch a box of the other is the same question from
+	# either side, so only the smaller set is indexed and both sets are answered
+	# from that one index (the larger set with a search that stops at its first
+	# hit). An index from a native library built before touching_any() existed
+	# indexes each set it is asked about, as before.
+	var index_a = null
+	var index_b = null
+	var can_mirror : bool = LoomAccel.box_index().has_method(&"touching_any")
+	var a_is_smaller : bool = posA.size() <= posB.size()
+	var lists := {}
+	for wanted in [["a_only", true, false], ["a_overlap", true, true], ["b_only", false, false], ["b_overlap", false, true]]:
+		var list_name : String = wanted[0]
+		var about_a : bool = wanted[1]
+		var hit : bool = wanted[2]
+		if not needs[list_name]:
+			lists[list_name] = PackedInt32Array()
+			continue
+		var own : Dictionary = bp_a if about_a else bp_b
+		var other : Dictionary = bp_b if about_a else bp_a
+		var own_size : int = in_dataA.size() if about_a else in_dataB.size()
+		var found
+		if can_mirror and about_a != a_is_smaller:
+			# The other set is the indexed one: ask which of our boxes touch it.
+			if a_is_smaller:
+				if index_a == null:
+					index_a = LoomAccel.box_index()
+					index_a.insert(bp_a.centers, bp_a.sizes)
+				found = index_a.touching_any(own.centers, own.sizes, hit)
+			else:
+				if index_b == null:
+					index_b = LoomAccel.box_index()
+					index_b.insert(bp_b.centers, bp_b.sizes)
+				found = index_b.touching_any(own.centers, own.sizes, hit)
+		elif about_a:
+			if index_a == null:
+				index_a = LoomAccel.box_index()
+				index_a.insert(bp_a.centers, bp_a.sizes)
+			found = index_a.query(other.centers, other.sizes, hit)
+		else:
+			if index_b == null:
+				index_b = LoomAccel.box_index()
+				index_b.insert(bp_b.centers, bp_b.sizes)
+			found = index_b.query(other.centers, other.sizes, hit)
+		lists[list_name] = _sanitize_indices(found, own_size)
+	var a_only : PackedInt32Array = lists.a_only
+	var a_overlap : PackedInt32Array = lists.a_overlap
+	var b_only : PackedInt32Array = lists.b_only
+	var b_overlap : PackedInt32Array = lists.b_overlap
 
 	match op:
 		DifferenceNodeSettings.eOperation.A_Minus_B:
