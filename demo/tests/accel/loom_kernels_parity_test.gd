@@ -1040,3 +1040,49 @@ func test_sort_matches_on_both_backends() -> void:
 		var by_script := LoomAccel.sort_order(keys)
 		LoomAccel.force_script = false
 		assert_bool(LoomAccel.sort_order(keys) == by_script).is_true()
+
+# --- Threads ---------------------------------------------------------------------
+
+func _set_thread_limit(limit : int) -> void:
+	ClassDB.class_call_static(&"LoomKernels", &"set_thread_limit", limit)
+
+## The kernels that split a large input over threads must give the bytes of the
+## script loop whatever the number of threads, including counts that do not
+## divide evenly and inputs just at the size where splitting starts.
+func test_threaded_kernels_match_for_every_thread_count() -> void:
+	if not _native():
+		return
+	for count in [16383, 16384, 16385, 50001]:
+		var points := _with_poles(_boxes(count, 121, 60.0, "per_point", true), false)
+		var quat_points := _with_poles(_boxes(count, 122, 60.0, "per_point"), true)
+		var sources := _with_poles(_boxes(5, 123, 2.0, "per_point", true), false)
+
+		var transform_settings := _settings(false, true, 77)
+		var offsets_settings := PointOffsetsSettings.new()
+		offsets_settings.offsets = _vectors([Vector3(1, 0, 0), Vector3(0, 0.5, -1), Vector3(-2, 0, 0.25)])
+		offsets_settings.rotations = _vectors([Vector3(0, 90, 0), Vector3(30, 0, 60)])
+		var copy_settings := LoomCopyNodeSettings.new()
+		copy_settings.mode = LoomCopyNodeSettings.eMode.SourceToTargets
+
+		var reference := {}
+		for limit in [1, 0, 2, 3, 7, 8, 64]:
+			_set_thread_limit(limit)
+			var answers := {
+				"transform": _both(TransformNode, transform_settings, [points]),
+				"point_offsets": _both(PointOffsetsNode, offsets_settings, [points]),
+				"copy": _both(CopyNode, copy_settings, [sources, points]),
+			}
+			LoomAccel.force_script = false
+			answers["quat eulers"] = [var_to_bytes(quat_points.getTransformsStream().eulers)]
+			LoomAccel.force_script = true
+			answers["quat eulers"].append(var_to_bytes(quat_points.getTransformsStream().eulers))
+			LoomAccel.force_script = false
+			for kernel in answers:
+				var outcome : Array = answers[kernel]
+				assert_bool(outcome[0] == outcome[1]).override_failure_message("%s, %d points, thread limit %d: differs from the script" % [kernel, count, limit]).is_true()
+				if limit == 1:
+					reference[kernel] = outcome[1]
+				else:
+					assert_bool(outcome[1] == reference[kernel]).override_failure_message("%s, %d points: thread limit %d differs from 1" % [kernel, count, limit]).is_true()
+	_set_thread_limit(0)
+	assert_int(ClassDB.class_call_static(&"LoomKernels", &"get_thread_limit")).is_equal(0)

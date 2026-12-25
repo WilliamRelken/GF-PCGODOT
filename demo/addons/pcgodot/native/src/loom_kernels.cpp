@@ -17,6 +17,10 @@
 #include <godot_cpp/templates/hash_map.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 
+#include <godot_cpp/classes/os.hpp>
+
+#include <atomic>
+#include <thread>
 #include <unordered_map>
 
 #include <cmath>
@@ -32,6 +36,67 @@
 using namespace godot;
 
 namespace {
+
+// --- Threads ---------------------------------------------------------------------
+// The kernels below whose points do not depend on each other split a large
+// input into ranges and compute them side by side. Every point is computed by
+// the same code from the same inputs whichever range it falls in, so the
+// output does not depend on the number of threads.
+
+// 0: decide from the machine; 1: never split; more: split into at most that.
+std::atomic<int64_t> thread_limit{ 0 };
+
+const int64_t MIN_POINTS_TO_SPLIT = 16384;
+const int64_t MIN_POINTS_PER_THREAD = 8192;
+const int64_t MAX_AUTOMATIC_THREADS = 8;
+
+inline int64_t ranges_for(int64_t p_count) {
+#ifdef __EMSCRIPTEN__
+	return 1;
+#else
+	const int64_t limit = thread_limit.load();
+	if (limit == 1 || p_count < MIN_POINTS_TO_SPLIT) {
+		return 1;
+	}
+	int64_t wanted = limit;
+	if (wanted <= 0) {
+		// A graph evaluated on a worker thread already shares the machine
+		// with other nodes; only the main thread fans out on its own.
+		OS *os = OS::get_singleton();
+		if (os == nullptr || os->get_thread_caller_id() != os->get_main_thread_id()) {
+			return 1;
+		}
+		wanted = std::min<int64_t>((int64_t)std::thread::hardware_concurrency(), MAX_AUTOMATIC_THREADS);
+	}
+	return std::max<int64_t>(1, std::min(wanted, p_count / MIN_POINTS_PER_THREAD));
+#endif
+}
+
+// p_body(first, end) over 0..p_count, in one piece or in ranges on threads.
+template <typename Body>
+void for_each_range(int64_t p_count, Body p_body) {
+	const int64_t ranges = ranges_for(p_count);
+	if (ranges <= 1) {
+		p_body((int64_t)0, p_count);
+		return;
+	}
+#ifndef __EMSCRIPTEN__
+	const int64_t length = (p_count + ranges - 1) / ranges;
+	std::vector<std::thread> workers;
+	workers.reserve((size_t)ranges - 1);
+	for (int64_t r = 1; r < ranges; r++) {
+		const int64_t first = r * length;
+		const int64_t end = std::min(p_count, first + length);
+		if (first < end) {
+			workers.emplace_back([&p_body, first, end]() { p_body(first, end); });
+		}
+	}
+	p_body((int64_t)0, std::min(p_count, length));
+	for (std::thread &worker : workers) {
+		worker.join();
+	}
+#endif
+}
 
 // --- Godot's RandomNumberGenerator (PCG32), reproduced -------------------------
 // Same state transitions and the same float construction as the engine's
@@ -439,6 +504,8 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("bounds_boxes", "positions", "min", "max"), &LoomKernels::bounds_boxes);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("first_in_cells", "positions", "cell_size"), &LoomKernels::first_in_cells);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("group_indices", "values"), &LoomKernels::group_indices);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("set_thread_limit", "limit"), &LoomKernels::set_thread_limit);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("get_thread_limit"), &LoomKernels::get_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("grid_positions", "count_x", "count_y", "count_z", "placement", "spacing"), &LoomKernels::grid_positions);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("descending_order", "ascending", "keys"), &LoomKernels::descending_order);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("index_range", "count"), &LoomKernels::index_range);
@@ -942,8 +1009,9 @@ Array LoomKernels::transform_points(
 		const double uniform_low = (double)p_scale_low.x;
 		const double uniform_span = (double)p_scale_high.x - (double)p_scale_low.x;
 
+		for_each_range(count, [&](int64_t p_first, int64_t p_end) {
 		Pcg32 generator;
-		for (int64_t i = 0; i < count; i++) {
+		for (int64_t i = p_first; i < p_end; i++) {
 			int64_t seed;
 			if (held == count) {
 				seed = (int64_t)point_seeds[i] ^ p_node_seed;
@@ -983,6 +1051,7 @@ Array LoomKernels::transform_points(
 				sizes[i] *= p_scale_low + scale_span * Vector3(sx, sy, sz);
 			}
 		}
+		});
 	}
 
 	result[0] = out_positions;
@@ -1050,8 +1119,9 @@ Array LoomKernels::point_offsets(const PackedVector3Array &p_positions, const Pa
 		for (int64_t k = 0; k < pattern; k++) {
 			turn_bases[(size_t)k] = Basis::from_euler(radians_of(turns[k]));
 		}
-		int64_t child = 0;
-		for (int64_t a = 0; a < anchors; a++) {
+		for_each_range(anchors, [&](int64_t p_first, int64_t p_end) {
+		int64_t child = p_first * pattern;
+		for (int64_t a = p_first; a < p_end; a++) {
 			const Basis frame = Basis::from_euler(radians_of(eulers[a]));
 			const Vector3 size = sizes[a];
 			for (int64_t k = 0; k < pattern; k++, child++) {
@@ -1065,6 +1135,7 @@ Array LoomKernels::point_offsets(const PackedVector3Array &p_positions, const Pa
 				to_sizes[child] = p_inherit_size ? size * extents[k] : extents[k];
 			}
 		}
+		});
 	}
 	Array result;
 	result.push_back(out_positions);
@@ -1187,7 +1258,8 @@ Array LoomKernels::place_copies(const PackedVector3Array &p_source_positions, co
 		const Vector4 *target_q = target_quats ? p_target_quats.ptr() : nullptr;
 		Vector3 *to_positions = out_positions.ptrw();
 		Vector3 *to_rotations = out_rotations.ptrw();
-		for (int64_t i = 0; i < targets; i++) {
+		for_each_range(targets, [&](int64_t p_first, int64_t p_end) {
+		for (int64_t i = p_first; i < p_end; i++) {
 			const Basis target_basis = point_basis(target_eulers, target_q, target_sizes, i);
 			if (p_combine) {
 				const int64_t s = picks[i];
@@ -1199,6 +1271,7 @@ Array LoomKernels::place_copies(const PackedVector3Array &p_source_positions, co
 				to_rotations[i] = degrees_of(euler_yxz_of(target_basis));
 			}
 		}
+		});
 	}
 	Array result;
 	result.push_back(out_positions);
@@ -1339,10 +1412,12 @@ PackedVector3Array LoomKernels::eulers_of_quats(const PackedVector4Array &p_quat
 	if (count > 0) {
 		const Vector4 *quats = p_quats.ptr();
 		Vector3 *to = eulers.ptrw();
-		for (int64_t i = 0; i < count; i++) {
-			const Vector4 &q = quats[i];
-			to[i] = degrees_of(euler_yxz_of(Basis(Quaternion(q.x, q.y, q.z, q.w))));
-		}
+		for_each_range(count, [&](int64_t p_first, int64_t p_end) {
+			for (int64_t i = p_first; i < p_end; i++) {
+				const Vector4 &q = quats[i];
+				to[i] = degrees_of(euler_yxz_of(Basis(Quaternion(q.x, q.y, q.z, q.w))));
+			}
+		});
 	}
 	return eulers;
 }
@@ -1618,4 +1693,14 @@ Variant LoomKernels::descending_order(const PackedInt32Array &p_ascending, const
 		default:
 			return Variant();
 	}
+}
+
+// --- Threads ---------------------------------------------------------------------
+
+void LoomKernels::set_thread_limit(int64_t p_limit) {
+	thread_limit.store(std::max<int64_t>(0, std::min<int64_t>(p_limit, 64)));
+}
+
+int64_t LoomKernels::get_thread_limit() {
+	return thread_limit.load();
 }

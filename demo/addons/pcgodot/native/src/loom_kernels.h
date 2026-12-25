@@ -211,6 +211,16 @@ public:
 	/// in first-seen order. Null for any other container.
 	static Variant group_indices(const Variant &p_values);
 
+	// --- Threads -----------------------------------------------------------------
+
+	/// How many threads the kernels with independent points (Transform,
+	/// Point Offsets, Copy to targets, quaternion to Euler) may split a large
+	/// input over. 0 (the default) decides from the machine: up to 8 on the
+	/// main thread, 1 on any other thread. 1 never splits. The output is the
+	/// same for every value.
+	static void set_thread_limit(int64_t p_limit);
+	static int64_t get_thread_limit();
+
 	// --- Grid and Sort -----------------------------------------------------------
 
 	/// Grid node: the lattice of p_count_x * p_count_y * p_count_z cells (X
