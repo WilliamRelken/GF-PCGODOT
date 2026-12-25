@@ -27,6 +27,10 @@ public:
 	/// stored box (p_return_hit) or none (!p_return_hit), ascending. The
 	/// mirror image of query(): it stops at the first stored box found.
 	PackedInt32Array touching_any(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_hit) const;
+	/// For native callers: what insert(A) followed by query(B, p_return_hit)
+	/// answers on a fresh index, without building one when A and B are small.
+	static PackedInt32Array rows_touched(const PackedVector3Array &p_centers_a, const PackedVector3Array &p_sizes_a,
+			const PackedVector3Array &p_centers_b, const PackedVector3Array &p_sizes_b, bool p_return_hit);
 	/// For native callers: the stored boxes touching the given box, ascending.
 	void touching_ids(const Vector3 &p_center, const Vector3 &p_size, std::vector<int32_t> &r_ids) const;
 	PackedInt32Array greedy_insert(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_rejected);

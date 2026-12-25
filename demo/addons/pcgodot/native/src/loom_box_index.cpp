@@ -269,6 +269,34 @@ PackedInt32Array LoomBoxIndex::query(const PackedVector3Array &p_centers, const 
 	return chosen_ids(hit, p_return_hit);
 }
 
+PackedInt32Array LoomBoxIndex::rows_touched(const PackedVector3Array &p_centers_a, const PackedVector3Array &p_sizes_a,
+		const PackedVector3Array &p_centers_b, const PackedVector3Array &p_sizes_b, bool p_return_hit) {
+	// Boxes whose arrays differ in length are not stored (A) or not asked about (B).
+	const int64_t count_a = p_centers_a.size() == p_sizes_a.size() ? p_centers_a.size() : 0;
+	const int64_t count_b = p_centers_b.size() == p_sizes_b.size() ? p_centers_b.size() : 0;
+	if (count_a * count_b > 16384) {
+		Ref<LoomBoxIndex> index;
+		index.instantiate();
+		index->insert(p_centers_a, p_sizes_a);
+		return index->query(p_centers_b, p_sizes_b, p_return_hit);
+	}
+	// Few enough pairs to test each: the answer only depends on touching().
+	std::vector<Box> stored(static_cast<size_t>(count_a));
+	std::vector<uint8_t> hit(static_cast<size_t>(count_a), 0);
+	for (int64_t i = 0; i < count_a; ++i) {
+		stored[static_cast<size_t>(i)] = make_box(p_centers_a[i], p_sizes_a[i]);
+	}
+	for (int64_t j = 0; j < count_b; ++j) {
+		const Box asked = make_box(p_centers_b[j], p_sizes_b[j]);
+		for (size_t i = 0; i < stored.size(); ++i) {
+			if (!hit[i] && touching(asked, stored[i])) {
+				hit[i] = 1;
+			}
+		}
+	}
+	return chosen_ids(hit, p_return_hit);
+}
+
 void LoomBoxIndex::touching_ids(const Vector3 &p_center, const Vector3 &p_size, std::vector<int32_t> &r_ids) const {
 	r_ids.clear();
 	visit_touching(make_box(p_center, p_size), [&r_ids](int32_t p_id) {

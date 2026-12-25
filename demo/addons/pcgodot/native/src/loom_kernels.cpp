@@ -519,6 +519,8 @@ void LoomKernels::_bind_methods() {
 			&LoomKernels::attribute_noise);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("filter_streams", "streams", "indices", "storage", "canonical"), &LoomKernels::filter_streams);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("share_streams", "streams", "storage", "canonical", "array_types"), &LoomKernels::share_streams);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("rows_touched", "centers_a", "sizes_a", "centers_b", "sizes_b", "return_hit"), &LoomKernels::rows_touched);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("merge_streams", "stream_tables", "storage", "canonical"), &LoomKernels::merge_streams);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("set_thread_limit", "limit"), &LoomKernels::set_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("get_thread_limit"), &LoomKernels::get_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("grid_positions", "count_x", "count_y", "count_z", "placement", "spacing"), &LoomKernels::grid_positions);
@@ -2300,6 +2302,162 @@ Variant LoomKernels::share_streams(const Dictionary &p_streams, const Dictionary
 	}
 	Array result;
 	result.push_back(shared);
+	result.push_back(last_name);
+	return result;
+}
+
+// --- Substract and Merge ---------------------------------------------------------
+
+PackedInt32Array LoomKernels::rows_touched(const PackedVector3Array &p_centers_a, const PackedVector3Array &p_sizes_a,
+		const PackedVector3Array &p_centers_b, const PackedVector3Array &p_sizes_b, bool p_return_hit) {
+	return LoomBoxIndex::rows_touched(p_centers_a, p_sizes_a, p_centers_b, p_sizes_b, p_return_hit);
+}
+
+namespace {
+
+// One stream of the merged result: where each set's values come from.
+struct MergedColumn {
+	String name;
+	int64_t data_type = 0;
+	Variant::Type storage = Variant::NIL;
+	std::vector<Variant> parts; // per set: its container, or nil when it has none
+};
+
+// `p_total` elements: each part at its offset, default values elsewhere.
+template <typename PackedArray>
+Variant joined(const MergedColumn &p_column, const std::vector<int64_t> &p_offsets, int64_t p_total) {
+	PackedArray whole;
+	whole.resize(p_total);
+	if (p_total == 0) {
+		return whole;
+	}
+	auto *to = whole.ptrw();
+	for (size_t s = 0; s < p_column.parts.size(); s++) {
+		if (p_column.parts[s].get_type() == Variant::NIL) {
+			continue;
+		}
+		const PackedArray part = p_column.parts[s];
+		const int64_t held = part.size();
+		if (held > 0) {
+			const auto *from = part.ptr();
+			std::copy(from, from + held, to + p_offsets[s]);
+		}
+	}
+	return whole;
+}
+
+Variant joined_column(const MergedColumn &p_column, const std::vector<int64_t> &p_offsets, int64_t p_total) {
+	switch (p_column.storage) {
+		case Variant::PACKED_VECTOR3_ARRAY:
+			return joined<PackedVector3Array>(p_column, p_offsets, p_total);
+		case Variant::PACKED_FLOAT32_ARRAY:
+			return joined<PackedFloat32Array>(p_column, p_offsets, p_total);
+		case Variant::PACKED_INT32_ARRAY:
+			return joined<PackedInt32Array>(p_column, p_offsets, p_total);
+		case Variant::PACKED_COLOR_ARRAY:
+			return joined<PackedColorArray>(p_column, p_offsets, p_total);
+		case Variant::PACKED_STRING_ARRAY:
+			return joined<PackedStringArray>(p_column, p_offsets, p_total);
+		case Variant::PACKED_BYTE_ARRAY:
+			return joined<PackedByteArray>(p_column, p_offsets, p_total);
+		case Variant::PACKED_VECTOR4_ARRAY:
+			return joined<PackedVector4Array>(p_column, p_offsets, p_total);
+		case Variant::PACKED_VECTOR2_ARRAY:
+			return joined<PackedVector2Array>(p_column, p_offsets, p_total);
+		case Variant::PACKED_INT64_ARRAY:
+			return joined<PackedInt64Array>(p_column, p_offsets, p_total);
+		case Variant::PACKED_FLOAT64_ARRAY:
+			return joined<PackedFloat64Array>(p_column, p_offsets, p_total);
+		default:
+			return Variant();
+	}
+}
+
+} // namespace
+
+Variant LoomKernels::merge_streams(const Array &p_stream_tables, const Dictionary &p_storage, const Dictionary &p_canonical) {
+	static const String CONTAINER = "container";
+	static const String DATA_TYPE = "data_type";
+	static const String NAME = "name";
+	const size_t set_count = (size_t)p_stream_tables.size();
+	std::vector<MergedColumn> columns;
+	Dictionary column_of; // stream name -> position in `columns`
+	std::vector<int64_t> offsets(set_count, 0);
+	int64_t total = 0;
+	for (size_t s = 0; s < set_count; s++) {
+		const Variant table = p_stream_tables[(int64_t)s];
+		if (table.get_type() != Variant::DICTIONARY) {
+			return Variant();
+		}
+		const Dictionary streams = table;
+		const Array keys = streams.keys();
+		const Array entries = streams.values();
+		const int64_t stream_count = keys.size();
+		int64_t rows = 0;
+		offsets[s] = total;
+		for (int64_t k = 0; k < stream_count; k++) {
+			const Variant &stored_as = keys[k];
+			const Variant &entry = entries[k];
+			if ((stored_as.get_type() != Variant::STRING && stored_as.get_type() != Variant::STRING_NAME) || entry.get_type() != Variant::DICTIONARY) {
+				return Variant();
+			}
+			const Dictionary stream = entry;
+			const Variant source = stream.get(CONTAINER, Variant());
+			const Variant data_type = stream.get(DATA_TYPE, Variant());
+			if (data_type.get_type() != Variant::INT) {
+				return Variant();
+			}
+			const int64_t held = packed_size(source);
+			const Variant storage = p_storage.get(data_type, Variant());
+			if (held < 0 || storage.get_type() != Variant::INT || (int64_t)storage != (int64_t)source.get_type()) {
+				return Variant();
+			}
+			// Every stream of a set must have the set's number of rows.
+			if (k == 0) {
+				rows = held;
+			} else if (held != rows) {
+				return Variant();
+			}
+			const Variant known = column_of.get(stored_as, Variant());
+			if (known.get_type() == Variant::NIL) {
+				const String key = stored_as;
+				if (!plain_stream_name(key)) {
+					return Variant();
+				}
+				const Variant fixed_type = p_canonical.get(key, Variant());
+				if (fixed_type.get_type() != Variant::NIL && (fixed_type.get_type() != Variant::INT || (int64_t)fixed_type != (int64_t)data_type)) {
+					return Variant();
+				}
+				MergedColumn column;
+				column.name = key;
+				column.data_type = data_type;
+				column.storage = source.get_type();
+				column.parts.resize(set_count);
+				column.parts[s] = source;
+				column_of[key] = (int64_t)columns.size();
+				columns.push_back(column);
+			} else {
+				MergedColumn &column = columns[(size_t)(int64_t)known];
+				if (column.data_type != (int64_t)data_type) {
+					return Variant();
+				}
+				column.parts[s] = source;
+			}
+		}
+		total += rows;
+	}
+	Dictionary merged;
+	String last_name;
+	for (const MergedColumn &column : columns) {
+		Dictionary stored;
+		stored[CONTAINER] = joined_column(column, offsets, total);
+		stored[NAME] = column.name;
+		stored[DATA_TYPE] = column.data_type;
+		merged[column.name] = stored;
+		last_name = column.name;
+	}
+	Array result;
+	result.push_back(merged);
 	result.push_back(last_name);
 	return result;
 }

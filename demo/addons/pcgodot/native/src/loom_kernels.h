@@ -255,6 +255,20 @@ public:
 	static Variant filter_streams(const Dictionary &p_streams, const PackedInt32Array &p_indices,
 			const Dictionary &p_storage, const Dictionary &p_canonical);
 
+	/// Substract node: the rows of A whose box touches a box of B
+	/// (`p_return_hit`) or none. As LoomBoxIndex insert(A) then query(B).
+	static PackedInt32Array rows_touched(const PackedVector3Array &p_centers_a, const PackedVector3Array &p_sizes_a,
+			const PackedVector3Array &p_centers_b, const PackedVector3Array &p_sizes_b, bool p_return_hit);
+
+	/// Merge node: the streams of the Data sets in `p_stream_tables` (their
+	/// stream dictionaries, in order) one after the other: [streams, name of
+	/// the stream added last]. A stream a set lacks holds default values
+	/// for that set's rows. Null when the general path is needed: a stream
+	/// that is not a packed array in the storage of its type, a selector
+	/// name, a type the name does not allow, streams of one set that differ
+	/// in length, or one name with two types.
+	static Variant merge_streams(const Array &p_stream_tables, const Dictionary &p_storage, const Dictionary &p_canonical);
+
 	/// A fresh Data taking over every stream of another, containers shared:
 	/// [streams, name of the last stream], as registerStream() would store
 	/// them one by one under their keys. Null when a stream needs

@@ -1380,3 +1380,106 @@ func test_whole_data_kernels_answer_or_decline() -> void:
 	var mistyped := { "density": { "container": PackedInt32Array([1]), "name": "density", "data_type": LoomData.DataType.Int } }
 	assert_object(ClassDB.class_call_static(&"LoomKernels", &"filter_streams", mistyped, PackedInt32Array([0]), storage, fixed)).is_null()
 	assert_object(ClassDB.class_call_static(&"LoomKernels", &"share_streams", mistyped, storage, fixed, arrays)).is_null()
+
+# --- Merge and Substract ----------------------------------------------------------
+
+const MergeNode = preload("res://addons/pcgodot/nodes/merge.gd")
+const SubstractNode = preload("res://addons/pcgodot/nodes/substract.gd")
+const GridNodeForBulks = preload("res://addons/pcgodot/nodes/grid.gd")
+
+## Runs a Merge node fed `bulks` (one Data per bulk, by an upstream node) on
+## both backends: [error text, strict bytes of the output, bulks read] each.
+func _merge_both(bulks : Array) -> Array:
+	var outcomes := []
+	for script_only in [true, false]:
+		LoomAccel.force_script = script_only
+		var source = GridNodeForBulks.new()
+		source.name = "source"
+		for data in bulks:
+			source.generated_bulks.append([data])
+		source.num_generated_bulks = bulks.size()
+		var node = MergeNode.new()
+		node.name = "merge"
+		node.settings = LoomMergeNodeSettings.new()
+		node.deps.append({ "from_node": "source", "from_port": 0, "to_node": "merge", "to_port": 0 })
+		var ctx = LoomData.EvaluationContext.new()
+		ctx.gedit_nodes_by_name = { "source": source, "merge": node }
+		node.preExecute(ctx)
+		node.run(ctx)
+		var outputs := []
+		for bulk in node.generated_bulks:
+			for data in bulk:
+				outputs.append(_strict_bytes(data))
+		outcomes.append([String(node.err), outputs, node.input_bulks.size(), node.inputs.size()])
+	LoomAccel.force_script = false
+	return outcomes
+
+func test_merge_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var cases := _whole_data_cases()
+	var with_sizes := _boxes(9, 901, 4.0, "per_point")
+	var without_sizes := _boxes(7, 902, 4.0, "none")
+	var other_streams := _selectable(5, 903, "own")
+	var no_rows := _boxes(0, 904, 4.0, "per_point")
+	# The same name with another type: the first type wins, with a warning.
+	var clashing := LoomData.Data.new()
+	clashing.registerStream("weight", PackedInt32Array([1, 2, 3]), LoomData.DataType.Int)
+	var runs := {
+		"nothing": [],
+		"one set": [with_sizes],
+		"same streams": [with_sizes, with_sizes, _boxes(30, 905, 4.0, "per_point")],
+		"a set lacks a stream": [with_sizes, without_sizes, with_sizes],
+		"a stream appears later": [without_sizes, with_sizes, other_streams],
+		"empty sets between": [LoomData.Data.new(), with_sizes, no_rows, LoomData.Data.new(), without_sizes],
+		"only empty": [LoomData.Data.new(), no_rows],
+		"every type": [cases["one point"], cases["one point"]],
+		"single-value streams": [cases["plain"], cases["boxes"], cases["plain"]],
+		"objects and tags": [cases["objects"], cases["objects"], with_sizes],
+		"odd entries": [cases["odd entries"], cases["entry named differently"], cases["odd entries"]],
+		"two types for a name": [other_streams, clashing],
+	}
+	for label in runs:
+		var outcomes := _merge_both(runs[label])
+		assert_bool(outcomes[0] == outcomes[1]).override_failure_message("merge of '%s' differs: '%s' vs '%s'" % [label, outcomes[0][0], outcomes[1][0]]).is_true()
+		assert_int(outcomes[1][1].size()).is_equal(1)
+	# The kernel itself answers for plain sets and leaves the rest to the node.
+	var storage : Dictionary = LoomData.Data._PACKED_STORAGE
+	var fixed : Dictionary = LoomData.CANONICAL_ATTRIBUTE_TYPES
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"merge_streams", [with_sizes.streams, without_sizes.streams], storage, fixed)).is_not_null()
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"merge_streams", [other_streams.streams, clashing.streams], storage, fixed)).is_null()
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"merge_streams", [cases["objects"].streams], storage, fixed)).is_null()
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"merge_streams", [cases["boxes"].streams], storage, fixed)).is_null()
+
+func test_substract_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var sets := {
+		"few": _boxes(12, 911, 3.0, "per_point", true),
+		"awkward": _boxes(40, 912, 4.0, "awkward"),
+		"many": _boxes(900, 913, 30.0, "per_point"),
+		"crowded": _boxes(300, 914, 2.0, "per_point"),
+		"one size": _boxes(50, 915, 5.0, "shared"),
+		"no sizes": _boxes(50, 916, 5.0, "none"),
+		"none": _boxes(0, 917, 5.0, "per_point"),
+		"no positions": _attribute_data(20),
+	}
+	for a in sets:
+		for b in sets:
+			for operation in LoomSubtractSettings.eOperation.values():
+				var settings := LoomSubtractSettings.new()
+				settings.operation = operation
+				_expect_same(_both(SubstractNode, settings, [sets[a], sets[b]]), "substract %s - %s, operation %d" % [a, b, operation])
+	# Small and large inputs take different routes in the kernel; both must
+	# agree with the box index.
+	for pair in [["few", "awkward"], ["many", "crowded"], ["awkward", "many"], ["one size", "few"]]:
+		var first : LoomData.Data = sets[pair[0]]
+		var second : LoomData.Data = sets[pair[1]]
+		for keep in [false, true]:
+			var index = LoomAccel.box_index()
+			index.insert(first.getVector3Container(LoomData.AttrPosition), first.getVector3Container(LoomData.AttrSize))
+			var expected : PackedInt32Array = index.query(second.getVector3Container(LoomData.AttrPosition), second.getVector3Container(LoomData.AttrSize), keep)
+			var rows : PackedInt32Array = ClassDB.class_call_static(&"LoomKernels", &"rows_touched",
+				first.getVector3Container(LoomData.AttrPosition), first.getVector3Container(LoomData.AttrSize),
+				second.getVector3Container(LoomData.AttrPosition), second.getVector3Container(LoomData.AttrSize), keep)
+			assert_bool(rows == expected).override_failure_message("rows touched, %s against %s, keep %s" % [pair[0], pair[1], keep]).is_true()

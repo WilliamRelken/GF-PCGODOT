@@ -30,6 +30,11 @@ func execute( _ctx : LoomData.EvaluationContext ):
 
 	# The boxes of A go into the index; the boxes of B are then tested against
 	# it, and the index answers with the rows of A to keep.
+	if LoomAccel.has_kernels():
+		var kept_rows : PackedInt32Array = ClassDB.class_call_static( &"LoomKernels", &"rows_touched",
+			_centers( set_a ), _extents( set_a ), _centers( set_b ), _extents( set_b ), _keeps_overlapping() )
+		set_output( 0, set_a.filter( kept_rows ) )
+		return
 	var boxes_of_a = LoomAccel.box_index()
 	boxes_of_a.insert( _centers( set_a ), _extents( set_a ) )
 	var surviving_rows : PackedInt32Array = boxes_of_a.query( _centers( set_b ), _extents( set_b ), _keeps_overlapping() )

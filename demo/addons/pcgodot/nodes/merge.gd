@@ -19,6 +19,10 @@ func _init():
 ## Replaces the per-bulk loop of the base class: all bulks collapse into a
 ## single output instead of producing one output each.
 func run( ctx : LoomData.EvaluationContext ):
+	if LoomAccel.has_kernels() and not settings.trace and _run_natively( ctx ):
+		return
+	# The inputs are read again from the first bulk.
+	input_bulks = []
 	var merged := LoomData.Data.new()
 	var row_count : int = 0
 
@@ -76,6 +80,34 @@ func run( ctx : LoomData.EvaluationContext ):
 		_absorb_metadata( merged, incoming )
 
 	set_output( 0, merged )
+
+## The merge in one native call. False, with nothing emitted, when an input
+## needs the step-by-step merge of run(): an odd stream, or a stream with two
+## types.
+func _run_natively( ctx : LoomData.EvaluationContext ) -> bool:
+	var incomings : Array = []
+	var tables : Array = []
+	for bulk_index in num_connected_bulks:
+		readAllInputsForBulk( ctx, bulk_index )
+		var incoming = get_input( 0 )
+		if incoming == null:
+			continue
+		if not ( incoming is LoomData.Data ):
+			return false
+		incomings.append( incoming )
+		tables.append( incoming.streams )
+	var merged := LoomData.Data.new()
+	if not tables.is_empty():
+		var joined = ClassDB.class_call_static( &"LoomKernels", &"merge_streams", tables,
+			LoomData.Data._PACKED_STORAGE, LoomData.CANONICAL_ATTRIBUTE_TYPES )
+		if joined == null:
+			return false
+		merged.streams = joined[0]
+		merged.last_added_stream_name = joined[1]
+		for incoming in incomings:
+			_absorb_metadata( merged, incoming )
+	set_output( 0, merged )
+	return true
 
 ## Error text for the first stream of `incoming` whose container is not the
 ## storage of its declared type, or "" when every stream is sound.
