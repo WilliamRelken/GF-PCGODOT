@@ -21,6 +21,8 @@ void LoomBoxIndex::clear() {
 	boxes.clear();
 	wide.clear();
 	cells.clear();
+	links.clear();
+	cells_used = 0;
 	cell_size = 0;
 }
 
@@ -54,6 +56,68 @@ uint64_t LoomBoxIndex::cell_key(int64_t p_x, int64_t p_y, int64_t p_z) {
 	h ^= static_cast<uint64_t>(p_y) * 0xC2B2AE3D27D4EB4Full + (h << 6) + (h >> 2);
 	h ^= static_cast<uint64_t>(p_z) * 0x165667B19E3779F9ull + (h << 6) + (h >> 2);
 	return h;
+}
+
+size_t LoomBoxIndex::slot_of(uint64_t p_key, size_t p_mask) {
+	return (size_t)((p_key ^ (p_key >> 29)) * 0x9E3779B97F4A7C15ull >> 20) & p_mask;
+}
+
+const LoomBoxIndex::Cell *LoomBoxIndex::find_cell(uint64_t p_key) const {
+	if (cells.empty()) {
+		return nullptr;
+	}
+	const size_t mask = cells.size() - 1;
+	for (size_t slot = slot_of(p_key, mask);; slot = (slot + 1) & mask) {
+		const Cell &cell = cells[slot];
+		if (cell.head == -1) {
+			return nullptr;
+		}
+		if (cell.key == p_key) {
+			return &cell;
+		}
+	}
+}
+
+// The table is kept at most half full, so a probe always ends at a free slot.
+void LoomBoxIndex::grow_cells() {
+	std::vector<Cell> old;
+	old.swap(cells);
+	cells.resize(old.empty() ? 1024 : old.size() * 2);
+	const size_t mask = cells.size() - 1;
+	for (const Cell &cell : old) {
+		if (cell.head == -1) {
+			continue;
+		}
+		size_t slot = slot_of(cell.key, mask);
+		while (cells[slot].head != -1) {
+			slot = (slot + 1) & mask;
+		}
+		cells[slot] = cell;
+	}
+}
+
+void LoomBoxIndex::add_to_cell(uint64_t p_key, int32_t p_id) {
+	if ((cells_used + 1) * 2 > cells.size()) {
+		grow_cells();
+	}
+	const int32_t link = static_cast<int32_t>(links.size());
+	links.push_back({ p_id, -1 });
+	const size_t mask = cells.size() - 1;
+	for (size_t slot = slot_of(p_key, mask);; slot = (slot + 1) & mask) {
+		Cell &cell = cells[slot];
+		if (cell.head == -1) {
+			cell.key = p_key;
+			cell.head = link;
+			cell.tail = link;
+			++cells_used;
+			return;
+		}
+		if (cell.key == p_key) {
+			links[cell.tail].next = link;
+			cell.tail = link;
+			return;
+		}
+	}
 }
 
 // The grid cell is the average largest side of the first boxes stored.
@@ -111,7 +175,7 @@ void LoomBoxIndex::store(const Box &p_box) {
 	for (int64_t x = range.lo[0]; x <= range.hi[0]; ++x) {
 		for (int64_t y = range.lo[1]; y <= range.hi[1]; ++y) {
 			for (int64_t z = range.lo[2]; z <= range.hi[2]; ++z) {
-				cells[cell_key(x, y, z)].push_back(id);
+				add_to_cell(cell_key(x, y, z), id);
 			}
 		}
 	}
@@ -138,11 +202,12 @@ void LoomBoxIndex::visit_touching(const Box &p_box, Visitor &&p_visit) const {
 	for (int64_t x = range.lo[0]; x <= range.hi[0]; ++x) {
 		for (int64_t y = range.lo[1]; y <= range.hi[1]; ++y) {
 			for (int64_t z = range.lo[2]; z <= range.hi[2]; ++z) {
-				const auto found = cells.find(cell_key(x, y, z));
-				if (found == cells.end()) {
+				const Cell *cell = find_cell(cell_key(x, y, z));
+				if (cell == nullptr) {
 					continue;
 				}
-				for (int32_t id : found->second) {
+				for (int32_t link = cell->head; link != -1; link = links[link].next) {
+					const int32_t id = links[link].id;
 					if (touching(p_box, boxes[id]) && !p_visit(id)) {
 						return;
 					}

@@ -173,6 +173,43 @@ public:
 	/// 0, 1, 2 ... p_count - 1.
 	static PackedInt32Array index_range(int64_t p_count);
 
+	// --- Transform reads, bounds, Self Pruning, Partition -------------------------
+
+	/// TransformsStream.atIndex() for the points `p_picks` (or for every point
+	/// with `p_all`), as an Array[Transform3D]. A quaternion array that is not
+	/// empty replaces the Euler array. Null when the arrays do not fit
+	/// together or a pick is outside them.
+	static Variant point_transforms(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+			const PackedVector3Array &p_sizes, const PackedVector4Array &p_quats, const PackedInt32Array &p_picks, bool p_all);
+
+	/// The Euler angles in degrees of quaternions stored as (x, y, z, w).
+	static PackedVector3Array eulers_of_quats(const PackedVector4Array &p_quats);
+
+	/// `p_count` vectors read from a stream of that many values or of one
+	/// shared value. Empty (for a count above zero) when the stream is empty
+	/// or too short.
+	static PackedVector3Array spread_vectors(const PackedVector3Array &p_values, int64_t p_count);
+
+	/// [min, max]: boxes centred on each point, half a size either way. One
+	/// size is shared by every point; no size means (1, 1, 1). An empty Array
+	/// when there are several sizes but fewer than `p_count`.
+	static Array symmetric_bounds(const PackedVector3Array &p_sizes, int64_t p_count);
+
+	/// Self Pruning with bounds streams: [centres, sizes] of the world boxes
+	/// of points with local bounds `p_min`..`p_max` (one shared entry when
+	/// shorter than the positions). An empty Array when a bounds array is empty.
+	static Array bounds_boxes(const PackedVector3Array &p_positions, const PackedVector3Array &p_min, const PackedVector3Array &p_max);
+
+	/// Self Pruning, grid mode: the first point of every cell of
+	/// `p_cell_size`, in point order. Null when a position cannot be placed in
+	/// a cell (not finite, or too far out).
+	static Variant first_in_cells(const PackedVector3Array &p_positions, double p_cell_size);
+
+	/// Partition: the indices of the points holding each distinct value of an
+	/// integer, byte or string array, as PackedInt32Arrays, groups and indices
+	/// in first-seen order. Null for any other container.
+	static Variant group_indices(const Variant &p_values);
+
 	// --- Expression -------------------------------------------------------------
 
 	/// The Expression node for the arithmetic subset described in

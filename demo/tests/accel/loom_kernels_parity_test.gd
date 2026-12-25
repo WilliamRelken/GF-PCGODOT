@@ -843,3 +843,144 @@ func test_random_expressions_match_on_both_backends() -> void:
 	assert_int(native).is_greater(total / 5)
 	assert_int(failing).is_greater(total / 10)
 	print("random expressions: %d computed natively, %d errors, %d left to the script" % [native, failing, total - native - failing])
+
+# --- Transform reads, bounds, Self Pruning, Partition ----------------------------
+
+const SelfPruningNode = preload("res://addons/pcgodot/nodes/self_pruning.gd")
+const PartitionNode = preload("res://addons/pcgodot/nodes/partition.gd")
+
+func test_batch_transforms_match_at_index() -> void:
+	if not _native():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for quats in [false, true]:
+		for sizes in ["per_point", "awkward"]:
+			var data := _with_poles(_boxes(500, 81, 30.0, sizes), quats)
+			var picks := PackedInt32Array()
+			for k in 900:
+				picks.append(rng.randi_range(0, 499))
+			var answers := []
+			for script_only in [true, false]:
+				LoomAccel.force_script = script_only
+				var trs := data.getTransformsStream()
+				assert_bool(trs.use_quats).is_equal(quats)
+				var all : Array[Transform3D] = trs.transforms()
+				var some : Array[Transform3D] = trs.transformsAt(picks)
+				var none : Array[Transform3D] = trs.transformsAt(PackedInt32Array())
+				assert_int(all.size()).is_equal(500)
+				assert_int(none.size()).is_equal(0)
+				assert_bool(all.is_typed() and some.is_typed()).is_true()
+				var one_by_one : Array[Transform3D] = []
+				for k in picks:
+					one_by_one.append(trs.atIndex(k))
+				assert_bool(var_to_bytes(some) == var_to_bytes(one_by_one)).override_failure_message("quats=%s sizes=%s script=%s: batch differs from atIndex" % [quats, sizes, script_only]).is_true()
+				answers.append([var_to_bytes(all), var_to_bytes(some), var_to_bytes(trs.eulers)])
+			LoomAccel.force_script = false
+			assert_bool(answers[0] == answers[1]).override_failure_message("quats=%s sizes=%s: backends differ" % [quats, sizes]).is_true()
+	# An index outside the data is left to the script, which reports it.
+	var short := _boxes(3, 82, 1.0, "per_point")
+	assert_that(ClassDB.class_call_static(&"LoomKernels", &"point_transforms",
+		short.getVector3Container(LoomData.AttrPosition), short.getVector3Container(LoomData.AttrRotation),
+		short.getVector3Container(LoomData.AttrSize), PackedVector4Array(), PackedInt32Array([0, 3]), false)).is_null()
+
+func _with_bounds(data : LoomData.Data, shared : bool) -> LoomData.Data:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 91
+	var lows := PackedVector3Array()
+	var highs := PackedVector3Array()
+	for i in (1 if shared else data.size()):
+		var a := Vector3(rng.randf_range(-2, 1), rng.randf_range(-2, 1), rng.randf_range(-2, 1))
+		var b := a + Vector3(rng.randf_range(-0.5, 3), rng.randf_range(0, 3), rng.randf_range(0, 3))	# sometimes inverted on x
+		lows.append(a)
+		highs.append(b)
+	data.registerStream(LoomData.AttrBoundsMin, lows, LoomData.DataType.Vector)
+	data.registerStream(LoomData.AttrBoundsMax, highs, LoomData.DataType.Vector)
+	return data
+
+func test_effective_bounds_match_on_both_backends() -> void:
+	if not _native():
+		return
+	var cases := {
+		"sizes": _boxes(300, 92, 10.0, "awkward"),
+		"shared size": _boxes(300, 93, 10.0, "shared"),
+		"no size": _boxes(300, 94, 10.0, "none"),
+		"bounds": _with_bounds(_boxes(300, 95, 10.0, "per_point"), false),
+		"shared bounds": _with_bounds(_boxes(300, 96, 10.0, "per_point"), true),
+		"empty": LoomData.Data.new(),
+	}
+	for case_name in cases:
+		var answers := []
+		for script_only in [true, false]:
+			LoomAccel.force_script = script_only
+			var bounds : Dictionary = cases[case_name].getEffectiveBounds()
+			assert_int(bounds.min.size()).is_equal(cases[case_name].size())
+			answers.append(var_to_bytes([bounds.min, bounds.max]))
+		LoomAccel.force_script = false
+		assert_bool(answers[0] == answers[1]).override_failure_message("%s: backends differ" % case_name).is_true()
+
+func test_self_pruning_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var crowded := _boxes(1500, 101, 12.0, "per_point", true)
+	var odd := _boxes(600, 102, 6.0, "awkward", true)
+	var strays := _boxes(400, 103, 5.0, "per_point", true)
+	var positions : PackedVector3Array = strays.streams[LoomData.AttrPosition].container
+	positions[7] = Vector3(NAN, 0, 0)
+	positions[90] = Vector3(0, INF, 0)
+	positions[200] = Vector3(1e30, -1e30, 3)
+	positions[201] = Vector3(-0.0, 0.0, -0.0)
+	strays.streams[LoomData.AttrPosition].container = positions
+	var inputs := {
+		"crowded": crowded,
+		"awkward sizes": odd,
+		"shared size": _boxes(500, 104, 6.0, "shared"),
+		"no size": _boxes(500, 105, 6.0, "none"),
+		"bounds": _with_bounds(_boxes(700, 106, 10.0, "per_point", true), false),
+		"shared bounds": _with_bounds(_boxes(700, 107, 10.0, "per_point", true), true),
+		"strays": strays,
+	}
+	var cases := 0
+	for input_name in inputs:
+		for keep in [false, true]:
+			for density_function in LoomSelfPruningSettings.eDensityFunction.values():
+				var settings := LoomSelfPruningSettings.new()
+				settings.keep_self_intersections = keep
+				settings.density_function = density_function
+				var outcomes := _both(SelfPruningNode, settings, [inputs[input_name]])
+				cases += 1
+				assert_bool(outcomes[0] == outcomes[1]) \
+					.override_failure_message("%s keep=%s density=%d: '%s' vs '%s'" % [input_name, keep, density_function, outcomes[0][0], outcomes[1][0]]).is_true()
+		for cell_size in [0.0, 0.01, 0.5, 1.0, 3.7, 1e-30, 1e30]:
+			for prefer in [["", ""], ["label", "p3"], ["weight", ""], ["missing", "x"]]:
+				var settings := LoomSelfPruningSettings.new()
+				settings.mode = LoomSelfPruningSettings.ePruneMode.GridCell
+				settings.cell_size = cell_size
+				settings.prefer_attribute = prefer[0]
+				settings.prefer_value = prefer[1]
+				var outcomes := _both(SelfPruningNode, settings, [inputs[input_name]])
+				cases += 1
+				assert_bool(outcomes[0] == outcomes[1]) \
+					.override_failure_message("%s cell=%s prefer=%s: '%s' vs '%s'" % [input_name, cell_size, prefer, outcomes[0][0], outcomes[1][0]]).is_true()
+	assert_int(cases).is_greater(200)
+
+func test_partition_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var data := _attribute_data(900)
+	var empty_names := PackedStringArray()
+	for k in 900:
+		empty_names.append(["", " ", "a", "A", "é", "a"][k % 6])
+	data.registerStream("names", empty_names, LoomData.DataType.String)
+	for attribute in ["i", "l", "b", "s", "names", "f", "d", "v", "c", "one", "@last", "missing", ""]:
+		for numbered in ["", "part"]:
+			var settings := LoomPartitionNodeSettings.new()
+			settings.attribute_name = attribute
+			settings.out_partition_attribute = numbered
+			var outcomes := _both(PartitionNode, settings, [data])
+			assert_bool(outcomes[0] == outcomes[1]) \
+				.override_failure_message("by %s numbered=%s: '%s' vs '%s'" % [attribute, numbered, outcomes[0][0], outcomes[1][0]]).is_true()
+			if attribute == "b":
+				assert_int(outcomes[1][1].size()).is_equal(4)
+	var nothing := _both(PartitionNode, LoomPartitionNodeSettings.new(), [LoomData.Data.new()])
+	assert_bool(nothing[0] == nothing[1]).is_true()

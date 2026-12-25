@@ -327,6 +327,28 @@ class TransformsStream:
 			basis = Basis.from_euler( Vector3( deg_to_rad( e.x ), deg_to_rad( e.y ), deg_to_rad( e.z ) ) )
 		return Transform3D( basis.scaled( sizes[id] ), positions[id] )
 
+	## atIndex() for the points `indices`, in that order: the transforms come
+	## from the native library in one call when it is loaded.
+	func transformsAt( indices : PackedInt32Array ) -> Array[Transform3D]:
+		return _batch( indices, false )
+
+	## atIndex() for every point.
+	func transforms() -> Array[Transform3D]:
+		return _batch( PackedInt32Array(), true )
+
+	func _batch( indices : PackedInt32Array, all : bool ) -> Array[Transform3D]:
+		if LoomAccel.has_kernels():
+			var batch = ClassDB.class_call_static( &"LoomKernels", &"point_transforms", positions, eulers, sizes,
+				quats if use_quats else PackedVector4Array(), indices, all )
+			if batch != null:
+				return batch
+		var out : Array[Transform3D] = []
+		var count : int = positions.size() if all else indices.size()
+		out.resize( count )
+		for k in count:
+			out[k] = atIndex( k if all else indices[k] )
+		return out
+
 	## Transform of point `id` with the uniform `scale` in place of its size.
 	func atIndexAbsScale( id: int, scale: float ) -> Transform3D:
 		return Transform3D( basisAt( id ).scaled( Vector3( scale, scale, scale ) ), positions[id] )
@@ -1312,10 +1334,9 @@ class Data:
 	## streams, "max"-"min" == size and the box center stays on the point.
 	func getEffectiveBounds() -> Dictionary:
 		var n := size()
+		var native : bool = n > 0 and LoomAccel.has_kernels()
 		var out_min := PackedVector3Array()
 		var out_max := PackedVector3Array()
-		out_min.resize( n )
-		out_max.resize( n )
 
 		var has_bounds : bool = streams.has( AttrBoundsMin ) and streams.has( AttrBoundsMax )
 		if has_bounds:
@@ -1323,6 +1344,13 @@ class Data:
 			var bmax : PackedVector3Array = getVector3Container( AttrBoundsMax )
 			# Defensive: if either container is empty/malformed, fall back to size.
 			if bmin.size() >= 1 and bmax.size() >= 1:
+				if native:
+					out_min = ClassDB.class_call_static( &"LoomKernels", &"spread_vectors", bmin, n )
+					out_max = ClassDB.class_call_static( &"LoomKernels", &"spread_vectors", bmax, n )
+					if out_min.size() == n and out_max.size() == n:
+						return { "min": out_min, "max": out_max }
+				out_min.resize( n )
+				out_max.resize( n )
 				# LoomData.bcast_idx inlined (index i, or 0 for a broadcast stream).
 				var bmin_bcast : bool = bmin.size() <= 1
 				var bmax_bcast : bool = bmax.size() <= 1
@@ -1333,6 +1361,12 @@ class Data:
 
 		# Symmetric fallback from `size` — identical to today's center ± size*0.5.
 		var sizes : PackedVector3Array = getVector3Container( AttrSize )
+		if native:
+			var symmetric : Array = ClassDB.class_call_static( &"LoomKernels", &"symmetric_bounds", sizes, n )
+			if symmetric.size() == 2:
+				return { "min": symmetric[0], "max": symmetric[1] }
+		out_min.resize( n )
+		out_max.resize( n )
 		var half := Vector3( 0.5, 0.5, 0.5 )
 		var size_count : int = sizes.size()
 		for i in range( n ):
@@ -1392,10 +1426,13 @@ class Data:
 			trs.use_quats = true
 			# Keep eulers populated too (derived from the quats) so consumers that
 			# read trs.eulers directly still get a consistent value.
+			var quats : PackedVector4Array = trs.quats
+			if LoomAccel.has_kernels():
+				trs.eulers = ClassDB.class_call_static( &"LoomKernels", &"eulers_of_quats", quats )
+				return trs
 			var derived_eulers := PackedVector3Array()
 			derived_eulers.resize( trs.quats.size() )
 			# quatToEuler( vec4ToQuat( q ) ) inlined (same engine calls, bit-identical).
-			var quats : PackedVector4Array = trs.quats
 			for i in range( quats.size() ):
 				var q : Vector4 = quats[i]
 				var e : Vector3 = Basis( Quaternion( q.x, q.y, q.z, q.w ) ).get_euler()

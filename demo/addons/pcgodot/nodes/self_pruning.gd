@@ -57,14 +57,21 @@ func execute( ctx : LoomData.EvaluationContext ):
 		var local := in_dataA.getEffectiveBounds()
 		var lmin : PackedVector3Array = local.min
 		var lmax : PackedVector3Array = local.max
-		prune_centers = PackedVector3Array()
-		prune_sizes = PackedVector3Array()
-		prune_centers.resize(posA.size())
-		prune_sizes.resize(posA.size())
-		for i in range(posA.size()):
-			var li : int = i if i < lmin.size() else 0
-			prune_centers[i] = posA[i] + (lmin[li] + lmax[li]) * 0.5
-			prune_sizes[i] = (lmax[li] - lmin[li]).abs()
+		var boxes : Array = []
+		if LoomAccel.has_kernels():
+			boxes = ClassDB.class_call_static(&"LoomKernels", &"bounds_boxes", posA, lmin, lmax)
+		if boxes.size() == 2:
+			prune_centers = boxes[0]
+			prune_sizes = boxes[1]
+		else:
+			prune_centers = PackedVector3Array()
+			prune_sizes = PackedVector3Array()
+			prune_centers.resize(posA.size())
+			prune_sizes.resize(posA.size())
+			for i in range(posA.size()):
+				var li : int = i if i < lmin.size() else 0
+				prune_centers[i] = posA[i] + (lmin[li] + lmax[li]) * 0.5
+				prune_sizes[i] = (lmax[li] - lmin[li]).abs()
 
 	var tA = LoomAccel.box_index()
 	# The points to keep: the stored ones by default, the rejected ones when
@@ -158,6 +165,14 @@ func _grid_cell_prune(in_data: LoomData.Data):
 		prefer_stream = in_data.findStream(settings.prefer_attribute)
 		if prefer_stream == null:
 			setError("Prefer attribute '%s' not found" % settings.prefer_attribute)
+			return
+
+	# Without a preferred value the first point of every cell is kept: the
+	# native library finds those, unless a position has no cell.
+	if (prefer_stream == null or settings.prefer_value == "") and positions.size() == in_data.size() and LoomAccel.has_kernels():
+		var firsts = ClassDB.class_call_static(&"LoomKernels", &"first_in_cells", positions, cell_size)
+		if firsts != null:
+			set_output( 0, in_data.filter( firsts ) )
 			return
 
 	var cell_to_slot := {}

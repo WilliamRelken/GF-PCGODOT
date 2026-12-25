@@ -314,6 +314,10 @@ func _data_cases(n : int, inputs : Dictionary) -> Array:
 				var t := trs.atIndex(i)
 				out[i] = t.basis.x + t.origin
 			return out },
+		{ "name": "TransformsStream.transforms (batch)", "calls": 1, "run": func():
+			return pts.getTransformsStream().transforms() },
+		{ "name": "TransformsStream.transforms (batch, quat)", "calls": 1, "run": func():
+			return quat_pts.getTransformsStream().transforms() },
 		{ "name": "LoomData.eulerToBasis per point", "calls": 1, "run": func():
 			var eulers := pts.getVector3Container(LoomData.AttrRotation)
 			var out := PackedVector3Array()

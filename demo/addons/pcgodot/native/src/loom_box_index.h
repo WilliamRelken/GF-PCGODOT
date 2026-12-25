@@ -52,7 +52,25 @@ private:
 
 	std::vector<Box> boxes;
 	std::vector<int32_t> wide;
-	std::unordered_map<uint64_t, std::vector<int32_t>> cells;
+	// The grid: an open-addressing table from cell key to the list of the
+	// boxes stored in that cell, oldest first. Lists are chains in `links`.
+	struct Cell {
+		uint64_t key = 0;
+		int32_t head = -1; // -1: free slot
+		int32_t tail = -1;
+	};
+	struct Link {
+		int32_t id;
+		int32_t next;
+	};
+	std::vector<Cell> cells;
+	std::vector<Link> links;
+	size_t cells_used = 0;
+
+	static size_t slot_of(uint64_t p_key, size_t p_mask);
+	const Cell *find_cell(uint64_t p_key) const;
+	void add_to_cell(uint64_t p_key, int32_t p_id);
+	void grow_cells();
 	real_t cell_size = 0; // 0 until the first box is stored
 
 	static Box make_box(const Vector3 &p_center, const Vector3 &p_size);

@@ -37,12 +37,19 @@ func execute(ctx : LoomData.EvaluationContext):
 	var tracing : bool = settings.trace
 	if tracing:
 		print("Partitioning by attribute %s (%d values)" % [attribute, values.size()])
-	var groups := _group_indices(values, value_type)
-	if tracing:
-		print(groups)
+	# The member lists of the groups; the native library builds them for the
+	# value types that are their own key.
+	var member_lists = null
+	if not tracing and LoomAccel.has_kernels() and _has_raw_keys(values, value_type):
+		member_lists = ClassDB.class_call_static(&"LoomKernels", &"group_indices", values)
+	if member_lists == null:
+		var groups := _group_indices(values, value_type)
+		if tracing:
+			print(groups)
+		member_lists = groups.values()
 
 	var group_number : int = 0
-	for members : PackedInt32Array in groups.values():
+	for members : PackedInt32Array in member_lists:
 		var part : LoomData.Data = source.filter(members)
 		if settings.out_partition_attribute:
 			var numbers := PackedInt32Array()
@@ -69,8 +76,7 @@ func _group_indices(values, value_type : int) -> Dictionary:
 	# Whole numbers, bools and strings print one way only, so the value itself
 	# is as good a key as its text and much cheaper. Everything else is
 	# grouped by its text form.
-	var raw_keys : bool = not (values is Array) and value_type in [
-		LoomData.DataType.Int, LoomData.DataType.Int64, LoomData.DataType.Bool, LoomData.DataType.String]
+	var raw_keys : bool = _has_raw_keys(values, value_type)
 	for i : int in values.size():
 		var key = values[i] if raw_keys else "%s" % values[i]
 		var members = groups.get(key)
@@ -79,3 +85,7 @@ func _group_indices(values, value_type : int) -> Dictionary:
 			groups[key] = members
 		members.push_back(i)
 	return groups
+
+func _has_raw_keys(values, value_type : int) -> bool:
+	return not (values is Array) and value_type in [
+		LoomData.DataType.Int, LoomData.DataType.Int64, LoomData.DataType.Bool, LoomData.DataType.String]

@@ -129,14 +129,11 @@ func _empty_multimesh( instance : MultiMeshInstance3D, pooled : bool ) -> MultiM
 ## Writes the transform (and colour, and custom data) of every point of a batch
 ## and returns the transforms in instance order.
 func _write_instances( multimesh : MultiMesh, members : PackedInt32Array, poses : LoomData.TransformsStream, colors, custom ) -> Array[Transform3D]:
-	var placed : Array[Transform3D] = []
-	placed.resize( members.size() )
+	var placed : Array[Transform3D] = poses.transformsAt( members )
 	multimesh.instance_count = members.size()
 	for slot in members.size():
 		var point : int = members[slot]
-		var pose : Transform3D = poses.atIndex( point )
-		placed[slot] = pose
-		multimesh.set_instance_transform( slot, pose )
+		multimesh.set_instance_transform( slot, placed[slot] )
 		if colors != null:
 			multimesh.set_instance_color( slot, colors[ LoomData.bcast_idx( colors.size(), point ) ] )
 		if custom != null:

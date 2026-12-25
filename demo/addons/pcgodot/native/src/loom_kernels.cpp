@@ -14,6 +14,10 @@
 #include <godot_cpp/variant/quaternion.hpp>
 #include <godot_cpp/variant/transform3d.hpp>
 #include <godot_cpp/variant/vector4.hpp>
+#include <godot_cpp/templates/hash_map.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
+
+#include <unordered_map>
 
 #include <cmath>
 #include <algorithm>
@@ -416,6 +420,14 @@ void LoomKernels::_bind_methods() {
 			D_METHOD("offset_copies", "positions", "eulers", "sizes", "quats", "offsets", "turns", "write_eulers", "write_quats"),
 			&LoomKernels::offset_copies);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("block_ids", "blocks", "length"), &LoomKernels::block_ids);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("point_transforms", "positions", "eulers", "sizes", "quats", "picks", "all"), &LoomKernels::point_transforms);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("eulers_of_quats", "quats"), &LoomKernels::eulers_of_quats);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("spread_vectors", "values", "count"), &LoomKernels::spread_vectors);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("symmetric_bounds", "sizes", "count"), &LoomKernels::symmetric_bounds);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("bounds_boxes", "positions", "min", "max"), &LoomKernels::bounds_boxes);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("first_in_cells", "positions", "cell_size"), &LoomKernels::first_in_cells);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("group_indices", "values"), &LoomKernels::group_indices);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("index_range", "count"), &LoomKernels::index_range);
 	ClassDB::bind_static_method("LoomKernels",
 			D_METHOD("evaluate_expression", "text", "symbols", "values", "first_column", "count", "existing_type"),
@@ -1274,4 +1286,248 @@ PackedInt32Array LoomKernels::index_range(int64_t p_count) {
 		}
 	}
 	return indices;
+}
+
+// --- Transform reads -------------------------------------------------------------
+
+Variant LoomKernels::point_transforms(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+		const PackedVector3Array &p_sizes, const PackedVector4Array &p_quats, const PackedInt32Array &p_picks, bool p_all) {
+	const int64_t held = p_positions.size();
+	const bool use_quats = !p_quats.is_empty();
+	if (p_sizes.size() != held || (use_quats ? p_quats.size() : p_eulers.size()) != held) {
+		return Variant();
+	}
+	const int64_t count = p_all ? held : p_picks.size();
+	const int32_t *picks = p_picks.ptr();
+	if (!p_all) {
+		for (int64_t k = 0; k < count; k++) {
+			if (picks[k] < 0 || picks[k] >= held) {
+				return Variant();
+			}
+		}
+	}
+	TypedArray<Transform3D> transforms;
+	transforms.resize(count);
+	const Vector3 *positions = p_positions.ptr();
+	const Vector3 *eulers = p_eulers.ptr();
+	const Vector3 *sizes = p_sizes.ptr();
+	const Vector4 *quats = use_quats ? p_quats.ptr() : nullptr;
+	for (int64_t k = 0; k < count; k++) {
+		const int64_t point = p_all ? k : picks[k];
+		transforms[k] = Transform3D(point_basis(eulers, quats, sizes, point), positions[point]);
+	}
+	return transforms;
+}
+
+PackedVector3Array LoomKernels::eulers_of_quats(const PackedVector4Array &p_quats) {
+	PackedVector3Array eulers;
+	const int64_t count = p_quats.size();
+	eulers.resize(count);
+	if (count > 0) {
+		const Vector4 *quats = p_quats.ptr();
+		Vector3 *to = eulers.ptrw();
+		for (int64_t i = 0; i < count; i++) {
+			const Vector4 &q = quats[i];
+			to[i] = degrees_of(euler_yxz_of(Basis(Quaternion(q.x, q.y, q.z, q.w))));
+		}
+	}
+	return eulers;
+}
+
+// --- Bounds ----------------------------------------------------------------------
+
+PackedVector3Array LoomKernels::spread_vectors(const PackedVector3Array &p_values, int64_t p_count) {
+	PackedVector3Array spread;
+	const int64_t held = p_values.size();
+	if (p_count <= 0 || held < 1 || (held > 1 && held < p_count)) {
+		return spread;
+	}
+	if (held > 1) {
+		spread = p_values;
+		spread.resize(p_count);
+		return spread;
+	}
+	spread.resize(p_count);
+	spread.fill(p_values[0]);
+	return spread;
+}
+
+Array LoomKernels::symmetric_bounds(const PackedVector3Array &p_sizes, int64_t p_count) {
+	const int64_t held = p_sizes.size();
+	if (p_count < 0 || (held > 1 && held < p_count)) {
+		return Array();
+	}
+	PackedVector3Array lows;
+	PackedVector3Array highs;
+	lows.resize(p_count);
+	highs.resize(p_count);
+	if (p_count > 0) {
+		const Vector3 *sizes = p_sizes.ptr();
+		Vector3 *to_lows = lows.ptrw();
+		Vector3 *to_highs = highs.ptrw();
+		const real_t half = (real_t)0.5;
+		for (int64_t i = 0; i < p_count; i++) {
+			const Vector3 size = held >= 1 ? sizes[held > 1 ? i : 0] : Vector3(1, 1, 1);
+			const Vector3 reach(size.x * half, size.y * half, size.z * half);
+			to_lows[i] = Vector3(-reach.x, -reach.y, -reach.z);
+			to_highs[i] = reach;
+		}
+	}
+	Array result;
+	result.push_back(lows);
+	result.push_back(highs);
+	return result;
+}
+
+Array LoomKernels::bounds_boxes(const PackedVector3Array &p_positions, const PackedVector3Array &p_min, const PackedVector3Array &p_max) {
+	const int64_t count = p_positions.size();
+	const int64_t held = p_min.size();
+	if (held < 1 || p_max.size() < std::min(held, std::max<int64_t>(count, 1))) {
+		return Array();
+	}
+	PackedVector3Array centers;
+	PackedVector3Array sizes;
+	centers.resize(count);
+	sizes.resize(count);
+	if (count > 0) {
+		const Vector3 *positions = p_positions.ptr();
+		const Vector3 *lows = p_min.ptr();
+		const Vector3 *highs = p_max.ptr();
+		Vector3 *to_centers = centers.ptrw();
+		Vector3 *to_sizes = sizes.ptrw();
+		const real_t half = (real_t)0.5;
+		for (int64_t i = 0; i < count; i++) {
+			const int64_t at = i < held ? i : 0;
+			const Vector3 &low = lows[at];
+			const Vector3 &high = highs[at];
+			to_centers[i] = Vector3(
+					positions[i].x + (low.x + high.x) * half,
+					positions[i].y + (low.y + high.y) * half,
+					positions[i].z + (low.z + high.z) * half);
+			to_sizes[i] = Vector3(std::fabs(high.x - low.x), std::fabs(high.y - low.y), std::fabs(high.z - low.z));
+		}
+	}
+	Array result;
+	result.push_back(centers);
+	result.push_back(sizes);
+	return result;
+}
+
+// --- Self Pruning, grid mode -----------------------------------------------------
+
+namespace {
+
+struct CellKey {
+	int32_t x, y, z;
+	bool operator==(const CellKey &p_other) const { return x == p_other.x && y == p_other.y && z == p_other.z; }
+};
+
+struct CellKeyHash {
+	size_t operator()(const CellKey &p_key) const {
+		uint64_t h = (uint64_t)(uint32_t)p_key.x * 0x9E3779B97F4A7C15ull;
+		h ^= ((uint64_t)(uint32_t)p_key.y + 0x7F4A7C15u) * 0xC2B2AE3D27D4EB4Full + (h << 6) + (h >> 2);
+		h ^= ((uint64_t)(uint32_t)p_key.z + 0x165667B1u) * 0x165667B19E3779F9ull + (h << 6) + (h >> 2);
+		return (size_t)(h ^ (h >> 31));
+	}
+};
+
+// int(round(value / cell)) as a Vector3i component: the 64-bit integer cut to
+// 32 bits. False when the quotient has no 64-bit integer.
+inline bool cell_coordinate(real_t p_value, double p_cell_size, int32_t &r_cell) {
+	const double rounded = std::round((double)p_value / p_cell_size);
+	if (!(rounded > -9.2e18 && rounded < 9.2e18)) {
+		return false;
+	}
+	r_cell = (int32_t)(uint32_t)(uint64_t)(int64_t)rounded;
+	return true;
+}
+
+template <typename PackedArray, typename Key>
+Variant groups_of_numbers(const PackedArray &p_values) {
+	std::unordered_map<Key, int32_t> group_of;
+	std::vector<std::vector<int32_t>> members;
+	const int64_t count = p_values.size();
+	const auto *values = p_values.ptr();
+	for (int64_t i = 0; i < count; i++) {
+		const auto found = group_of.find((Key)values[i]);
+		if (found == group_of.end()) {
+			group_of.emplace((Key)values[i], (int32_t)members.size());
+			members.emplace_back(1, (int32_t)i);
+		} else {
+			members[(size_t)found->second].push_back((int32_t)i);
+		}
+	}
+	Array groups;
+	for (const std::vector<int32_t> &group : members) {
+		PackedInt32Array packed;
+		packed.resize((int64_t)group.size());
+		std::copy(group.begin(), group.end(), packed.ptrw());
+		groups.push_back(packed);
+	}
+	return groups;
+}
+
+} // namespace
+
+Variant LoomKernels::first_in_cells(const PackedVector3Array &p_positions, double p_cell_size) {
+	const int64_t count = p_positions.size();
+	const Vector3 *positions = p_positions.ptr();
+	std::unordered_map<CellKey, int32_t, CellKeyHash> taken;
+	taken.reserve((size_t)count);
+	std::vector<int32_t> firsts;
+	for (int64_t i = 0; i < count; i++) {
+		CellKey key;
+		if (!cell_coordinate(positions[i].x, p_cell_size, key.x) || !cell_coordinate(positions[i].y, p_cell_size, key.y) ||
+				!cell_coordinate(positions[i].z, p_cell_size, key.z)) {
+			return Variant();
+		}
+		if (taken.emplace(key, (int32_t)i).second) {
+			firsts.push_back((int32_t)i);
+		}
+	}
+	PackedInt32Array kept;
+	kept.resize((int64_t)firsts.size());
+	if (!firsts.empty()) {
+		std::copy(firsts.begin(), firsts.end(), kept.ptrw());
+	}
+	return kept;
+}
+
+// --- Partition -------------------------------------------------------------------
+
+Variant LoomKernels::group_indices(const Variant &p_values) {
+	switch (p_values.get_type()) {
+		case Variant::PACKED_INT32_ARRAY:
+			return groups_of_numbers<PackedInt32Array, int64_t>(p_values);
+		case Variant::PACKED_INT64_ARRAY:
+			return groups_of_numbers<PackedInt64Array, int64_t>(p_values);
+		case Variant::PACKED_BYTE_ARRAY:
+			return groups_of_numbers<PackedByteArray, int64_t>(p_values);
+		case Variant::PACKED_STRING_ARRAY: {
+			const PackedStringArray values = p_values;
+			HashMap<String, int32_t> group_of;
+			std::vector<std::vector<int32_t>> members;
+			const int64_t count = values.size();
+			const String *texts = values.ptr();
+			for (int64_t i = 0; i < count; i++) {
+				const HashMap<String, int32_t>::Iterator found = group_of.find(texts[i]);
+				if (found == group_of.end()) {
+					group_of.insert(texts[i], (int32_t)members.size());
+					members.emplace_back(1, (int32_t)i);
+				} else {
+					members[(size_t)found->value].push_back((int32_t)i);
+				}
+			}
+			Array groups;
+			for (const std::vector<int32_t> &group : members) {
+				PackedInt32Array packed;
+				packed.resize((int64_t)group.size());
+				std::copy(group.begin(), group.end(), packed.ptrw());
+				groups.push_back(packed);
+			}
+			return groups;
+		}
+		default:
+			return Variant();
+	}
 }
