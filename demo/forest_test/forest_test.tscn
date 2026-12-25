@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://forest_test/forest_test.gd" id="1_scene"]
+[ext_resource type="Script" path="res://addons/pcgodot/world/flow_world_3d.gd" id="2_world"]
+[ext_resource type="Resource" path="res://forest_test/graph_forest_test.tres" id="3_graph"]
+[ext_resource type="Script" path="res://addons/pcgodot/world/flow_generation_source.gd" id="4_source"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+sky_top_color = Color(0.3, 0.45, 0.68, 1)
+sky_horizon_color = Color(0.68, 0.74, 0.78, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.18, 1)
+ground_horizon_color = Color(0.68, 0.74, 0.78, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+ambient_light_source = 3
+ambient_light_energy = 0.9
+tonemap_mode = 2
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.66, 0.72, 0.76, 1)
+fog_density = 0.0007
+fog_sky_affect = 0.3
+
+[node name="ForestTest" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="LoomWorld3D" type="Node3D" parent="."]
+script = ExtResource("2_world")
+graph = ExtResource("3_graph")
+world_bounds = AABB(-512, -150, -512, 1024, 400, 1024)
+generation_radius = {
+0: 4000.0,
+16: 44.0,
+32: 130.0,
+64: 420.0
+}
+cleanup_radius_multiplier = 1.15
+frame_budget_ms = 4.0
+max_concurrent_cells = 2
+cell_pool_size = 256
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+fov = 70.0
+near = 0.1
+far = 1500.0
+
+[node name="Source" type="Node3D" parent="Camera3D"]
+script = ExtResource("4_source")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.76604444, -0.41317594, 0.49240386, 0, 0.76604444, 0.64278764, -0.64278764, -0.49240386, 0.58682406, 0, 100, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 180.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Overlay"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 1200.0
+offset_bottom = 34.0

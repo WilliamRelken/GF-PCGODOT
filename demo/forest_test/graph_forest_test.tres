@@ -1,0 +1,835 @@
+[gd_resource type="Resource" script_class="LoomGraphResource" format=3]
+
+[ext_resource type="Script" path="res://addons/pcgodot/spawn/flow_mesh_spawn_entry.gd" id="1_npfvt"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/conifer_a.res" id="2_mlydn"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/conifer_b.res" id="3_6gnoc"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/broadleaf.res" id="4_dkuv0"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/far_conifer_a.res" id="5_jha7q"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/far_conifer_b.res" id="6_nek7l"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/far_broadleaf.res" id="7_p4vxu"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/rock_a.res" id="8_utbui"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/rock_b.res" id="9_ja823"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/bush.res" id="10_ukc5a"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/grass_a.res" id="11_fotbq"]
+[ext_resource type="ArrayMesh" path="res://forest_test/meshes/grass_b.res" id="12_gb1be"]
+[ext_resource type="Script" path="res://addons/pcgodot/graph_input_parameter.gd" id="13_rfmr8"]
+[ext_resource type="Script" path="res://addons/pcgodot/flow_graph_resource.gd" id="14_dkx65"]
+
+[sub_resource type="Resource" id="Resource_yc0s3"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("2_mlydn")
+weight = 5.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bh53u"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("3_6gnoc")
+weight = 4.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m40j1"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("4_dkuv0")
+weight = 2.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gbc22"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("5_jha7q")
+weight = 5.0
+cast_shadow = 0
+visibility_range_begin = 150.0
+visibility_range_begin_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nk14w"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("6_nek7l")
+weight = 4.0
+cast_shadow = 0
+visibility_range_begin = 150.0
+visibility_range_begin_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lvldo"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("7_p4vxu")
+weight = 2.0
+cast_shadow = 0
+visibility_range_begin = 150.0
+visibility_range_begin_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yva81"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("8_utbui")
+visibility_range_end = 130.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8ihkk"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("9_ja823")
+visibility_range_end = 130.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cyxpe"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("10_ukc5a")
+cast_shadow = 0
+visibility_range_end = 130.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ovgr3"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("11_fotbq")
+weight = 2.0
+cast_shadow = 0
+visibility_range_end = 44.0
+visibility_range_end_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wt46b"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_npfvt")
+mesh = ExtResource("12_gb1be")
+cast_shadow = 0
+visibility_range_end = 44.0
+visibility_range_end_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[resource]
+script = ExtResource("14_dkx65")
+data = {
+"frames": [],
+"links": [{
+"from_node": &"trees_cells",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_bounds",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_sampler",
+"to_port": 0
+}, {
+"from_node": &"trees_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_sampler",
+"to_port": 1
+}, {
+"from_node": &"trees_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_cull",
+"to_port": 0
+}, {
+"from_node": &"trees_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_patches",
+"to_port": 0
+}, {
+"from_node": &"trees_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_slope",
+"to_port": 0
+}, {
+"from_node": &"trees_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_keep",
+"to_port": 0
+}, {
+"from_node": &"trees_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_vary",
+"to_port": 0
+}, {
+"from_node": &"trees_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_near_spawn",
+"to_port": 0
+}, {
+"from_node": &"trees_near_spawn",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_near_out",
+"to_port": 0
+}, {
+"from_node": &"trees_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_far_spawn",
+"to_port": 0
+}, {
+"from_node": &"trees_far_spawn",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_far_out",
+"to_port": 0
+}, {
+"from_node": &"rocks_cells",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_bounds",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_sampler",
+"to_port": 0
+}, {
+"from_node": &"rocks_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_sampler",
+"to_port": 1
+}, {
+"from_node": &"rocks_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_cull",
+"to_port": 0
+}, {
+"from_node": &"rocks_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_patches",
+"to_port": 0
+}, {
+"from_node": &"rocks_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_slope",
+"to_port": 0
+}, {
+"from_node": &"rocks_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_keep",
+"to_port": 0
+}, {
+"from_node": &"rocks_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_vary",
+"to_port": 0
+}, {
+"from_node": &"rocks_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_spawn",
+"to_port": 0
+}, {
+"from_node": &"rocks_spawn",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_out",
+"to_port": 0
+}, {
+"from_node": &"bushes_cells",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_bounds",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_sampler",
+"to_port": 0
+}, {
+"from_node": &"bushes_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_sampler",
+"to_port": 1
+}, {
+"from_node": &"bushes_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_cull",
+"to_port": 0
+}, {
+"from_node": &"bushes_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_patches",
+"to_port": 0
+}, {
+"from_node": &"bushes_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_slope",
+"to_port": 0
+}, {
+"from_node": &"bushes_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_keep",
+"to_port": 0
+}, {
+"from_node": &"bushes_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_vary",
+"to_port": 0
+}, {
+"from_node": &"bushes_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_spawn",
+"to_port": 0
+}, {
+"from_node": &"bushes_spawn",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_out",
+"to_port": 0
+}, {
+"from_node": &"grass_cells",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_bounds",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_sampler",
+"to_port": 0
+}, {
+"from_node": &"grass_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_sampler",
+"to_port": 1
+}, {
+"from_node": &"grass_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_cull",
+"to_port": 0
+}, {
+"from_node": &"grass_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_patches",
+"to_port": 0
+}, {
+"from_node": &"grass_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_slope",
+"to_port": 0
+}, {
+"from_node": &"grass_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_keep",
+"to_port": 0
+}, {
+"from_node": &"grass_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_vary",
+"to_port": 0
+}, {
+"from_node": &"grass_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_spawn",
+"to_port": 0
+}, {
+"from_node": &"grass_spawn",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_out",
+"to_port": 0
+}],
+"min_pos": Vector2(0, 0),
+"nodes": [{
+"args_port": {},
+"name": &"ground",
+"position": Vector2(0, 520),
+"settings": {
+"group_name": "forest_ground"
+},
+"show_disconnected_inputs": false,
+"template": "get_surface_data"
+}, {
+"args_port": {},
+"name": &"trees_cells",
+"position": Vector2(0, 0),
+"settings": {
+"cell_size": 64.0,
+"label": "Trees 64 m"
+},
+"show_disconnected_inputs": false,
+"template": "grid_size"
+}, {
+"args_port": {},
+"name": &"trees_bounds",
+"position": Vector2(220, 0),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "get_execution_bounds"
+}, {
+"args_port": {},
+"name": &"trees_sampler",
+"position": Vector2(460, 60),
+"settings": {
+"point_extents": Vector3(1.2, 1.2, 1.2),
+"points_per_square_meter": 0.04,
+"random_seed": 11,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"trees_cull",
+"position": Vector2(700, 60),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"trees_patches",
+"position": Vector2(940, 60),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.006,
+"noise_amplitude": 1.0,
+"noise_bias": 0.42,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 111,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"trees_slope",
+"position": Vector2(1180, 60),
+"settings": {
+"density_mode": 4,
+"strength": 7.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"trees_keep",
+"position": Vector2(1420, 60),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"trees_vary",
+"position": Vector2(1660, 60),
+"settings": {
+"random_seed": 211,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.35, 1.35, 1.35),
+"scale_min": Vector3(0.75, 0.75, 0.75)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"trees_near_spawn",
+"position": Vector2(1900, 0),
+"settings": {
+"mesh_entries": Array[ExtResource("1_npfvt")]([SubResource("Resource_yc0s3"), SubResource("Resource_bh53u"), SubResource("Resource_m40j1")]),
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"trees_near_out",
+"position": Vector2(2140, 0),
+"settings": {
+"name": "trees_near"
+},
+"show_disconnected_inputs": false,
+"template": "output"
+}, {
+"args_port": {},
+"name": &"trees_far_spawn",
+"position": Vector2(1900, 160),
+"settings": {
+"mesh_entries": Array[ExtResource("1_npfvt")]([SubResource("Resource_gbc22"), SubResource("Resource_nk14w"), SubResource("Resource_lvldo")]),
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"trees_far_out",
+"position": Vector2(2140, 160),
+"settings": {
+"name": "trees_far"
+},
+"show_disconnected_inputs": false,
+"template": "output"
+}, {
+"args_port": {},
+"name": &"rocks_cells",
+"position": Vector2(0, 700),
+"settings": {
+"cell_size": 32.0,
+"label": "Rocks 32 m"
+},
+"show_disconnected_inputs": false,
+"template": "grid_size"
+}, {
+"args_port": {},
+"name": &"rocks_bounds",
+"position": Vector2(220, 700),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "get_execution_bounds"
+}, {
+"args_port": {},
+"name": &"rocks_sampler",
+"position": Vector2(460, 760),
+"settings": {
+"point_extents": Vector3(0.8, 0.8, 0.8),
+"points_per_square_meter": 0.012,
+"random_seed": 29,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"rocks_cull",
+"position": Vector2(700, 760),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"rocks_patches",
+"position": Vector2(940, 760),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.02,
+"noise_amplitude": 1.0,
+"noise_bias": 0.0,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 129,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"rocks_slope",
+"position": Vector2(1180, 760),
+"settings": {
+"density_mode": 4,
+"strength": 0.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"rocks_keep",
+"position": Vector2(1420, 760),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"rocks_vary",
+"position": Vector2(1660, 760),
+"settings": {
+"random_seed": 229,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.2, 1.2, 1.2),
+"scale_min": Vector3(0.3, 0.3, 0.3)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"rocks_spawn",
+"position": Vector2(1900, 700),
+"settings": {
+"mesh_entries": Array[ExtResource("1_npfvt")]([SubResource("Resource_yva81"), SubResource("Resource_8ihkk")]),
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"rocks_out",
+"position": Vector2(2140, 700),
+"settings": {
+"name": "rocks"
+},
+"show_disconnected_inputs": false,
+"template": "output"
+}, {
+"args_port": {},
+"name": &"bushes_cells",
+"position": Vector2(0, 1100),
+"settings": {
+"cell_size": 32.0,
+"label": "Bushes 32 m"
+},
+"show_disconnected_inputs": false,
+"template": "grid_size"
+}, {
+"args_port": {},
+"name": &"bushes_bounds",
+"position": Vector2(220, 1100),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "get_execution_bounds"
+}, {
+"args_port": {},
+"name": &"bushes_sampler",
+"position": Vector2(460, 1160),
+"settings": {
+"point_extents": Vector3(0.6, 0.6, 0.6),
+"points_per_square_meter": 0.1,
+"random_seed": 47,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"bushes_cull",
+"position": Vector2(700, 1160),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"bushes_patches",
+"position": Vector2(940, 1160),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.015,
+"noise_amplitude": 1.0,
+"noise_bias": 0.1,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 147,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"bushes_slope",
+"position": Vector2(1180, 1160),
+"settings": {
+"density_mode": 4,
+"strength": 4.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"bushes_keep",
+"position": Vector2(1420, 1160),
+"settings": {
+"lower_bound": 0.45,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"bushes_vary",
+"position": Vector2(1660, 1160),
+"settings": {
+"random_seed": 247,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.6, 1.6, 1.6),
+"scale_min": Vector3(0.7, 0.7, 0.7)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"bushes_spawn",
+"position": Vector2(1900, 1100),
+"settings": {
+"mesh_entries": Array[ExtResource("1_npfvt")]([SubResource("Resource_cyxpe")]),
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"bushes_out",
+"position": Vector2(2140, 1100),
+"settings": {
+"name": "bushes"
+},
+"show_disconnected_inputs": false,
+"template": "output"
+}, {
+"args_port": {},
+"name": &"grass_cells",
+"position": Vector2(0, 1500),
+"settings": {
+"cell_size": 16.0,
+"label": "Grass 16 m"
+},
+"show_disconnected_inputs": false,
+"template": "grid_size"
+}, {
+"args_port": {},
+"name": &"grass_bounds",
+"position": Vector2(220, 1500),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "get_execution_bounds"
+}, {
+"args_port": {},
+"name": &"grass_sampler",
+"position": Vector2(460, 1560),
+"settings": {
+"point_extents": Vector3(0.3, 0.3, 0.3),
+"points_per_square_meter": 6.0,
+"random_seed": 71,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"grass_cull",
+"position": Vector2(700, 1560),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"grass_patches",
+"position": Vector2(940, 1560),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.03,
+"noise_amplitude": 1.0,
+"noise_bias": 0.35,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 171,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"grass_slope",
+"position": Vector2(1180, 1560),
+"settings": {
+"density_mode": 4,
+"strength": 5.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"grass_keep",
+"position": Vector2(1420, 1560),
+"settings": {
+"lower_bound": 0.4,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"grass_vary",
+"position": Vector2(1660, 1560),
+"settings": {
+"random_seed": 271,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(0.95, 0.95, 0.95),
+"scale_min": Vector3(0.45, 0.45, 0.45)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"grass_spawn",
+"position": Vector2(1900, 1500),
+"settings": {
+"mesh_entries": Array[ExtResource("1_npfvt")]([SubResource("Resource_ovgr3"), SubResource("Resource_wt46b")]),
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"grass_out",
+"position": Vector2(2140, 1500),
+"settings": {
+"name": "grass"
+},
+"show_disconnected_inputs": false,
+"template": "output"
+}],
+"type": "flow_graph_nodes",
+"version": 1
+}
