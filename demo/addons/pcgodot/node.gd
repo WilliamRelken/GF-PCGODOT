@@ -432,6 +432,17 @@ func isOwnFlowContent( meta, ctx, content : Node = null ) -> bool:
 		return comp == flowComponentId( ctx ) or isStaleFlowComponent( comp, content, root )
 	return false
 
+## The children of `parent` that were not tagged as content in the spawn
+## session `in_session` (instance id -> true), in child order.
+static func childrenOutsideSession( parent : Node, in_session : Dictionary ) -> Array:
+	if in_session.is_empty():
+		return parent.get_children()
+	var outside : Array = []
+	for child in parent.get_children():
+		if not in_session.has( child.get_instance_id() ):
+			outside.append( child )
+	return outside
+
 ## Remove the content this node spawned under `parent` for the evaluation's
 ## component (see isOwnFlowContent) in earlier evaluations (content of the
 ## current one stays, see SPAWN_SESSION_META), optionally narrowed by `filter`.
@@ -443,8 +454,12 @@ func removeOwnFlowContent( parent : Node, ctx, filter : Callable = Callable() ) 
 		return
 	var narrowed := filter.is_valid()
 	var doomed : Array[Node] = []
-	for candidate in parent.get_children():
-		if not candidate.has_meta( "flow_owner" ) or isSpawnedThisSession( candidate, ctx ):
+	# Looked up once: a parent shared by many spawners holds everything they
+	# spawned in this evaluation, and each of them walks all of it.
+	var session = _spawnSession( ctx )
+	var in_session : Dictionary = session if session is Dictionary else {}
+	for candidate in childrenOutsideSession( parent, in_session ):
+		if not candidate.has_meta( "flow_owner" ):
 			continue
 		if not isOwnFlowContent( candidate.get_meta( "flow_owner" ), ctx, candidate ):
 			continue

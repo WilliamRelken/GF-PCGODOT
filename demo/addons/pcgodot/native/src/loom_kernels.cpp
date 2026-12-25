@@ -517,6 +517,8 @@ void LoomKernels::_bind_methods() {
 			D_METHOD("attribute_noise", "point_seeds", "positions", "node_seed", "count", "noise_min", "noise_max", "source",
 					"default_source", "mode", "invert_source", "clamp_result"),
 			&LoomKernels::attribute_noise);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("filter_streams", "streams", "indices", "storage", "canonical"), &LoomKernels::filter_streams);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("share_streams", "streams", "storage", "canonical", "array_types"), &LoomKernels::share_streams);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("set_thread_limit", "limit"), &LoomKernels::set_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("get_thread_limit"), &LoomKernels::get_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("grid_positions", "count_x", "count_y", "count_z", "placement", "spacing"), &LoomKernels::grid_positions);
@@ -2115,4 +2117,189 @@ Variant LoomKernels::attribute_noise(const Variant &p_point_seeds, const PackedV
 		to[i] = (float)result;
 	}
 	return results;
+}
+
+// --- Whole Data ------------------------------------------------------------------
+
+namespace {
+
+// Elements of a packed array, or -1 for any other value.
+int64_t packed_size(const Variant &p_container) {
+	switch (p_container.get_type()) {
+		case Variant::PACKED_VECTOR3_ARRAY:
+			return ((PackedVector3Array)p_container).size();
+		case Variant::PACKED_FLOAT32_ARRAY:
+			return ((PackedFloat32Array)p_container).size();
+		case Variant::PACKED_INT32_ARRAY:
+			return ((PackedInt32Array)p_container).size();
+		case Variant::PACKED_COLOR_ARRAY:
+			return ((PackedColorArray)p_container).size();
+		case Variant::PACKED_STRING_ARRAY:
+			return ((PackedStringArray)p_container).size();
+		case Variant::PACKED_BYTE_ARRAY:
+			return ((PackedByteArray)p_container).size();
+		case Variant::PACKED_VECTOR4_ARRAY:
+			return ((PackedVector4Array)p_container).size();
+		case Variant::PACKED_VECTOR2_ARRAY:
+			return ((PackedVector2Array)p_container).size();
+		case Variant::PACKED_INT64_ARRAY:
+			return ((PackedInt64Array)p_container).size();
+		case Variant::PACKED_FLOAT64_ARRAY:
+			return ((PackedFloat64Array)p_container).size();
+		default:
+			return -1;
+	}
+}
+
+// As LoomData.Data._isPlainStreamName.
+bool plain_stream_name(const String &p_name) {
+	if (p_name.is_empty() || p_name.contains(".")) {
+		return false;
+	}
+	const char32_t lead = p_name[0];
+	if (lead == U'@' || lead == U'$') {
+		return false;
+	}
+	const int64_t length = p_name.length();
+	if (length < 3 || length > 5) {
+		return true;
+	}
+	return p_name != "Yaw" && p_name != "Pitch" && p_name != "Roll";
+}
+
+} // namespace
+
+Variant LoomKernels::filter_streams(const Dictionary &p_streams, const PackedInt32Array &p_indices,
+		const Dictionary &p_storage, const Dictionary &p_canonical) {
+	static const String CONTAINER = "container";
+	static const String NAME = "name";
+	static const String DATA_TYPE = "data_type";
+	const int64_t wanted = p_indices.size();
+	// The reach of the indices, to check each stream holds them all.
+	int64_t lowest = 0;
+	int64_t highest = -1;
+	const int32_t *indices = p_indices.ptr();
+	for (int64_t i = 0; i < wanted; i++) {
+		lowest = std::min<int64_t>(lowest, indices[i]);
+		highest = std::max<int64_t>(highest, indices[i]);
+	}
+	const Array keys = p_streams.keys();
+	const int64_t stream_count = keys.size();
+	int64_t point_count = 0;
+	Dictionary kept;
+	String last_name;
+	for (int64_t s = 0; s < stream_count; s++) {
+		const Variant entry = p_streams[keys[s]];
+		if (entry.get_type() != Variant::DICTIONARY) {
+			return Variant();
+		}
+		const Dictionary stream = entry;
+		const Variant source = stream.get(CONTAINER, Variant());
+		const Variant data_type = stream.get(DATA_TYPE, Variant());
+		const Variant name = stream.get(NAME, Variant());
+		if (data_type.get_type() != Variant::INT || (name.get_type() != Variant::STRING && name.get_type() != Variant::STRING_NAME)) {
+			return Variant();
+		}
+		const int64_t held = packed_size(source);
+		const Variant storage = p_storage.get(data_type, Variant());
+		if (held < 0 || storage.get_type() != Variant::INT || (int64_t)storage != (int64_t)source.get_type()) {
+			return Variant();
+		}
+		if (s == 0) {
+			point_count = held;
+		}
+		// A one-element stream of a Data with more points is a broadcast.
+		if ((point_count > 1 && held == 1) || highest >= held || lowest < -held) {
+			return Variant();
+		}
+		const String key = name;
+		if (!plain_stream_name(key) || kept.has(key)) {
+			return Variant();
+		}
+		const Variant fixed_type = p_canonical.get(key, Variant());
+		if (fixed_type.get_type() != Variant::NIL && (fixed_type.get_type() != Variant::INT || (int64_t)fixed_type != (int64_t)data_type)) {
+			return Variant();
+		}
+		const Variant picked = pick(source, p_indices);
+		if (picked.get_type() != source.get_type()) {
+			return Variant();
+		}
+		Dictionary column;
+		column[CONTAINER] = picked;
+		column[NAME] = key;
+		column[DATA_TYPE] = (int64_t)data_type;
+		kept[key] = column;
+		last_name = key;
+	}
+	Array result;
+	result.push_back(kept);
+	result.push_back(last_name);
+	return result;
+}
+
+Variant LoomKernels::share_streams(const Dictionary &p_streams, const Dictionary &p_storage, const Dictionary &p_canonical,
+		const PackedInt32Array &p_array_types) {
+	static const String CONTAINER = "container";
+	static const String NAME = "name";
+	static const String DATA_TYPE = "data_type";
+	const Array keys = p_streams.keys();
+	const int64_t stream_count = keys.size();
+	int64_t point_count = 0;
+	Dictionary shared;
+	String last_name;
+	for (int64_t s = 0; s < stream_count; s++) {
+		const Variant &stored_as = keys[s];
+		if (stored_as.get_type() != Variant::STRING && stored_as.get_type() != Variant::STRING_NAME) {
+			return Variant();
+		}
+		const Variant entry = p_streams[stored_as];
+		if (entry.get_type() != Variant::DICTIONARY) {
+			return Variant();
+		}
+		const Dictionary stream = entry;
+		const Variant source = stream.get(CONTAINER, Variant());
+		const Variant data_type = stream.get(DATA_TYPE, Variant());
+		if (data_type.get_type() != Variant::INT) {
+			return Variant();
+		}
+		int64_t held;
+		if (source.get_type() == Variant::ARRAY) {
+			// Object streams live in an Array, typed or not.
+			if (!p_array_types.has((int64_t)data_type)) {
+				return Variant();
+			}
+			held = ((Array)source).size();
+		} else {
+			held = packed_size(source);
+			const Variant storage = p_storage.get(data_type, Variant());
+			if (held < 0 || storage.get_type() != Variant::INT || (int64_t)storage != (int64_t)source.get_type()) {
+				return Variant();
+			}
+		}
+		// A longer stream must be as long as the points (the first stream).
+		if (s > 0 && held > 1 && point_count > 0 && held != point_count) {
+			return Variant();
+		}
+		if (s == 0) {
+			point_count = held;
+		}
+		const String key = stored_as;
+		if (!plain_stream_name(key)) {
+			return Variant();
+		}
+		const Variant fixed_type = p_canonical.get(key, Variant());
+		if (fixed_type.get_type() != Variant::NIL && (fixed_type.get_type() != Variant::INT || (int64_t)fixed_type != (int64_t)data_type)) {
+			return Variant();
+		}
+		Dictionary column;
+		column[CONTAINER] = source;
+		column[NAME] = key;
+		column[DATA_TYPE] = (int64_t)data_type;
+		shared[key] = column;
+		last_name = key;
+	}
+	Array result;
+	result.push_back(shared);
+	result.push_back(last_name);
+	return result;
 }

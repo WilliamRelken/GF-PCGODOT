@@ -442,6 +442,9 @@ class Data:
 	## Variant type of the packed array behind each DataType that is stored in
 	## one. The types missing here (Resource, NodeMesh, NodePath, Transform) are
 	## stored in an Array.
+	## The types registerStream stores in a plain Array without further checks.
+	const _ARRAY_STORED_TYPES : PackedInt32Array = [ DataType.Resource, DataType.NodeMesh, DataType.NodePath ]
+
 	const _PACKED_STORAGE := {
 		DataType.Bool : TYPE_PACKED_BYTE_ARRAY,
 		DataType.Int : TYPE_PACKED_INT32_ARRAY,
@@ -1007,6 +1010,19 @@ class Data:
 	## refused. An empty name or a null container is reported with push_error
 	## and returns null.
 	func registerStream( name : String, container, data_type : DataType = LoomData.DataType.Invalid ):
+		# The usual registration: a new stream under a plain name, held in the
+		# storage of its type and as long as the points. None of the checks
+		# below can then object, warn or rename, so it is stored at once.
+		if data_type != DataType.Invalid and container != null and not streams.has( name ) \
+				and typeof( container ) == _PACKED_STORAGE.get( data_type, TYPE_NIL ) and _isPlainStreamName( name ):
+			var fixed_type = LoomData.CANONICAL_ATTRIBUTE_TYPES.get( name )
+			if fixed_type == null or fixed_type == data_type:
+				var length : int = container.size()
+				var point_count : int = size() if length > 1 else 0
+				if point_count <= 0 or length == point_count:
+					streams[ name ] = { "container" : container, "name" : name, "data_type" : data_type }
+					last_added_stream_name = name
+					return null
 		if name.is_empty():
 			push_error( "registerStream name can't be empty of data_type %d" % [ data_type ] )
 			return null
@@ -1046,6 +1062,23 @@ class Data:
 		data_attrs[ selector.substr( DataAttrPrefix.length() ) ] = { "value" : value, "data_type" : data_type }
 		last_added_stream_name = selector
 		return null
+
+	## Registers every stream of `src` here under its key, sharing the
+	## containers: registerStream( key, container, data_type ) for each, in
+	## order.
+	func shareStreamsOf( src : Data ) -> void:
+		var theirs : Dictionary = src.streams
+		if streams.is_empty() and not theirs.is_empty() and LoomAccel.has_kernels():
+			# All at once, when none of them needs registerStream's checks.
+			var shared = ClassDB.class_call_static( &"LoomKernels", &"share_streams", theirs,
+				_PACKED_STORAGE, LoomData.CANONICAL_ATTRIBUTE_TYPES, _ARRAY_STORED_TYPES )
+			if shared != null:
+				streams = shared[0]
+				last_added_stream_name = shared[1]
+				return
+		for key in theirs:
+			var stream = theirs[ key ]
+			registerStream( key, stream.container, stream.data_type )
 
 	## Checks and stores a per-point stream under the plain name `name`.
 	## Returns null when stored, or the reason it was refused.
@@ -1227,6 +1260,14 @@ class Data:
 	## and shape carry over unchanged.
 	func filter( indices : PackedInt32Array ) -> Data:
 		var result := Data.new()
+		if LoomAccel.has_kernels():
+			# Every stream in one call, when all are plain per-point columns.
+			var gathered = ClassDB.class_call_static( &"LoomKernels", &"filter_streams", streams, indices,
+				_PACKED_STORAGE, LoomData.CANONICAL_ATTRIBUTE_TYPES )
+			if gathered != null:
+				result.streams = gathered[0]
+				result.last_added_stream_name = gathered[1]
+				return result.copy_meta_from( self )
 		var kept : Dictionary = result.streams
 		var has_broadcasts : bool = size() > 1
 		var wanted : int = indices.size()

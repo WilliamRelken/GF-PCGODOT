@@ -39,18 +39,18 @@ var _taken : Dictionary = {}
 ## out the canonical names (Scene_0000, ...) without clashes.
 static func collect( element, parents : Array, ctx, filter : Callable = Callable() ) -> LoomSpawnPool:
 	var pool := LoomSpawnPool.new()
+	var session = element._spawnSession( ctx )
+	var in_session : Dictionary = session if session is Dictionary else {}
 	for parent in parents:
 		if parent == null or not is_instance_valid( parent ):
 			continue
 		var by_key : Dictionary = pool._buckets.get( parent.get_instance_id(), {} )
-		for child in parent.get_children():
+		# Content spawned earlier in this evaluation (another bulk or loop
+		# iteration) is not previous output and is left out.
+		for child in LoomNodeBase.childrenOutsideSession( parent, in_session ):
 			if not child.has_meta( "flow_owner" ):
 				continue
 			if child.is_queued_for_deletion():
-				continue
-			# Spawned earlier in this evaluation (another bulk or loop
-			# iteration): not previous output, keep it.
-			if element.isSpawnedThisSession( child, ctx ):
 				continue
 			if not element.isOwnFlowContent( child.get_meta( "flow_owner" ), ctx, child ):
 				continue

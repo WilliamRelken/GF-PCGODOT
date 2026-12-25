@@ -128,9 +128,7 @@ func execute( ctx : LoomData.EvaluationContext ):
 		var in_data = get_optional_input( 0 )
 		if in_data:
 			var target_data = LoomData.Data.new()
-			for stream_name in in_data.streams:
-				var stream = in_data.streams[stream_name]
-				target_data.registerStream(stream_name, stream.container, stream.data_type)
+			target_data.shareStreamsOf(in_data)
 			# Carry the whole Data across the graph boundary, not just its
 			# streams: per-data attributes, tags and
 			# the kind marker survive subgraph outputs and component outputs.

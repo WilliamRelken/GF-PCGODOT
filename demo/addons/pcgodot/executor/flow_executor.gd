@@ -668,9 +668,7 @@ static func _feed_graph_inputs(graph : LoomGraphResource, ordered_nodes : Array,
 			if val:
 				# Create a new Data object to rename/register the stream under the input's name
 				var target_data := LoomData.Data.new()
-				for stream_name in val.streams:
-					var stream = val.streams[stream_name]
-					target_data.registerStream(stream_name, stream.container, stream.data_type)
+				target_data.shareStreamsOf(val)
 
 				# Ensure that the main stream is registered under input_name
 				if val.streams.size() > 0 and not target_data.hasStream(specific_input_name):
@@ -693,9 +691,7 @@ static func _feed_graph_inputs(graph : LoomGraphResource, ordered_nodes : Array,
 					var val = LoomNodeIO._coerce_input_data(input_data_map.get(param.name, null), param.name, param.data_type)
 					var target_data := LoomData.Data.new()
 					if val:
-						for stream_name in val.streams:
-							var stream = val.streams[stream_name]
-							target_data.registerStream(stream_name, stream.container, stream.data_type)
+						target_data.shareStreamsOf(val)
 						if val.streams.size() > 0 and not target_data.hasStream(param.name):
 							var main_stream_name = val.last_added_stream_name
 							if main_stream_name == "" or not val.hasStream(main_stream_name):

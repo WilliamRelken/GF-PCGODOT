@@ -1244,3 +1244,139 @@ func test_city_kernels_answer() -> void:
 	assert_int(ClassDB.class_call_static(&"LoomKernels", &"relax_points", positions, extents, 0.0, 0.5, 2, 5).size()).is_equal(200)
 	assert_int(ClassDB.class_call_static(&"LoomKernels", &"grid_fill_cells", positions, extents, Vector3.ONE, Vector3.ONE, false, false, 100000).size()).is_equal(2)
 	assert_int(ClassDB.class_call_static(&"LoomKernels", &"attribute_noise", seeds, positions, 5, 200, 0.0, 1.0, null, 1.0, 0, false, true).size()).is_equal(200)
+
+# --- Whole Data: filter and stream sharing ----------------------------------------
+
+## Everything about the streams of `data`: keys and entries in order, the type
+## of each part, and the raw container bytes.
+func _strict_bytes(data : LoomData.Data) -> PackedByteArray:
+	var parts := []
+	for key in data.streams:
+		var stream : Dictionary = data.streams[key]
+		parts.append([typeof(key), String(key), stream.keys(), typeof(stream.name), String(stream.name),
+			typeof(stream.data_type), int(stream.data_type), typeof(stream.container), var_to_bytes(stream.container)])
+	return var_to_bytes([parts, data.last_added_stream_name, Array(data.tags), data.data_attrs, int(data.kind)])
+
+## Data sets from plain to awkward. The awkward ones are built by writing the
+## stream table directly, as some nodes do.
+func _whole_data_cases() -> Dictionary:
+	var cases := {}
+	cases["empty"] = LoomData.Data.new()
+	cases["plain"] = _attribute_data(40)
+	cases["one point"] = _attribute_data(1)
+	cases["boxes"] = _boxes(25, 801, 9.0, "per_point", true)
+	var broadcast := _boxes(25, 802, 9.0, "shared", true)
+	broadcast.registerStream("one", PackedFloat32Array([4.5]), LoomData.DataType.Float)
+	cases["broadcast"] = broadcast
+	var objects := _boxes(6, 803, 9.0, "per_point")
+	var meshes := []
+	var typed : Array[Resource] = []
+	for k in 6:
+		meshes.append(BoxMesh.new() if k % 2 == 0 else null)
+		typed.append(SphereMesh.new())
+	objects.registerStream("mesh", meshes, LoomData.DataType.Resource)
+	objects.registerStream("typed", typed, LoomData.DataType.Resource)
+	objects.tags.append("tagged")
+	objects.registerStream("@data.theme", PackedStringArray(["stone"]), LoomData.DataType.String)
+	cases["objects"] = objects
+	var loose := _boxes(6, 804, 9.0, "per_point")
+	loose.streams["held_in_array"] = { "container": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "name": "held_in_array", "data_type": LoomData.DataType.Float }
+	cases["float stream in an Array"] = loose
+	var renamed := _boxes(6, 805, 9.0, "per_point")
+	renamed.streams["key"] = { "container": PackedInt32Array([1, 2, 3, 4, 5, 6]), "name": "other", "data_type": LoomData.DataType.Int }
+	cases["entry named differently"] = renamed
+	var named := _boxes(6, 806, 9.0, "per_point")
+	named.streams[&"as_string_name"] = { "container": PackedInt32Array([1, 2, 3, 4, 5, 6]), "name": &"as_string_name", "data_type": LoomData.DataType.Int }
+	named.streams["extra"] = { "data_type": LoomData.DataType.Int, "name": "extra", "container": PackedInt32Array([6, 5, 4, 3, 2, 1]), "note": 1 }
+	cases["odd entries"] = named
+	var leading_one := LoomData.Data.new()
+	leading_one.registerStream("first", PackedFloat32Array([1.0]), LoomData.DataType.Float)
+	leading_one.streams["many"] = { "container": PackedFloat32Array([1.0, 2.0, 3.0]), "name": "many", "data_type": LoomData.DataType.Float }
+	cases["single value first"] = leading_one
+	return cases
+
+func test_whole_data_filter_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var cases := _whole_data_cases()
+	for label in cases:
+		var data : LoomData.Data = cases[label]
+		var count : int = data.size()
+		var picks := [PackedInt32Array()]
+		if count > 0:
+			var all := PackedInt32Array(range(count))
+			var backwards := all.duplicate()
+			backwards.reverse()
+			picks.append_array([all, backwards, PackedInt32Array([0]), PackedInt32Array([count - 1, 0, 0, count - 1]),
+				PackedInt32Array([-1, -count])])
+		for indices in picks:
+			LoomAccel.force_script = true
+			var by_script := _strict_bytes(data.filter(indices))
+			LoomAccel.force_script = false
+			assert_bool(_strict_bytes(data.filter(indices)) == by_script) \
+				.override_failure_message("filter of '%s' with %s differs" % [label, indices]).is_true()
+
+func test_shared_streams_match_registering_them() -> void:
+	if not _native():
+		return
+	var cases := _whole_data_cases()
+	for label in cases:
+		var data : LoomData.Data = cases[label]
+		var registered := LoomData.Data.new()
+		for key in data.streams:
+			registered.registerStream(key, data.streams[key].container, data.streams[key].data_type)
+		var expected := _strict_bytes(registered)
+		for script_only in [true, false]:
+			LoomAccel.force_script = script_only
+			var shared := LoomData.Data.new()
+			shared.shareStreamsOf(data)
+			assert_bool(_strict_bytes(shared) == expected) \
+				.override_failure_message("sharing the streams of '%s' (script only: %s) differs from registering them" % [label, script_only]).is_true()
+			# The containers are shared, not copied.
+			for key in data.streams:
+				if shared.streams.has(key) and data.streams[key].container is PackedVector3Array and data.streams[key].container.size() > 0:
+					assert_bool(is_same(shared.streams[key].container, data.streams[key].container)).is_true()
+		LoomAccel.force_script = false
+		# Onto a Data that already has streams the kernel is not used.
+		var onto := LoomData.Data.new()
+		onto.registerStream("already", PackedInt32Array([7]), LoomData.DataType.Int)
+		var onto_registered := LoomData.Data.new()
+		onto_registered.registerStream("already", PackedInt32Array([7]), LoomData.DataType.Int)
+		if data.size() <= 1:
+			onto.shareStreamsOf(data)
+			for key in data.streams:
+				onto_registered.registerStream(key, data.streams[key].container, data.streams[key].data_type)
+			assert_bool(_strict_bytes(onto) == _strict_bytes(onto_registered)).is_true()
+
+## The whole-Data kernels answer for plain data and leave the rest to the script.
+func test_whole_data_kernels_answer_or_decline() -> void:
+	if not _native():
+		return
+	var storage : Dictionary = LoomData.Data._PACKED_STORAGE
+	var fixed : Dictionary = LoomData.CANONICAL_ATTRIBUTE_TYPES
+	var arrays : PackedInt32Array = LoomData.Data._ARRAY_STORED_TYPES
+	var cases := _whole_data_cases()
+	var answers := {}
+	for label in cases:
+		var streams : Dictionary = cases[label].streams
+		var size : int = cases[label].size()
+		var filtered = ClassDB.class_call_static(&"LoomKernels", &"filter_streams", streams, PackedInt32Array([0] if size > 0 else []), storage, fixed)
+		var shared = ClassDB.class_call_static(&"LoomKernels", &"share_streams", streams, storage, fixed, arrays)
+		answers[label] = [filtered != null, shared != null]
+	assert_dict(answers).is_equal({
+		# "plain" and "boxes" carry a single-value stream, which filter copies whole.
+		"empty": [true, true], "plain": [false, true], "one point": [true, true], "boxes": [false, true],
+		"broadcast": [false, true], "objects": [false, true], "float stream in an Array": [false, false],
+		"entry named differently": [true, true], "odd entries": [true, true], "single value first": [true, false],
+	})
+	var plain : Dictionary = cases["plain"].streams
+	# An index outside the data, a selector name and a fixed type the stream does not have.
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"filter_streams", plain, PackedInt32Array([40]), storage, fixed)).is_null()
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"filter_streams", plain, PackedInt32Array([-41]), storage, fixed)).is_null()
+	for bad_name in ["a.b", "@last", "$Seed", "Yaw", ""]:
+		var odd := { bad_name: { "container": PackedInt32Array([1]), "name": bad_name, "data_type": LoomData.DataType.Int } }
+		assert_object(ClassDB.class_call_static(&"LoomKernels", &"filter_streams", odd, PackedInt32Array([0]), storage, fixed)).is_null()
+		assert_object(ClassDB.class_call_static(&"LoomKernels", &"share_streams", odd, storage, fixed, arrays)).is_null()
+	var mistyped := { "density": { "container": PackedInt32Array([1]), "name": "density", "data_type": LoomData.DataType.Int } }
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"filter_streams", mistyped, PackedInt32Array([0]), storage, fixed)).is_null()
+	assert_object(ClassDB.class_call_static(&"LoomKernels", &"share_streams", mistyped, storage, fixed, arrays)).is_null()

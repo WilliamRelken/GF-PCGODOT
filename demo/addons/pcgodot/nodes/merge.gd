@@ -82,6 +82,9 @@ func run( ctx : LoomData.EvaluationContext ):
 func _mistyped_stream_error( incoming : LoomData.Data, bulk_index : int ) -> String:
 	for key in incoming.streams:
 		var column : Dictionary = incoming.streams[ key ]
+		# A packed array in the storage of its type is the usual, sound case.
+		if typeof( column.container ) == LoomData.Data._PACKED_STORAGE.get( column.data_type, TYPE_NIL ):
+			continue
 		if not LoomData.Data.containerMatchesType( column.container, column.data_type ):
 			return "Stream '%s' of input bulk %d is declared %s but stores a %s" % [
 				key, bulk_index, LoomData._data_type_label( column.data_type ), type_string( typeof( column.container ) ) ]

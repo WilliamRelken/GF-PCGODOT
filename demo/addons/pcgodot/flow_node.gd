@@ -153,6 +153,13 @@ var last_cleanup_visits : int = 0
 # (see note_spawned_content).
 var _spawned_content : Dictionary = {}
 var _spawned_content_compact_at : int = 1024
+# The same records by the spawner their flow_owner meta named when they were
+# made: spawner name -> { instance id : true }, in recording order. Lets a
+# spawner find its own content without walking everyone else's.
+var _spawned_by_spawner : Dictionary = {}
+# True once content was recorded without such a meta; the records are then
+# walked whole.
+var _spawned_unsorted : bool = false
 # True when content was stamped without a record (see note_untracked_content).
 var _untracked_content : bool = false
 
@@ -394,6 +401,8 @@ func cleanup() -> void:
 		for parent in _external_spawn_parents():
 			_collect_owned_children( parent, my_id, doomed, seen )
 	_spawned_content.clear()
+	_spawned_by_spawner.clear()
+	_spawned_unsorted = false
 	_untracked_content = false
 	for node in doomed:
 		if not is_instance_valid( node ):
@@ -410,11 +419,29 @@ func cleanup() -> void:
 func note_spawned_content( node : Node ) -> void:
 	if node == null:
 		return
-	_spawned_content[ node.get_instance_id() ] = true
+	var node_id : int = node.get_instance_id()
+	_spawned_content[ node_id ] = true
+	var owner_meta = node.get_meta( "flow_owner" ) if node.has_meta( "flow_owner" ) else null
+	if owner_meta is Dictionary:
+		var spawner := String( owner_meta.get( "node", "" ) )
+		var of_spawner = _spawned_by_spawner.get( spawner )
+		if of_spawner == null:
+			of_spawner = {}
+			_spawned_by_spawner[ spawner ] = of_spawner
+		of_spawner[ node_id ] = true
+	else:
+		_spawned_unsorted = true
 	if _spawned_content.size() >= _spawned_content_compact_at:
 		for id in _spawned_content.keys():
 			if not is_instance_id_valid( id ):
 				_spawned_content.erase( id )
+		for spawner in _spawned_by_spawner.keys():
+			var of_spawner : Dictionary = _spawned_by_spawner[ spawner ]
+			for id in of_spawner.keys():
+				if not is_instance_id_valid( id ):
+					of_spawner.erase( id )
+			if of_spawner.is_empty():
+				_spawned_by_spawner.erase( spawner )
 		_spawned_content_compact_at = maxi( 1024, _spawned_content.size() * 2 )
 
 ## Content was stamped for this component without a record (flowOwnerMeta()
@@ -434,7 +461,9 @@ func owns_flow_content( node : Node ) -> bool:
 ## spawn_parent_attribute value, an edited spawn_parent_path) does not stay.
 func recorded_content_parents( node_name : String ) -> Array:
 	var parents := {}
-	for id in _spawned_content:
+	# Only the records made for this spawner, unless some were made untagged.
+	var records : Dictionary = _spawned_content if _spawned_unsorted else _spawned_by_spawner.get( node_name, {} )
+	for id in records:
 		if not is_instance_id_valid( id ):
 			continue
 		var node := instance_from_id( id ) as Node

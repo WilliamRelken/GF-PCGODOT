@@ -243,6 +243,28 @@ public:
 			int64_t p_count, double p_noise_min, double p_noise_max, const Variant &p_source, double p_default_source,
 			int64_t p_mode, bool p_invert_source, bool p_clamp_result);
 
+	// --- Whole Data ----------------------------------------------------------------
+
+	/// Data.filter for a Data whose streams are all per-point packed arrays
+	/// in the storage of their type (`p_storage`: data type -> Variant type)
+	/// under plain names: [streams of the picked points, name of the last
+	/// stream]. `p_canonical` maps the attribute names with a fixed type to
+	/// it. Null when a stream needs the general path: a broadcast, another
+	/// container, a selector name, a type the name does not allow, or an
+	/// index outside it.
+	static Variant filter_streams(const Dictionary &p_streams, const PackedInt32Array &p_indices,
+			const Dictionary &p_storage, const Dictionary &p_canonical);
+
+	/// A fresh Data taking over every stream of another, containers shared:
+	/// [streams, name of the last stream], as registerStream() would store
+	/// them one by one under their keys. Null when a stream needs
+	/// registerStream's checks: not a packed array in the storage of its
+	/// type, a selector name, a type the name does not allow, or a length
+	/// that is neither the point count nor one.
+	/// `p_array_types` lists the data types kept in a plain Array (objects).
+	static Variant share_streams(const Dictionary &p_streams, const Dictionary &p_storage, const Dictionary &p_canonical,
+			const PackedInt32Array &p_array_types);
+
 	// --- Threads -----------------------------------------------------------------
 
 	/// How many threads the kernels with independent points (Transform,
