@@ -1,14 +1,22 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_albedo.jpg" id="1_8g3nv"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_normal.jpg" id="2_s0smd"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_arm.jpg" id="3_jx060"]
+[ext_resource type="Shader" path="res://forest_realistic/shaders/wood.gdshader" id="1_s0smd"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_albedo.jpg" id="2_jx060"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_arm.jpg" id="3_54jcr"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_normal.jpg" id="4_hu2uu"]
 
 [resource]
-albedo_texture = ExtResource("1_8g3nv")
-orm_texture = ExtResource("3_jx060")
-normal_enabled = true
-normal_texture = ExtResource("2_s0smd")
-uv1_scale = Vector3(1.2, 1.2, 1)
-uv1_offset = Vector3(0, 0.9, 0)
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_s0smd")
+shader_parameter/sway = 0.27
+shader_parameter/sway_height = 14.0
+shader_parameter/branch_sway = 0.05
+shader_parameter/wind_direction = null
+shader_parameter/wind_speed = null
+shader_parameter/wind_strength = null
+shader_parameter/albedo_map = ExtResource("2_jx060")
+shader_parameter/normal_map = ExtResource("4_hu2uu")
+shader_parameter/arm_map = ExtResource("3_54jcr")
+shader_parameter/triplanar = 0.0
+shader_parameter/uv_scale = Vector2(1.2, 1.2)
+shader_parameter/uv_offset = Vector2(0, 0.9)

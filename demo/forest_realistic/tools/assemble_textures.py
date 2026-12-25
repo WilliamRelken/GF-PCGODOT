@@ -2,6 +2,8 @@
 # merging each leaf colour map with its transparency map into one RGBA image.
 # python3 -I assemble_textures.py <polyhaven folder> <project textures folder>
 import os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from twig_boxes import CARDS
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]
 os.makedirs(dst, exist_ok=True)
@@ -42,6 +44,27 @@ def rgba(asset, colour, alpha, out, size=None):
     if size:
         im = im.resize((size, size), Image.LANCZOS)
     im.save(os.path.join(dst, out), optimize=True)
+def only_the_twigs(out, boxes):
+    """A card shows one box of the leaf map. Whatever else of the map reaches
+    into a box (a neighbouring twig, a branch, the filling around the patches)
+    would show as a loose speck at the card's corner: inside each box only the
+    twig itself, the largest connected shape, stays opaque."""
+    import numpy as np
+    from scipy import ndimage
+    path = os.path.join(dst, out)
+    image = Image.open(path)
+    pixels = np.array(image)
+    scale = pixels.shape[0] / 1024.0
+    for x0, x1, y0, y1 in boxes:
+        x0, x1, y0, y1 = (int(round(v * scale)) for v in (x0, x1, y0, y1))
+        alpha = pixels[y0:y1, x0:x1, 3]
+        labels, count = ndimage.label(alpha > 40, structure=np.ones((3, 3)))
+        if count < 2:
+            continue
+        spans = [(s[0].stop - s[0].start) * (s[1].stop - s[1].start) for s in ndimage.find_objects(labels)]
+        alpha[labels != 1 + int(np.argmax(spans))] = 0
+    Image.fromarray(pixels).save(path)
+
 def copy(asset, name, out, sub="textures", size=None):
     if not out.endswith(".hdr"):
         settings(out, normal=out.endswith("_normal.jpg"))
@@ -51,6 +74,7 @@ def copy(asset, name, out, sub="textures", size=None):
     else:
         shutil.copyfile(p, os.path.join(dst, out))
 rgba("fir_tree_01", "fir_tree_01_twig_diff_1k.jpg", "fir_tree_01_twig_alpha_1k.png", "fir_twig_albedo.png")
+only_the_twigs("fir_twig_albedo.png", CARDS["fir_tree_01_twig"])
 rgba("fern_02", "fern_02_diff_2k.jpg", "fern_02_alpha_2k.png", "fern_albedo.png", 1024)
 rgba("grass_medium_01", "grass_medium_01_diff_2k.jpg", "grass_medium_01_alpha_2k.png", "grass_albedo.png", 1024)
 for asset, stem, out, res in [
@@ -71,6 +95,7 @@ for asset, stem, out, res in [
     for kind in ("nor_gl", "arm") + (() if out in ("fir_twig", "sapling_twig", "fern", "grass") else ("diff",)):
         copy(asset, "%s_%s_%s.jpg" % (stem, kind, res), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]), size=small)
 rgba("pine_tree_01", "pine_tree_01_twig_diff_1k.jpg", "pine_tree_01_twig_alpha_1k.png", "pine_twig_albedo.png")
+only_the_twigs("pine_twig_albedo.png", CARDS["pine_tree_01_twig"])
 for stem, out, kinds in (("pine_tree_01_twig", "pine_twig", ("nor_gl", "arm")), ("pine_tree_01_bark", "pine_bark", ("diff", "nor_gl", "arm"))):
     for kind in kinds:
         copy("pine_tree_01", "%s_%s_1k.jpg" % (stem, kind), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]))

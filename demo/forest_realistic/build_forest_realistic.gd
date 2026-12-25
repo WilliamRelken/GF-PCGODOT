@@ -114,9 +114,9 @@ func _entries(list : Array) -> Array[LoomMeshSpawnEntry]:
 ## placed later ends up inside a solid that belongs to the cell next door.
 const REACH := 8.0
 
-## Tall trees stand on the low side of their foot, a little into the ground,
+## Tall trees stand on the low side of their foot (the roots spread 0.7 m), a little into the ground,
 ## and lean up to 3 degrees off straight.
-const TREE_SETTLE := [0.45, 0.45, 0.0, 0.06, 3.0]
+const TREE_SETTLE := [0.7, 0.7, 0.0, 0.08, 3.0]
 
 ## First half of a layer, generated per cell of `cell` metres: sample the
 ## ground, then weight the points by patches of noise and by the slope. With a

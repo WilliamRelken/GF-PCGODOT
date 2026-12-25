@@ -54,18 +54,7 @@ def reduce_cards(pos, nor, uv, idx, budget, max_extent, rng):
     new_idx = remap[idx[kept[comp_of_tri]]]
     return new_pos, nor[vmask], uv[vmask], new_idx.astype(np.uint32), share, scale
 
-# Pixel boxes (x0, x1, y0, y1) of the twig pictures in a 1024 px leaf map, tip at the top.
-CARDS = {
-    "fir_tree_01_twig": [(190, 430, 44, 323), (665, 964, 49, 382), (502, 650, 262, 413), (309, 664, 406, 798), (646, 979, 459, 854)],
-}
-# The sapling's own leaf map has no twig pictures; it is the same species, so it borrows the fir's.
-CARDS["fir_sapling_twigs"] = CARDS["fir_tree_01_twig"]
-# The young firs' leaf map is laid out like the grown firs', so they share the pictures (and the texture).
-CARDS["fir_sapling_medium_twigs"] = CARDS["fir_tree_01_twig"]
-# The pine leaf map has one upright twig; the young pines and the pine saplings use it too.
-CARDS["pine_tree_01_twig"] = [(40, 225, 45, 440)]
-CARDS["pine_sapling_medium_twig"] = CARDS["pine_tree_01_twig"]
-CARDS["pine_sapling_small_twig"] = CARDS["pine_tree_01_twig"]
+from twig_boxes import CARDS
 
 def twig_cards(pos, idx, budget, crossed, boxes, rng, grow=1.0):
     """Needles modelled one by one are grouped into clusters, and each cluster
@@ -103,8 +92,11 @@ def twig_cards(pos, idx, budget, crossed, boxes, rng, grow=1.0):
     d1 = d1 * flip[:, None]
     up = np.sign(d3[:, 1]); up[up == 0] = 1
     d3 = d3 * up[:, None]
-    good = members >= 3
     half_len = (1.9 * np.sqrt(np.maximum(values[:, 2], 0)) + 0.04) * grow
+    # A cluster of a few needles would show a whole twig a few centimetres long,
+    # which reads as a loose speck: only clusters of a fair size become cards.
+    good = members >= 3
+    good &= half_len >= 0.5 * np.median(half_len[good])
     choice = rng.integers(0, len(boxes), k)
     box = np.array(boxes, dtype=np.float64)[choice]
     aspect = (box[:, 1] - box[:, 0]) / (box[:, 3] - box[:, 2])

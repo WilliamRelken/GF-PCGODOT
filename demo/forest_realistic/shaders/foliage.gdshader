@@ -11,25 +11,13 @@ uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
 uniform vec3 backlight : source_color = vec3(0.18, 0.24, 0.08);
 // Off for cards that carry rounded normals of the whole crown.
 uniform bool flip_back_faces = true;
-// Sway in metres at `sway_height` metres above the root of the plant.
-uniform float sway = 0.12;
-uniform float sway_height = 10.0;
 // Small fast flutter of the single cards.
 uniform float flutter = 0.01;
-uniform vec2 wind_direction = vec2(0.8, 0.6);
-uniform float wind_speed = 1.0;
+
+#include "wind.gdshaderinc"
 
 void vertex() {
-	vec3 root = MODEL_MATRIX[3].xyz;
-	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float height = max(world.y - root.y, 0.0) / sway_height;
-	float bend = height * height;
-	float phase = dot(root.xz, wind_direction) * 0.07 + TIME * wind_speed;
-	float gust = sin(phase) * 0.6 + sin(phase * 2.3 + 1.7) * 0.3 + 0.35;
-	vec3 push = vec3(wind_direction.x, 0.0, wind_direction.y) * gust * sway * bend;
-	float quick = TIME * wind_speed * 6.0 + dot(world, vec3(3.1, 4.7, 2.3));
-	push += vec3(sin(quick), cos(quick * 1.3), sin(quick * 0.7)) * flutter * min(height * 4.0, 1.0);
-	VERTEX += (inverse(MODEL_MATRIX) * vec4(push, 0.0)).xyz;
+	VERTEX += wind_offset_local(MODEL_MATRIX, VERTEX, TIME, flutter);
 }
 
 void fragment() {

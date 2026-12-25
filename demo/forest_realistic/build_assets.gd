@@ -64,6 +64,31 @@ func _solid(name : String, stem : String, triplanar : float = 0.0, uv_scale := V
 		material.uv1_offset = uv_offset
 	_keep(name, material)
 
+## Bark of a living tree: it sways with the tree's needles, so both take the
+## same wind settings (TREE_WIND).
+func _wood(name : String, stem : String, triplanar : float = 0.0, uv_scale := Vector2.ONE, uv_offset := Vector2.ZERO) -> void:
+	var material := ShaderMaterial.new()
+	material.shader = load(ROOT + "shaders/wood.gdshader")
+	material.set_shader_parameter("albedo_map", load(TEX + stem + "_albedo.jpg"))
+	material.set_shader_parameter("normal_map", load(TEX + stem + "_normal.jpg"))
+	material.set_shader_parameter("arm_map", load(TEX + stem + "_arm.jpg"))
+	material.set_shader_parameter("triplanar", triplanar)
+	material.set_shader_parameter("uv_scale", uv_scale)
+	material.set_shader_parameter("uv_offset", uv_offset)
+	for key in TREE_WIND:
+		material.set_shader_parameter(key, TREE_WIND[key])
+	_keep(name, material)
+
+## One wind for every tree, whatever its size: the lean depends on the height
+## above the root alone, so a young tree moves like the lower part of a tall one
+## and the wood and the needles of a tree always agree.
+const TREE_WIND := { "sway": 0.27, "sway_height": 14.0, "branch_sway": 0.05 }
+
+func _tree_twig(name : String, stem : String, flutter : float, backlight : Color, tint : Color) -> void:
+	var settings := { "flutter": flutter, "backlight": backlight, "flip_back_faces": false, "normal_strength": 0.5, "tint": tint }
+	settings.merge(TREE_WIND)
+	_foliage(name, stem, settings)
+
 func _keep(name : String, material : Material) -> void:
 	var path := ROOT + "materials/" + name + ".tres"
 	ResourceSaver.save(material, path)
@@ -71,30 +96,30 @@ func _keep(name : String, material : Material) -> void:
 	_materials[name] = material
 
 func _make_materials() -> void:
-	_foliage("fir_twig", "fir_twig", { "sway": 0.22, "sway_height": 14.0, "flutter": 0.012, "backlight": Color(0.10, 0.14, 0.05), "flip_back_faces": false, "normal_strength": 0.5, "tint": Color(0.62, 0.78, 0.52) })
-	_foliage("sapling_twig", "fir_twig", { "sway": 0.05, "sway_height": 1.2, "flutter": 0.006, "backlight": Color(0.12, 0.17, 0.05), "flip_back_faces": false, "normal_strength": 0.5, "tint": Color(0.8, 0.88, 0.7) })
-	_foliage("fern", "fern", { "sway": 0.05, "sway_height": 0.5, "flutter": 0.008, "backlight": Color(0.20, 0.30, 0.08) })
-	_foliage("grass", "grass", { "sway": 0.05, "sway_height": 0.3, "flutter": 0.004, "backlight": Color(0.22, 0.30, 0.08), "alpha_cut": 0.35 })
-	_solid("fir_bark", "fir_bark", 0.0, Vector3(1.2, 1.2, 1.0), Vector3(0.0, 0.9, 0.0))
-	# The trunks' own maps are scans with stretched filling between the patches,
-	# which shows once the trunks are simplified (and one trunk has no texture
-	# coordinates at all): the repeating bark map is laid on by position instead.
-	_solid("fir_trunk", "fir_bark", 0.5)
-	_solid("sapling_branch", "sapling_branch")
-	_foliage("pine_twig", "pine_twig", { "sway": 0.22, "sway_height": 14.0, "flutter": 0.012, "backlight": Color(0.10, 0.14, 0.05), "flip_back_faces": false, "normal_strength": 0.5, "tint": Color(0.66, 0.8, 0.5) })
-	_foliage("young_pine_twig", "pine_twig", { "sway": 0.15, "sway_height": 7.0, "flutter": 0.01, "backlight": Color(0.11, 0.15, 0.05), "flip_back_faces": false, "normal_strength": 0.5, "tint": Color(0.7, 0.84, 0.54) })
-	_foliage("young_fir_twig", "fir_twig", { "sway": 0.15, "sway_height": 6.0, "flutter": 0.01, "backlight": Color(0.11, 0.15, 0.05), "flip_back_faces": false, "normal_strength": 0.5, "tint": Color(0.68, 0.84, 0.58) })
-	_solid("pine_bark", "pine_bark", 0.0, Vector3(1.2, 1.2, 1.0))
-	_solid("pine_trunk", "pine_bark", 0.5)
+	_tree_twig("fir_twig", "fir_twig", 0.012, Color(0.10, 0.14, 0.05), Color(0.62, 0.78, 0.52))
+	_tree_twig("sapling_twig", "fir_twig", 0.006, Color(0.12, 0.17, 0.05), Color(0.8, 0.88, 0.7))
+	_tree_twig("pine_twig", "pine_twig", 0.012, Color(0.10, 0.14, 0.05), Color(0.66, 0.8, 0.5))
+	_tree_twig("young_pine_twig", "pine_twig", 0.01, Color(0.11, 0.15, 0.05), Color(0.7, 0.84, 0.54))
+	_tree_twig("young_fir_twig", "fir_twig", 0.01, Color(0.11, 0.15, 0.05), Color(0.68, 0.84, 0.58))
+	_wood("fir_bark", "fir_bark", 0.0, Vector2(1.2, 1.2), Vector2(0.0, 0.9))
+	# The trunks' own maps are scans with stretched filling between the patches
+	# (and one trunk has no texture coordinates at all): the repeating bark map
+	# is laid on by position instead.
+	_wood("fir_trunk", "fir_bark", 0.5)
+	_wood("sapling_branch", "sapling_branch")
+	_wood("pine_bark", "pine_bark", 0.0, Vector2(1.2, 1.2))
+	_wood("pine_trunk", "pine_bark", 0.5)
+	_foliage("fern", "fern", { "sway": 0.05, "sway_height": 0.5, "branch_sway": 0.02, "flutter": 0.008, "backlight": Color(0.20, 0.30, 0.08) })
+	_foliage("grass", "grass", { "sway": 0.06, "sway_height": 0.3, "branch_sway": 0.0, "flutter": 0.004, "backlight": Color(0.22, 0.30, 0.08), "alpha_cut": 0.35 })
 	_solid("rock_set_1", "rock_set_1")
 	_solid("rock_set_2", "rock_set_2")
 	_solid("stump_1", "stump_1")
 	_solid("stump_2", "stump_2")
 	_solid("dead_trunk", "dead_trunk")
 	_solid("dry_branches", "dry_branches")
-	_foliage("bush", "bush", { "sway": 0.04, "sway_height": 1.5, "flutter": 0.01, "backlight": Color(0.16, 0.24, 0.06) })
+	_foliage("bush", "bush", { "sway": 0.05, "sway_height": 1.5, "branch_sway": 0.03, "flutter": 0.01, "backlight": Color(0.16, 0.24, 0.06) })
 	for plant in ["shrub", "nettle", "weed", "periwinkle", "dandelion", "sorrel"]:
-		_foliage(plant, plant, { "sway": 0.04, "sway_height": 0.5, "flutter": 0.006, "backlight": Color(0.18, 0.26, 0.07) })
+		_foliage(plant, plant, { "sway": 0.04, "sway_height": 0.5, "branch_sway": 0.02, "flutter": 0.006, "backlight": Color(0.18, 0.26, 0.07) })
 	for solid in ["boulder", "log_2", "bark_debris", "stone_a", "stone_b", "stone_c"]:
 		_solid(solid, solid)
 
@@ -167,6 +192,227 @@ func _simplified(surface : Array, target : int) -> Array:
 			out[1].append(surface[1][i])
 			out[2].append(surface[2][i] if i < surface[2].size() else Vector2.ZERO)
 		out[3].append(remap[i])
+	return out
+
+## The pieces of a surface that hang together, each as [its points, its area].
+## A tree's branches are modelled as one closed tube each, so this gives the branches.
+func _pieces(surface : Array) -> Array:
+	var positions : PackedVector3Array = surface[0]
+	var indices : PackedInt32Array = surface[3]
+	# Points at the same place count as one (the tubes have a seam).
+	var at := {}
+	var parent := PackedInt32Array()
+	parent.resize(positions.size())
+	for i in positions.size():
+		var key := Vector3i((positions[i] * 10000.0).round())
+		if not at.has(key):
+			at[key] = i
+		parent[i] = at[key]
+	var find := func(i : int) -> int:
+		while parent[i] != i:
+			parent[i] = parent[parent[i]]
+			i = parent[i]
+		return i
+	for t in indices.size() / 3:
+		var a : int = find.call(indices[t * 3])
+		for corner in [1, 2]:
+			var b : int = find.call(indices[t * 3 + corner])
+			if a != b:
+				parent[b] = a
+	var groups := {}
+	var used := {}
+	for i in indices:
+		if used.has(i):
+			continue
+		used[i] = true
+		var top : int = find.call(i)
+		if not groups.has(top):
+			groups[top] = [PackedVector3Array(), 0.0]
+		groups[top][0].append(positions[i])
+	for t in indices.size() / 3:
+		var a := positions[indices[t * 3]]
+		groups[find.call(indices[t * 3])][1] += (positions[indices[t * 3 + 1]] - a).cross(positions[indices[t * 3 + 2]] - a).length() * 0.5
+	return groups.values()
+
+## A branch or a trunk rebuilt as a plain tube through its points: the points
+## are cut into slices along their length (at the fractions in `cuts`, or
+## `slices` even ones), each slice gives a ring at its middle with its mean
+## radius, and the thin end closes to a tip. Unlike simplifying the original
+## mesh this cannot tear or twist, however few triangles are left. `upright`
+## is for trunks: the slices are level and the foot stays open. With an `area`
+## (a branch) the thickness comes from the area of the original instead, thick
+## at the end nearer the stem and thin at the other: a bent or forked branch
+## spreads its points wide, and rings measured from them come out fat.
+## Appends to `out`.
+func _tube(points : PackedVector3Array, slices : int, sides : int, out : Array, upright : bool = false, cuts : PackedFloat32Array = PackedFloat32Array(), area : float = 0.0) -> void:
+	if points.size() < 6:
+		return
+	var middle := Vector3.ZERO
+	for p in points:
+		middle += p
+	middle /= points.size()
+	var axis := Vector3.UP
+	if not upright:
+		# The direction the points are spread along most.
+		var xx := 0.0; var xy := 0.0; var xz := 0.0; var yy := 0.0; var yz := 0.0; var zz := 0.0
+		for p in points:
+			var d := p - middle
+			xx += d.x * d.x; xy += d.x * d.y; xz += d.x * d.z; yy += d.y * d.y; yz += d.y * d.z; zz += d.z * d.z
+		var spread := Basis(Vector3(xx, xy, xz), Vector3(xy, yy, yz), Vector3(xz, yz, zz))
+		axis = Vector3(0.61, 0.53, 0.59)
+		for step in 24:
+			axis = (spread * axis).normalized()
+		if axis.length_squared() < 0.5:
+			return
+	var low := INF
+	var high := -INF
+	for p in points:
+		var t := (p - middle).dot(axis)
+		low = minf(low, t)
+		high = maxf(high, t)
+	if high - low < 0.02:
+		return
+	if cuts.is_empty():
+		for i in slices + 1:
+			cuts.append(float(i) / slices)
+	var count := cuts.size() - 1
+	var sums : Array[Vector3] = []
+	var members := PackedInt32Array()
+	sums.resize(count)
+	members.resize(count)
+	var slice_of := PackedInt32Array()
+	slice_of.resize(points.size())
+	for i in points.size():
+		var f := ((points[i] - middle).dot(axis) - low) / (high - low)
+		var slice := count - 1
+		for c in count:
+			if f < cuts[c + 1]:
+				slice = c
+				break
+		slice_of[i] = slice
+		sums[slice] += points[i]
+		members[slice] += 1
+	var radius_sums := PackedFloat32Array()
+	radius_sums.resize(count)
+	for i in points.size():
+		var from_axis := points[i] - sums[slice_of[i]] / members[slice_of[i]]
+		radius_sums[slice_of[i]] += (from_axis - axis * from_axis.dot(axis)).length()
+	var centres : Array[Vector3] = []
+	var radii := PackedFloat32Array()
+	for c in count:
+		if members[c] >= 3:
+			centres.append(sums[c] / members[c])
+			radii.append(radius_sums[c] / members[c])
+	if centres.size() < 2:
+		return
+	# The ends: half a slice further out; the thin end closes to a tip.
+	var last := centres.size() - 1
+	var first_thin := not upright and radii[0] < radii[last]
+	if area > 0.0:
+		var length := 0.0
+		for r in last:
+			length += centres[r].distance_to(centres[r + 1])
+		length *= float(last + 1) / last
+		var mean := area / (TAU * maxf(length, 0.01))
+		first_thin = Vector2(centres[0].x, centres[0].z).length() > Vector2(centres[last].x, centres[last].z).length()
+		for r in last + 1:
+			var from_stem := float(r) / last
+			radii[r] = mean * lerpf(1.45, 0.55, 1.0 - from_stem if first_thin else from_stem)
+	centres.insert(0, centres[0] - (centres[1] - centres[0]) * 0.5)
+	radii.insert(0, radii[0] * (0.25 if first_thin else 1.0))
+	last += 1
+	centres.append(centres[last] + (centres[last] - centres[last - 1]) * 0.5)
+	radii.append(radii[last] * (1.0 if first_thin else 0.25))
+	var across := axis.cross(Vector3.RIGHT if absf(axis.x) < 0.8 else Vector3.FORWARD).normalized()
+	var base : int = out[0].size()
+	var along := 0.0
+	for r in centres.size():
+		var heading := (centres[mini(r + 1, centres.size() - 1)] - centres[maxi(r - 1, 0)]).normalized()
+		var u := (across - heading * across.dot(heading)).normalized()
+		var v := heading.cross(u)
+		if r > 0:
+			along += centres[r].distance_to(centres[r - 1])
+		for side in sides + 1:
+			var angle := TAU * side / sides
+			var outward := u * cos(angle) + v * sin(angle)
+			out[0].append(centres[r] + outward * radii[r])
+			out[1].append(outward)
+			out[2].append(Vector2(float(side) / sides, along * 2.0))
+	for r in centres.size() - 1:
+		for side in sides:
+			var a := base + r * (sides + 1) + side
+			var b := a + 1
+			var c := a + sides + 2
+			var d := a + sides + 1
+			out[3].append_array([a, c, b, a, d, c])
+
+## The branches of a tree as tubes. `longer_than` drops the short ones; a
+## branch gets a ring every `ring_every` metres, at most `most_rings`.
+func _branch_tubes(surface : Array, longer_than : float, ring_every : float, most_rings : int, sides : int) -> Array:
+	var out := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+	for piece in _pieces(surface):
+		var box := AABB(piece[0][0], Vector3.ZERO)
+		for p in piece[0]:
+			box = box.expand(p)
+		var length := box.size.length()
+		if length < longer_than:
+			continue
+		_tube(piece[0], clampi(int(length / ring_every), 2, most_rings), sides, out, false, PackedFloat32Array(), piece[1])
+	return out
+
+## A trunk as a tube with rings at the given heights in metres (closer
+## together near the foot, where it widens).
+func _trunk_tube(surface : Array, heights : Array, sides : int) -> Array:
+	var out := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+	var points : PackedVector3Array = surface[0]
+	var low := INF
+	var high := -INF
+	for i in surface[3]:
+		low = minf(low, points[i].y)
+		high = maxf(high, points[i].y)
+	var cuts := PackedFloat32Array([0.0])
+	for h in heights:
+		if h < high - low - 0.5:
+			cuts.append(h / (high - low))
+	cuts.append(1.0)
+	var used := {}
+	var own := PackedVector3Array()
+	for i in surface[3]:
+		if not used.has(i):
+			used[i] = true
+			own.append(points[i])
+	_tube(own, 0, sides, out, true, cuts)
+	return out
+
+## A young tree's wood (stem and branches in one surface): the stem is the
+## piece with the most points.
+func _young_wood(surface : Array, stem_heights : Array, stem_sides : int, longer_than : float, ring_every : float, most_rings : int, sides : int) -> Array:
+	var out := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+	var pieces := _pieces(surface)
+	var stem := 0
+	for i in pieces.size():
+		if pieces[i][0].size() > pieces[stem][0].size():
+			stem = i
+	for i in pieces.size():
+		var piece : PackedVector3Array = pieces[i][0]
+		if i == stem:
+			var high := -INF
+			var low := INF
+			for p in piece:
+				high = maxf(high, p.y)
+				low = minf(low, p.y)
+			var cuts := PackedFloat32Array([0.0])
+			for h in stem_heights:
+				if h < high - low - 0.3:
+					cuts.append(h / (high - low))
+			cuts.append(1.0)
+			_tube(piece, 0, stem_sides, out, true, cuts)
+			continue
+		var box := AABB(piece[0], Vector3.ZERO)
+		for p in piece:
+			box = box.expand(p)
+		if box.size.length() >= longer_than:
+			_tube(piece, clampi(int(box.size.length() / ring_every), 2, most_rings), sides, out, false, PackedFloat32Array(), pieces[i][1])
 	return out
 
 ## A leafy plant cut down to about `target` triangles for the distance: leaves
@@ -322,57 +568,66 @@ func _load_reduced(folder : String, name : String) -> Dictionary:
 
 # --- Firs, saplings, grass -----------------------------------------------------------------
 
+## Heights of the rings of a tall trunk in the medium and in the light version.
+const TRUNK_RINGS := { "B": [0.25, 0.6, 1.2, 2.5, 4.5, 7.0, 10.0, 13.0, 16.0], "C": [0.5, 1.5, 4.0, 8.0, 12.0] }
+const TRUNK_SIDES := { "B": 8, "C": 5 }
+
+## Wood of a tall tree per version: the trunk, the branches, the dead branches.
+## Near, the trunk keeps its modelled foot; further off it is a tube. Branches
+## are tubes everywhere (thin ones do not survive simplifying), all of them
+## near, the long ones in the medium version, none in the light one.
+func _tall_wood(parts : Dictionary, stem : String, tree : String, band : String, foot : float, up_to : float) -> Array:
+	var trunk : Array = _without_ground(parts[stem + "_trunk_" + tree], foot, up_to)
+	var branches : Array = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
+	if band == "A":
+		trunk = _simplified(trunk, 3000)
+		branches = _joined([_branch_tubes(parts[stem + "_bark"], 0.0, 0.45, 5, 4), parts[stem + "_dead_branches"]])
+	else:
+		trunk = _trunk_tube(trunk, TRUNK_RINGS[band], TRUNK_SIDES[band])
+		if band == "B":
+			branches = _branch_tubes(parts[stem + "_bark"], 1.0, 1.2, 2, 3)
+	return [trunk, branches]
+
 func _build_firs(folder : String) -> void:
-	# Triangles left of the trunk, the branches and the dead branches, per band.
-	# Thin branches do not survive simplifying, so the near band keeps them whole.
-	var wood := { "A": [3000, 6000, 1000000], "B": [400, 1200, 0], "C": [120, 0, 0] }
 	for tree in ["a", "b", "c"]:
 		for band in ["A", "B", "C"]:
 			var parts := _load_reduced(folder, "fir_%s_%s" % [tree, band])
-			var trunk : Array = _simplified(_without_ground(parts["fir_tree_01_trunk_" + tree]), wood[band][0])
-			var branches : Array = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
-			if wood[band][1] > 0:
-				branches = _simplified(parts["fir_tree_01_bark"], wood[band][1])
-			if wood[band][2] > 0:
-				branches = _joined([branches, _simplified(parts["fir_tree_01_dead_branches"], wood[band][2])])
+			var wood := _tall_wood(parts, "fir_tree_01", tree, band, 0.42, 0.3)
 			_save("fir_%s_%s" % [tree, band], [
 				[parts["fir_tree_01_twig"], "fir_twig", false],
-				[trunk, "fir_trunk", false],
-				[branches, "fir_bark", false]])
+				[wood[0], "fir_trunk", false],
+				[wood[1], "fir_bark", false]])
 
 ## The pines are built like the firs. The young trees (5 to 11 m) and the pine
 ## saplings have trunk and branches in one piece.
 func _build_pines_and_young_trees(folder : String) -> void:
-	var wood := { "A": [3000, 6000, 1000000], "B": [400, 1200, 0], "C": [120, 0, 0] }
-	var none := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
 	for tree in ["a", "b", "c"]:
 		for band in ["A", "B", "C"]:
 			var parts := _load_reduced(folder, "pine_%s_%s" % [tree, band])
-			var branches : Array = none
-			if wood[band][1] > 0:
-				branches = _simplified(parts["pine_tree_01_bark"], wood[band][1])
-			if wood[band][2] > 0:
-				branches = _joined([branches, _simplified(parts["pine_tree_01_dead_branches"], wood[band][2])])
+			var wood := _tall_wood(parts, "pine_tree_01", tree, band, 0.3, 0.6)
 			_save("pine_%s_%s" % [tree, band], [
 				[parts["pine_tree_01_twig"], "pine_twig", false],
-				[_simplified(_without_ground(parts["pine_tree_01_trunk_" + tree], 0.3, 0.6), wood[band][0]), "pine_trunk", false],
-				[branches, "pine_bark", false]])
-	var young := { "A": [5000, 1000000], "B": [1000, 0], "C": [200, 0] }
+				[wood[0], "pine_trunk", false],
+				[wood[1], "pine_bark", false]])
 	for kind in [["youngpine", "pine_sapling_medium_twig", "pine_sapling_medium_bark", "pine_sapling_medium_dead_branches", "young_pine_twig", "pine_trunk"],
 			["youngfir", "fir_sapling_medium_twigs", "fir_sapling_medium_branches", "fir_sapling_medium_branches_dead", "young_fir_twig", "fir_trunk"]]:
 		for tree in ["a", "b", "c"]:
 			for band in ["A", "B"]:
 				var parts := _load_reduced(folder, "%s_%s_%s" % [kind[0], tree, band])
-				var wooden : Array = _simplified(parts[kind[2]], young[band][0])
-				if young[band][1] > 0:
-					wooden = _joined([wooden, parts[kind[3]]])
+				var wooden : Array
+				if band == "A":
+					wooden = _joined([_young_wood(parts[kind[2]], [0.2, 0.5, 1.0, 1.6, 2.3, 3.0, 3.8, 4.6, 5.5, 6.5, 7.5, 8.5, 9.5], 7, 0.0, 0.45, 4, 4), parts[kind[3]]])
+				else:
+					wooden = _young_wood(parts[kind[2]], [0.3, 1.0, 2.5, 4.5, 7.0], 5, 0.9, 1.2, 2, 3)
 				_save("%s_%s_%s" % [kind[0], tree, band], [[parts[kind[1]], kind[4], false], [wooden, kind[5], false]])
 	for tree in ["a", "b", "c"]:
 		for band in ["A", "B"]:
 			var parts := _load_reduced(folder, "pinesap_%s_%s" % [tree, band])
+			var wooden : Array = _young_wood(parts["pine_sapling_small_bark"], [0.1, 0.3, 0.6, 1.0, 1.5], 5, 0.0, 0.3, 3, 3) if band == "A" \
+				else _young_wood(parts["pine_sapling_small_bark"], [0.3, 0.8], 4, 0.35, 1.0, 2, 3)
 			_save("pinesap_%s_%s" % [tree, band], [
 				[parts["pine_sapling_small_twig"], "young_pine_twig", false],
-				[_simplified(parts["pine_sapling_small_bark"], 300 if band == "A" else 80), "pine_trunk", false]])
+				[wooden, "pine_trunk", false]])
 
 func _build_saplings(folder : String) -> void:
 	for tree in ["a", "b", "c"]:

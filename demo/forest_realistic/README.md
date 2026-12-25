@@ -60,6 +60,18 @@ Three checks generate the forest and test this (each needs a window):
     godot --path demo -s res://forest_realistic/tools/check_versions.gd   # every version of a tree is the same tree
     godot --path demo -s res://forest_realistic/tools/check_settled.gd    # no tree, rock, log or stump floats
 
+## Wind
+
+Needles, leaves and grass (`shaders/foliage.gdshader`) and the wood of the
+trees (`shaders/wood.gdshader`) move by the same rule, `shaders/wind.gdshaderinc`:
+gusts roll through the forest downwind, each plant leans with the gust and
+swings at its own pace, branches bob the further they reach from the stem, and
+single cards flutter. The lean depends only on the height above the root, and
+all tree materials share one setting (`TREE_WIND` in `build_assets.gd`), so a
+crown stays on its branches and the far pictures lean like the trees they
+stand for. `wind_strength`, `wind_speed` and `wind_direction` are material
+parameters.
+
 ## Assets and licence
 
 Everything in `textures/` and `meshes/` is made from assets published by
@@ -89,7 +101,9 @@ The meshes are not the originals. The trees come as film models of 0.4 to 7
 million triangles with every needle modelled; here the needles are grouped
 into clusters and each cluster is replaced by a card with a twig picture from
 the tree's own leaf map, in up to three weights, plus a baked picture for the
-far distance. Trunks, rocks and wood are simplified, and the trunks use a
+far distance. Every branch, and the trunk in the lighter versions, is rebuilt
+as a plain tube through the original (simplifying thin tubes tears them into
+loose shards); rocks and dead wood are simplified, and the trunks use a
 repeating bark map. Small plants keep their stems and a share of their leaves
 in the far version; some are scans of young plants and are scaled up.
 
