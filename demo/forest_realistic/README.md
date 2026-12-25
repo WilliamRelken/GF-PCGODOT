@@ -39,6 +39,13 @@ edges (`margin` of Get Execution Bounds): points are seeded by where they are,
 so two neighbouring cells agree about the strip they both look at, and nothing
 grows through a solid that belongs to the cell next door.
 
+Trees, rocks, logs and stumps are then let down onto the ground (Settle On
+Surface): the ground is read under the middle and the four ends of each
+footprint, rocks and logs lean over to lie on the slope they find, and
+everything comes down until no end is in the air, plus a few centimetres.
+Trees stay upright apart from a random lean of up to 3 degrees (4 for young
+trees) and stand on the low side of their foot.
+
 Tall trees are drawn in full to 26 m, medium to 80 m, light to 150 m and as two
 crossed pictures beyond; young trees in full to 26 m, medium to 70 m, pictures
 beyond; rocks to 170 m; the undergrowth to 38-64 m, lighter past 14-22 m. The
@@ -47,10 +54,11 @@ whole MultiMesh at once. All versions of a layer share one spawner seed, so a
 tree stays the same tree when it changes version. The rules are in
 `build_forest_realistic.gd`.
 
-Two checks generate the forest and test this (each needs a window):
+Three checks generate the forest and test this (each needs a window):
 
     godot --path demo -s res://forest_realistic/tools/check_fit.gd        # nothing stands inside a solid
     godot --path demo -s res://forest_realistic/tools/check_versions.gd   # every version of a tree is the same tree
+    godot --path demo -s res://forest_realistic/tools/check_settled.gd    # no tree, rock, log or stump floats
 
 ## Assets and licence
 

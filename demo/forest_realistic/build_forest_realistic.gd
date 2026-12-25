@@ -114,6 +114,10 @@ func _entries(list : Array) -> Array[LoomMeshSpawnEntry]:
 ## placed later ends up inside a solid that belongs to the cell next door.
 const REACH := 8.0
 
+## Tall trees stand on the low side of their foot, a little into the ground,
+## and lean up to 3 degrees off straight.
+const TREE_SETTLE := [0.45, 0.45, 0.0, 0.06, 3.0]
+
 ## First half of a layer, generated per cell of `cell` metres: sample the
 ## ground, then weight the points by patches of noise and by the slope. With a
 ## `reach` the sample runs that far past the cell (see REACH) and is not cut
@@ -164,18 +168,33 @@ func _begin(prefix : String, row : float, cell : float, density : float, patch_s
 
 ## Second half of a layer: keep the points dense enough, vary their transforms
 ## and give each the box it takes up on the ground (`room` is half its width
-## at scale 1; the box grows with the point's scale).
+## at scale 1; the box grows with the point's scale). With `settle` the points
+## are then let down onto the ground: [half width, half depth, how far they
+## lean with the slope (0 to 1), how deep they sink, random lean in degrees].
 func _end(prefix : String, from : StringName, row : float, keep_above : float, scale_min : float, scale_max : float,
-		layer_seed : int, room : float) -> StringName:
+		layer_seed : int, room : float, settle : Array = []) -> StringName:
+	var lean : float = settle[4] if settle.size() > 4 else 0.0
 	var keep := _node(prefix + "_keep", "density_filter", { "lower_bound": keep_above, "upper_bound": 1000.0 }, Vector2(1900, row + 60))
 	_link(from, keep)
 	var xform := _node(prefix + "_vary", "transform_points", {
-		"rotation_max": Vector3(0, 360, 0),
+		"rotation_min": Vector3(-lean, 0, -lean),
+		"rotation_max": Vector3(lean, 360, lean),
 		"scale_min": Vector3.ONE * scale_min,
 		"scale_max": Vector3.ONE * scale_max,
 		"random_seed": layer_seed + 200,
 	}, Vector2(2140, row + 60))
 	_link(keep, xform)
+	if not settle.is_empty():
+		# Nothing is left with an edge in the air: the ground is read under the
+		# middle and the ends of the footprint, and the point comes down to it.
+		var settled := _node(prefix + "_settle", "settle_on_surface", {
+			"footprint": Vector2(settle[0], settle[1]),
+			"follow_slope": settle[2],
+			"sink": settle[3],
+		}, Vector2(2260, row - 40))
+		_link(xform, settled, 0)
+		_link(&"ground", settled, 1)
+		xform = settled
 	return _room(prefix, xform, row, room, true)
 
 ## The box a point takes up, for the passes that keep things out of each other.
@@ -252,7 +271,7 @@ var _solids : StringName
 
 ## Pass 1: the tall firs and pines. Everything else has to fit around their trunks.
 func _trees() -> void:
-	var trees := _end("trees", _begin("trees", 0.0, 32.0, 0.04, 0.006, 0.46, 7.0, 11, REACH), 0.0, 0.5, 0.85, 1.3, 11, 0.5)
+	var trees := _end("trees", _begin("trees", 0.0, 32.0, 0.04, 0.006, 0.46, 7.0, 11, REACH), 0.0, 0.5, 0.85, 1.3, 11, 0.5, TREE_SETTLE)
 	_trunks = trees
 	_banded("trees", _own_cell("trees", trees, 0.0), 0.0, TALL, [3.0, 4.0, 4.0, 2.0, 2.5, 2.5], [
 		{ "name": "full", "suffix": "_A", "begin": 0.0, "end": FIR_MEDIUM, "shadows": true, "margin": 5.0 },
@@ -263,7 +282,7 @@ func _trees() -> void:
 	# cells hold nothing else. The same rules and seeds give the same trees; the
 	# pictures start a little early because a 64 m cell is judged by its own
 	# middle, up to 23 m away from the middle of the 32 m cell a tree is in.
-	var far := _end("far_trees", _begin("far_trees", 300.0, 64.0, 0.04, 0.006, 0.46, 7.0, 11), 300.0, 0.5, 0.85, 1.3, 11, 0.5)
+	var far := _end("far_trees", _begin("far_trees", 300.0, 64.0, 0.04, 0.006, 0.46, 7.0, 11), 300.0, 0.5, 0.85, 1.3, 11, 0.5, TREE_SETTLE)
 	_banded("far_trees", _own_cell("far_trees", far, 300.0), 300.0, TALL, [3.0, 4.0, 4.0, 2.0, 2.5, 2.5], [
 		{ "name": "picture", "suffix": "_far", "begin": FIR_PICTURE - 24.0, "end": 0.0, "shadows": false, "margin": 6.0 },
 	])
@@ -273,7 +292,7 @@ func _trees() -> void:
 func _young_trees() -> StringName:
 	var young := _begin("young", 500.0, 32.0, 0.03, 0.012, 0.4, 6.0, 17, REACH)
 	young = _weigh("young", young, _trunks, 500.0, "tree_gap", 5.0, "density * (0.25 + 1.15 * tree_gap)")
-	young = _fit("young", _end("young", young, 500.0, 0.5, 0.6, 1.1, 17, 0.9), _trunks, 500.0)
+	young = _fit("young", _end("young", young, 500.0, 0.5, 0.6, 1.1, 17, 0.9, [0.2, 0.2, 0.0, 0.04, 4.0]), _trunks, 500.0)
 	_banded("young", _own_cell("young", young, 500.0), 500.0, YOUNG, _even(YOUNG), [
 		{ "name": "full", "suffix": "_A", "begin": 0.0, "end": FIR_MEDIUM, "shadows": true, "margin": 5.0 },
 		{ "name": "medium", "suffix": "_B", "begin": FIR_MEDIUM, "end": YOUNG_PICTURE, "shadows": true },
@@ -287,11 +306,11 @@ func _young_trees() -> StringName:
 ## logs and stumps together are the solids the undergrowth grows around.
 func _rocks_and_deadwood() -> void:
 	var standing := _together("standing_trees", [_trunks, _young_trees()], 900.0)
-	var boulders := _end("boulders", _begin("boulders", 1000.0, 32.0, 0.0018, 0.015, 0.2, 0.0, 23, REACH), 1000.0, 0.5, 1.5, 3.0, 23, 0.85)
+	var boulders := _end("boulders", _begin("boulders", 1000.0, 32.0, 0.0018, 0.015, 0.2, 0.0, 23, REACH), 1000.0, 0.5, 1.5, 3.0, 23, 0.85, [0.5, 0.75, 0.7, 0.15])
 	boulders = _fit("boulders", boulders, standing, 1000.0)
 	_banded("boulders", _own_cell("boulders", boulders, 1000.0), 1000.0, ["boulder"], [1.0],
 		[{ "name": "all", "suffix": "", "begin": 0.0, "end": ROCK_DISTANCE * 1.4, "shadows": true, "margin": 15.0 }])
-	var rocks := _end("rocks", _begin("rocks", 1300.0, 32.0, 0.009, 0.02, 0.1, 0.0, 29, REACH), 1300.0, 0.5, 0.35, 1.5, 29, 0.85)
+	var rocks := _end("rocks", _begin("rocks", 1300.0, 32.0, 0.009, 0.02, 0.1, 0.0, 29, REACH), 1300.0, 0.5, 0.35, 1.5, 29, 0.85, [0.8, 0.9, 0.8, 0.05])
 	rocks = _fit("rocks", rocks, _together("trees_and_boulders", [standing, boulders], 1200.0), 1300.0)
 	var names := []
 	for i in range(1, 14):
@@ -301,7 +320,7 @@ func _rocks_and_deadwood() -> void:
 
 	# A log is tested as a square nearly as wide as the log is long, so that it
 	# has room whichever way it lies.
-	var logs := _end("logs", _begin("logs", 1700.0, 32.0, 0.007, 0.03, 0.15, 3.0, 53, REACH, true), 1700.0, 0.45, 0.8, 1.3, 53, 1.4)
+	var logs := _end("logs", _begin("logs", 1700.0, 32.0, 0.007, 0.03, 0.15, 3.0, 53, REACH, true), 1700.0, 0.45, 0.8, 1.3, 53, 1.4, [1.5, 0.2, 1.0, 0.05])
 	logs = _fit("logs", logs, standing, 1700.0)
 	_banded("logs", _own_cell("logs", logs, 1700.0), 1700.0, ["dead_trunk", "log_2"], [3.0, 2.0],
 		[{ "name": "all", "suffix": "", "begin": 0.0, "end": DEADWOOD_DISTANCE, "shadows": true, "margin": 10.0 }])
@@ -313,7 +332,7 @@ func _rocks_and_deadwood() -> void:
 	_link(logs, parts)
 	var log_boxes := _room("log_parts", parts, 1850.0, 0.3, false)
 
-	var stumps := _end("stumps", _begin("stumps", 2100.0, 32.0, 0.004, 0.03, 0.15, 3.0, 59, REACH), 2100.0, 0.45, 0.8, 1.4, 59, 0.7)
+	var stumps := _end("stumps", _begin("stumps", 2100.0, 32.0, 0.004, 0.03, 0.15, 3.0, 59, REACH), 2100.0, 0.45, 0.8, 1.4, 59, 0.7, [0.6, 0.6, 0.5, 0.04])
 	stumps = _fit("stumps", stumps, _together("standing_and_logs", [standing, log_boxes], 2000.0), 2100.0)
 	_banded("stumps", _own_cell("stumps", stumps, 2100.0), 2100.0, ["stump_1", "stump_2"], [1.0, 1.0],
 		[{ "name": "all", "suffix": "", "begin": 0.0, "end": DEADWOOD_DISTANCE, "shadows": true, "margin": 10.0 }])

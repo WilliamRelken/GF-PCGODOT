@@ -25,7 +25,7 @@ func _process(_d : float) -> bool:
 		var into : Dictionary = sets[name.substr(name.rfind("_"))]
 		for i in n.multimesh.instance_count:
 			var t : Transform3D = n.global_transform * n.multimesh.get_instance_transform(i)
-			into[Vector3i((t.origin * 100.0).round())] = [name.substr(0, name.rfind("_")), snappedf(t.basis.get_scale().x, 0.001), snappedf(t.basis.get_euler().y, 0.001)]
+			into[Vector3i((t.origin * Vector3(100.0, 0.0, 100.0)).round())] = [name.substr(0, name.rfind("_")), snappedf(t.basis.get_scale().x, 0.001), snappedf(t.basis.get_euler().y, 0.001)]
 	for other in ["_A", "_B", "_far"]:
 		var same := 0
 		var differ := 0

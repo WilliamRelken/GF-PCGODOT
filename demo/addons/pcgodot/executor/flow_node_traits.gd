@@ -65,6 +65,7 @@ const TABLE := {
 	"spawn_scenes": [true, false],
 	"split_splines": [true, false],
 	"subdivide_segment": [true, false],
+	"settle_on_surface": [false, true],
 	"surface_sampler": [true, false],          # reads MeshInstance3D nodes
 	"texture_sampler": [true, false],
 	# Evaluation-context state, nested graphs, console output: main thread.

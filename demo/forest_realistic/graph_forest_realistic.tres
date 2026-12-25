@@ -1690,6 +1690,18 @@ data = {
 "from_node": &"trees_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"trees_settle",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_settle",
+"to_port": 1
+}, {
+"from_node": &"trees_settle",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"trees_room",
 "to_port": 0
 }, {
@@ -1774,6 +1786,18 @@ data = {
 "from_node": &"far_trees_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"far_trees_settle",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_settle",
+"to_port": 1
+}, {
+"from_node": &"far_trees_settle",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"far_trees_room",
 "to_port": 0
 }, {
@@ -1850,6 +1874,18 @@ data = {
 "to_port": 0
 }, {
 "from_node": &"young_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_settle",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_settle",
+"to_port": 1
+}, {
+"from_node": &"young_settle",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"young_room",
@@ -1954,6 +1990,18 @@ data = {
 "from_node": &"boulders_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"boulders_settle",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_settle",
+"to_port": 1
+}, {
+"from_node": &"boulders_settle",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"boulders_room",
 "to_port": 0
 }, {
@@ -2024,6 +2072,18 @@ data = {
 "to_port": 0
 }, {
 "from_node": &"rocks_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_settle",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_settle",
+"to_port": 1
+}, {
+"from_node": &"rocks_settle",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"rocks_room",
@@ -2128,6 +2188,18 @@ data = {
 "from_node": &"logs_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"logs_settle",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"logs_settle",
+"to_port": 1
+}, {
+"from_node": &"logs_settle",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"logs_room",
 "to_port": 0
 }, {
@@ -2210,6 +2282,18 @@ data = {
 "to_port": 0
 }, {
 "from_node": &"stumps_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_settle",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_settle",
+"to_port": 1
+}, {
+"from_node": &"stumps_settle",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"stumps_room",
@@ -3109,12 +3193,24 @@ data = {
 "position": Vector2(2140, 60),
 "settings": {
 "random_seed": 211,
-"rotation_max": Vector3(0, 360, 0),
+"rotation_max": Vector3(3, 360, 3),
+"rotation_min": Vector3(-3, 0, -3),
 "scale_max": Vector3(1.3, 1.3, 1.3),
 "scale_min": Vector3(0.85, 0.85, 0.85)
 },
 "show_disconnected_inputs": false,
 "template": "transform_points"
+}, {
+"args_port": {},
+"name": &"trees_settle",
+"position": Vector2(2260, -40),
+"settings": {
+"follow_slope": 0.0,
+"footprint": Vector2(0.45, 0.45),
+"sink": 0.06
+},
+"show_disconnected_inputs": false,
+"template": "settle_on_surface"
 }, {
 "args_port": {},
 "name": &"trees_room",
@@ -3256,12 +3352,24 @@ data = {
 "position": Vector2(2140, 360),
 "settings": {
 "random_seed": 211,
-"rotation_max": Vector3(0, 360, 0),
+"rotation_max": Vector3(3, 360, 3),
+"rotation_min": Vector3(-3, 0, -3),
 "scale_max": Vector3(1.3, 1.3, 1.3),
 "scale_min": Vector3(0.85, 0.85, 0.85)
 },
 "show_disconnected_inputs": false,
 "template": "transform_points"
+}, {
+"args_port": {},
+"name": &"far_trees_settle",
+"position": Vector2(2260, 260),
+"settings": {
+"follow_slope": 0.0,
+"footprint": Vector2(0.45, 0.45),
+"sink": 0.06
+},
+"show_disconnected_inputs": false,
+"template": "settle_on_surface"
 }, {
 "args_port": {},
 "name": &"far_trees_room",
@@ -3375,12 +3483,24 @@ data = {
 "position": Vector2(2140, 560),
 "settings": {
 "random_seed": 217,
-"rotation_max": Vector3(0, 360, 0),
+"rotation_max": Vector3(4, 360, 4),
+"rotation_min": Vector3(-4, 0, -4),
 "scale_max": Vector3(1.1, 1.1, 1.1),
 "scale_min": Vector3(0.6, 0.6, 0.6)
 },
 "show_disconnected_inputs": false,
 "template": "transform_points"
+}, {
+"args_port": {},
+"name": &"young_settle",
+"position": Vector2(2260, 460),
+"settings": {
+"follow_slope": 0.0,
+"footprint": Vector2(0.2, 0.2),
+"sink": 0.04
+},
+"show_disconnected_inputs": false,
+"template": "settle_on_surface"
 }, {
 "args_port": {},
 "name": &"young_room",
@@ -3522,11 +3642,23 @@ data = {
 "settings": {
 "random_seed": 223,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(3, 3, 3),
 "scale_min": Vector3(1.5, 1.5, 1.5)
 },
 "show_disconnected_inputs": false,
 "template": "transform_points"
+}, {
+"args_port": {},
+"name": &"boulders_settle",
+"position": Vector2(2260, 960),
+"settings": {
+"follow_slope": 0.7,
+"footprint": Vector2(0.5, 0.75),
+"sink": 0.15
+},
+"show_disconnected_inputs": false,
+"template": "settle_on_surface"
 }, {
 "args_port": {},
 "name": &"boulders_room",
@@ -3628,11 +3760,23 @@ data = {
 "settings": {
 "random_seed": 229,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.5, 1.5, 1.5),
 "scale_min": Vector3(0.35, 0.35, 0.35)
 },
 "show_disconnected_inputs": false,
 "template": "transform_points"
+}, {
+"args_port": {},
+"name": &"rocks_settle",
+"position": Vector2(2260, 1260),
+"settings": {
+"follow_slope": 0.8,
+"footprint": Vector2(0.8, 0.9),
+"sink": 0.05
+},
+"show_disconnected_inputs": false,
+"template": "settle_on_surface"
 }, {
 "args_port": {},
 "name": &"rocks_room",
@@ -3748,11 +3892,23 @@ data = {
 "settings": {
 "random_seed": 253,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.3, 1.3, 1.3),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
 "show_disconnected_inputs": false,
 "template": "transform_points"
+}, {
+"args_port": {},
+"name": &"logs_settle",
+"position": Vector2(2260, 1660),
+"settings": {
+"follow_slope": 1.0,
+"footprint": Vector2(1.5, 0.2),
+"sink": 0.05
+},
+"show_disconnected_inputs": false,
+"template": "settle_on_surface"
 }, {
 "args_port": {},
 "name": &"logs_room",
@@ -3875,11 +4031,23 @@ data = {
 "settings": {
 "random_seed": 259,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.4, 1.4, 1.4),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
 "show_disconnected_inputs": false,
 "template": "transform_points"
+}, {
+"args_port": {},
+"name": &"stumps_settle",
+"position": Vector2(2260, 2060),
+"settings": {
+"follow_slope": 0.5,
+"footprint": Vector2(0.6, 0.6),
+"sink": 0.04
+},
+"show_disconnected_inputs": false,
+"template": "settle_on_surface"
 }, {
 "args_port": {},
 "name": &"stumps_room",
@@ -4041,6 +4209,7 @@ data = {
 "settings": {
 "random_seed": 261,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.6, 1.6, 1.6),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
@@ -4186,6 +4355,7 @@ data = {
 "settings": {
 "random_seed": 263,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.5, 1.5, 1.5),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
@@ -4323,6 +4493,7 @@ data = {
 "settings": {
 "random_seed": 267,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.9, 1.9, 1.9),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
@@ -4460,6 +4631,7 @@ data = {
 "settings": {
 "random_seed": 283,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.6, 1.6, 1.6),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
@@ -4597,6 +4769,7 @@ data = {
 "settings": {
 "random_seed": 289,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.5, 1.5, 1.5),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
@@ -4734,6 +4907,7 @@ data = {
 "settings": {
 "random_seed": 291,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.5, 1.5, 1.5),
 "scale_min": Vector3(0.8, 0.8, 0.8)
 },
@@ -4851,6 +5025,7 @@ data = {
 "settings": {
 "random_seed": 293,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(0.9, 0.9, 0.9),
 "scale_min": Vector3(0.35, 0.35, 0.35)
 },
@@ -4977,6 +5152,7 @@ data = {
 "settings": {
 "random_seed": 297,
 "rotation_max": Vector3(0, 360, 0),
+"rotation_min": Vector3(0, 0, 0),
 "scale_max": Vector3(1.7, 1.7, 1.7),
 "scale_min": Vector3(0.9, 0.9, 0.9)
 },

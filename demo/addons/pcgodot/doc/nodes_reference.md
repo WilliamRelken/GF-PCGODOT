@@ -120,6 +120,7 @@ A complete reference of all 167 node templates in the PCGODOT framework (every s
 | **Physics Shape Sweep** | [physics_shape_sweep.gd](../nodes/physics_shape_sweep.gd) | Sweeps a sphere or box from each point through the Godot physics world. |
 | **Point Neighborhood** | [point_neighborhood.gd](../nodes/point_neighborhood.gd) | Computes neighborhood-derived values such as average center, average density, and distance to center. |
 | **Projection** | [projection.gd](../nodes/projection.gd) | Projects points onto physics colliders along a direction (default) or onto surface data (Surface mode), writing the normal and optionally the rotation and density. |
+| **Settle On Surface** | [settle_on_surface.gd](../nodes/settle_on_surface.gd) | Lowers each point until its footprint rests on the surface data, leaning it towards the slope under it, so rocks, logs and trunks do not float on uneven ground. |
 | **Ray Cast** | [ray_cast.gd](../nodes/ray_cast.gd) | Traces a ray in the current scene from the point position (the attribute can be redefined). |
 | **Reset Point Center** | [reset_point_center.gd](../nodes/reset_point_center.gd) | Moves each point's pivot to a normalized location inside its bounds without moving the bounds box. |
 | **Rotator Op** | [rotator_op.gd](../nodes/rotator_op.gd) | Combine, Invert, Lerp or RotateAroundAxis on the Euler `rotation` or the `rotation_quat` stream. |
