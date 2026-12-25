@@ -20,6 +20,11 @@ static var force_script := false
 static func is_native() -> bool:
 	return not force_script and ClassDB.class_exists(&"LoomPointIndex")
 
+## True when the per-point node kernels (LoomKernels) are served by the native
+## library. A library built before the kernels existed answers false.
+static func has_kernels() -> bool:
+	return not force_script and ClassDB.class_exists(&"LoomKernels")
+
 ## Nearest-point index: build(points), size(), nearest(position),
 ## nearest_many(positions). Ties go to the lowest point index.
 static func point_index():

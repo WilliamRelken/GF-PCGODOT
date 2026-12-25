@@ -45,6 +45,21 @@ func execute(ctx : LoomData.EvaluationContext):
 	var same_scale_on_all_axes : bool = getSettingValue(ctx, "uniform_scale")
 	var turn_in_point_space : bool = getSettingValue(ctx, "rotation_local_space")
 
+	if LoomAccel.has_kernels():
+		# The same loop in the native library, with the same result bit for bit.
+		var point_seeds = moved.getContainerChecked(LoomData.AttrSeed, LoomData.DataType.Int)
+		var moved_streams : Array = ClassDB.class_call_static(&"LoomKernels", &"transform_points",
+			positions, rotations, sizes,
+			point_seeds if point_seeds is PackedInt32Array else PackedInt32Array(),
+			effective_seed(),
+			offset_low, offset_high, turn_low, turn_high, scale_low, scale_high,
+			same_scale_on_all_axes, turn_in_point_space)
+		moved.streams[LoomData.AttrPosition].container = moved_streams[0]
+		moved.streams[LoomData.AttrRotation].container = moved_streams[1]
+		moved.streams[LoomData.AttrSize].container = moved_streams[2]
+		set_output(0, moved)
+		return
+
 	var count : int = positions.size()
 	var generator_seeds := _generator_seeds(moved, positions, count)
 

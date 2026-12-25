@@ -1,6 +1,7 @@
 // PCGODOT native acceleration library: registers the classes with Godot.
 // Copyright 2026 Framedworld. Licensed under the Apache License, Version 2.0.
 #include "loom_box_index.h"
+#include "loom_kernels.h"
 #include "loom_point_index.h"
 #include "loom_sort.h"
 
@@ -15,6 +16,7 @@ void pcgodot_register(godot::ModuleInitializationLevel p_level) {
 		godot::ClassDB::register_class<godot::LoomPointIndex>();
 		godot::ClassDB::register_class<godot::LoomBoxIndex>();
 		godot::ClassDB::register_class<godot::LoomSort>();
+		godot::ClassDB::register_class<godot::LoomKernels>();
 	}
 }
 

@@ -9,6 +9,12 @@ and the Godot Flow contributors, licensed under the Apache License,
 Version 2.0. Portions of the editor, the data model and a number of nodes
 originate from that project.
 
+This copy is a fork of PCGODOT (https://github.com/Framedworld/GF-PCGODOT)
+maintained at https://github.com/WilliamRelken/GF-PCGODOT. Files changed or
+added in the fork are recorded in its git history; the per-point node kernels
+of the native library (demo/addons/pcgodot/native/src/loom_kernels.*) are
+original to the fork.
+
 The bitmap assets in demo/addons/pcgodot/resources/ and the source code of
 the native acceleration library (demo/addons/pcgodot/native/src) are
 original to PCGODOT. The demo dungeon assets
