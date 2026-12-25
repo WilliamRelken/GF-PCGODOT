@@ -719,13 +719,23 @@ static func execute_node(node : LoomNodeBase, instances : Dictionary, graph : Lo
 	if (node.node_template.begins_with("input_") or node.node_template == "input") and node.generated_bulks.size() > 0:
 		return
 
-	node.inputs.clear()
-	var num_ins = node.getMeta().get("ins", []).size()
+	var declared = node.getMeta().get("ins")
+	var num_ins : int = declared.size() if declared is Array else 0
 	if node.node_template == "output":
 		if "out_params" in graph and graph.out_params.size() > 0:
 			num_ins = graph.out_params.size()
 		else:
 			num_ins = max(num_ins, 1)
+	# One native call reads the inputs, the bulk count and every bulk's row;
+	# it declines (null) on anything but plain links to generated outputs.
+	if declared is Array and LoomAccel.has_kernels() and is_same(instances, ctx.gedit_nodes_by_name):
+		var wired = ClassDB.class_call_static(&"LoomKernels", &"wire_element", node.deps, instances, num_ins, declared.size())
+		if wired != null:
+			node.inputs = wired[0]
+			node._prewired = wired
+			execute_element(node, ctx, instances, error_log_override)
+			return
+	node.inputs.clear()
 	node.inputs.resize(num_ins)
 	for conn in node.deps:
 		if conn.get("virtual_variable", false):

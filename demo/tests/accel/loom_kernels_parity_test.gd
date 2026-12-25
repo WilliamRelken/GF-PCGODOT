@@ -1483,3 +1483,115 @@ func test_substract_matches_on_both_backends() -> void:
 				first.getVector3Container(LoomData.AttrPosition), first.getVector3Container(LoomData.AttrSize),
 				second.getVector3Container(LoomData.AttrPosition), second.getVector3Container(LoomData.AttrSize), keep)
 			assert_bool(rows == expected).override_failure_message("rows touched, %s against %s, keep %s" % [pair[0], pair[1], keep]).is_true()
+
+# --- Executor: what an element reads before it runs ---------------------------------
+
+const RerouteNode = preload("res://addons/pcgodot/nodes/reroute.gd")
+
+# A two-input element that notes what each bulk handed it.
+class WiredRecorder extends LoomNodeBase:
+	var seen : Array = []
+	func _init():
+		meta_node = {
+			"title" : "recorder",
+			"settings" : LoomNodeSettings,
+			"ins" : [{ "label" : "a", "data_type" : LoomData.DataType.Invalid }, { "label" : "b", "data_type" : LoomData.DataType.Invalid }],
+			"outs" : [{ "label" : "", "data_type" : LoomData.DataType.Invalid }],
+		}
+	func execute( _ctx ):
+		seen.append(inputs.duplicate())
+
+# Sources by name, each a list of bulks, each bulk a list of labels (null: no data).
+func _wiring_cases() -> Array:
+	return [
+		["one link", { "a": [["a0"]] }, [["a", 0, 0]]],
+		["three bulks", { "a": [["a0"], ["a1"], ["a2"]] }, [["a", 0, 0]]],
+		["two sources on port 0", { "a": [["a0"], ["a1"]], "b": [["b0"]], "c": [["c0"], ["c1"]] }, [["a", 0, 0], ["b", 0, 0], ["c", 0, 1]]],
+		["parameter port", { "a": [["a0"], ["a1"]], "p": [["p0"], ["p1"]] }, [["a", 0, 0], ["p", 0, 3]]],
+		["parameter port only", { "p": [["p0"], ["p1"]] }, [["p", 0, 5]]],
+		["missing source", { "a": [["a0"]] }, [["a", 0, 0], ["nobody", 0, 1]]],
+		["source without bulks", { "a": [["a0"]], "b": [] }, [["a", 0, 0], ["b", 0, 1]]],
+		["port 0 without bulks", { "a": [], "b": [["b0"], ["b1"]] }, [["a", 0, 0], ["b", 0, 1]]],
+		["same port twice", { "a": [["a0"]], "b": [["b0"], ["b1"]] }, [["a", 0, 1], ["b", 0, 1]]],
+		["second output", { "a": [["a0", "a0x"], ["a1", "a1x"]] }, [["a", 1, 0], ["a", 0, 1]]],
+		["empty slot", { "a": [[null, "a0x"]] }, [["a", 0, 0], ["a", 1, 1]]],
+		["no links", { "a": [["a0"]] }, []],
+		["only port 1", { "a": [["a0"], ["a1"]] }, [["a", 0, 1]]],
+	]
+
+func _wired_outcome(case : Array, script_only : bool) -> Array:
+	var labels := {}
+	var instances := {}
+	for source_name in case[1]:
+		var source = RerouteNode.new()
+		source.name = source_name
+		for bulk in case[1][source_name]:
+			var row := []
+			for label in bulk:
+				if label == null:
+					row.append(null)
+					continue
+				var data := LoomData.Data.new()
+				labels[data.get_instance_id()] = label
+				row.append(data)
+			source.generated_bulks.append(row)
+		source.num_generated_bulks = source.generated_bulks.size()
+		instances[source_name] = source
+	var node := WiredRecorder.new()
+	node.name = "recorder"
+	node.node_template = "recorder"
+	node.settings = LoomNodeSettings.new()
+	for link in case[2]:
+		node.deps.append({ "from_node": link[0], "from_port": link[1], "to_node": "recorder", "to_port": link[2] })
+	instances["recorder"] = node
+	var ctx := LoomData.EvaluationContext.new()
+	ctx.gedit_nodes_by_name = instances
+	LoomAccel.force_script = script_only
+	LoomExecutor.execute_node(node, instances, LoomGraphResource.new(), ctx)
+	LoomAccel.force_script = false
+	var named := func(rows : Array) -> Array:
+		var out := []
+		for row in rows:
+			var names := []
+			for entry in row:
+				names.append(labels.get(entry.get_instance_id(), "?") if entry is LoomData.Data else entry)
+			out.append(names)
+		return out
+	return [node.num_connected_bulks, named.call(node.seen), named.call(node.input_bulks), named.call([node.inputs]), String(node.err)]
+
+func test_element_wiring_matches_on_both_backends() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	for case in _wiring_cases():
+		var scripted := _wired_outcome(case, true)
+		var native := _wired_outcome(case, false)
+		assert_bool(native == scripted).override_failure_message("wiring, %s: %s against %s" % [case[0], native, scripted]).is_true()
+		assert_int(scripted[1].size()).override_failure_message("wiring, %s ran no bulk" % case[0]).is_greater(0)
+
+func test_element_wiring_answers_or_declines() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var source = RerouteNode.new()
+	source.set_output(0, LoomData.Data.new())
+	var elements := { "a": source }
+	var plain := { "from_node": "a", "from_port": 0, "to_node": "n", "to_port": 0 }
+	var wire := func(links : Array):
+		return ClassDB.class_call_static(&"LoomKernels", &"wire_element", links, elements, 1, 1)
+	var answer = wire.call([plain])
+	assert_bool(answer is Array and answer.size() == 3).override_failure_message("a plain link is wired").is_true()
+	assert_int(answer[1]).is_equal(1)
+	assert_bool(answer[2][0][0] == source.generated_bulks[0][0]).is_true()
+	var declined := {
+		"virtual link": [plain.merged({ "virtual_variable": true })],
+		"output the bulk lacks": [plain.merged({ "from_port": 1 }, true)],
+		"fractional port": [plain.merged({ "to_port": 0.0 }, true)],
+		"negative port": [plain.merged({ "from_port": -1 }, true)],
+		"link that is not a table": [7],
+	}
+	for label in declined:
+		assert_bool(wire.call(declined[label]) == null).override_failure_message("%s goes to the script" % label).is_true()
+	var odd = RerouteNode.new()
+	odd.generated_bulks = [7]
+	odd.num_generated_bulks = 1
+	elements["a"] = odd
+	assert_bool(wire.call([plain]) == null).override_failure_message("a bulk that is not an array goes to the script").is_true()

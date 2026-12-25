@@ -119,6 +119,13 @@ static var _error_log_mutex := Mutex.new()
 var _defer_error_push : bool = false
 var _deferred_error_pushes : PackedStringArray = PackedStringArray()
 
+# What the executor read natively for this run, handed to the next preExecute():
+# [inputs, connected bulks, rows] of LoomKernels.wire_element, or null.
+var _prewired = null
+# The rows of that answer during the run: readAllInputsForBulk() hands each out
+# once, a second read of a bulk goes through the links again.
+var _bulk_rows = null
+
 # The LoomNodeWidget showing this element in the editor, or null (runtime).
 # Plain Object reference: the widget owns the element, never the reverse.
 var _widget : Object = null
@@ -504,6 +511,13 @@ func preExecute( ctx : LoomData.EvaluationContext ):
 	num_connected_bulks = 0
 	input_bulks = []
 	generated_bulks = []
+
+	_bulk_rows = null
+	if _prewired != null:
+		num_connected_bulks = _prewired[1]
+		_bulk_rows = _prewired[2]
+		_prewired = null
+		return
 
 	for conn in deps:
 		if conn.get("virtual_variable", false):
@@ -1193,6 +1207,13 @@ func _loom_upstream_bulk_output( ctx : LoomData.EvaluationContext, bulk_idx : in
 ## per declared input port, then the wired parameter ports at their own port
 ## index. Parameter ports are not bulked: they always read bulk 0 of their source.
 func readAllInputsForBulk( ctx : LoomData.EvaluationContext, bulk_idx : int ):
+	if _bulk_rows != null and bulk_idx >= 0 and bulk_idx < _bulk_rows.size():
+		var ready = _bulk_rows[ bulk_idx ]
+		if ready != null:
+			_bulk_rows[ bulk_idx ] = null
+			inputs = ready
+			input_bulks.append( ready )
+			return
 	var declared := _loom_declared_input_count()
 	var row := []
 	row.resize( declared )

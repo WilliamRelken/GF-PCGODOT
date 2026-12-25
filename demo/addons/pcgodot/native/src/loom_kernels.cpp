@@ -521,6 +521,7 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("share_streams", "streams", "storage", "canonical", "array_types"), &LoomKernels::share_streams);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("rows_touched", "centers_a", "sizes_a", "centers_b", "sizes_b", "return_hit"), &LoomKernels::rows_touched);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("merge_streams", "stream_tables", "storage", "canonical"), &LoomKernels::merge_streams);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("wire_element", "links", "elements", "input_count", "declared"), &LoomKernels::wire_element);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("set_thread_limit", "limit"), &LoomKernels::set_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("get_thread_limit"), &LoomKernels::get_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("grid_positions", "count_x", "count_y", "count_z", "placement", "spacing"), &LoomKernels::grid_positions);
@@ -2459,5 +2460,166 @@ Variant LoomKernels::merge_streams(const Array &p_stream_tables, const Dictionar
 	Array result;
 	result.push_back(merged);
 	result.push_back(last_name);
+	return result;
+}
+
+namespace {
+
+// One link into the element being wired, with what its source generated.
+struct WiredLink {
+	int64_t to_port = 0;
+	int64_t from_port = 0;
+	bool has_source = false;
+	Array bulks;
+	int64_t generated = 0;
+};
+
+} // namespace
+
+Variant LoomKernels::wire_element(const Array &p_links, const Dictionary &p_elements, int64_t p_input_count, int64_t p_declared) {
+	static const String VIRTUAL = "virtual_variable";
+	static const String FROM_NODE = "from_node";
+	static const String FROM_PORT = "from_port";
+	static const String TO_PORT = "to_port";
+	static const StringName GENERATED_BULKS = "generated_bulks";
+	static const StringName NUM_GENERATED_BULKS = "num_generated_bulks";
+	if (p_input_count < 0 || p_declared < 0) {
+		return Variant();
+	}
+
+	const int64_t link_count = p_links.size();
+	std::vector<WiredLink> links(link_count);
+	for (int64_t i = 0; i < link_count; i++) {
+		const Variant &entry = p_links[i];
+		if (entry.get_type() != Variant::DICTIONARY) {
+			return Variant();
+		}
+		const Dictionary link = entry;
+		if (link.has(VIRTUAL)) {
+			return Variant();
+		}
+		const Variant to_port = link.get(TO_PORT, Variant());
+		const Variant from_port = link.get(FROM_PORT, Variant());
+		if (to_port.get_type() != Variant::INT || from_port.get_type() != Variant::INT) {
+			return Variant();
+		}
+		WiredLink &wired = links[i];
+		wired.to_port = to_port;
+		wired.from_port = from_port;
+		if (wired.to_port < 0 || wired.from_port < 0 || wired.to_port > 4096) {
+			return Variant();
+		}
+		const Variant source = p_elements.get(link.get(FROM_NODE, Variant()), Variant());
+		if (source.get_type() == Variant::NIL) {
+			continue;
+		}
+		if (source.get_type() != Variant::OBJECT) {
+			return Variant();
+		}
+		Object *element = source;
+		if (element == nullptr) {
+			continue;
+		}
+		const Variant bulks = element->get(GENERATED_BULKS);
+		const Variant generated = element->get(NUM_GENERATED_BULKS);
+		if (bulks.get_type() != Variant::ARRAY || generated.get_type() != Variant::INT) {
+			return Variant();
+		}
+		wired.has_source = true;
+		wired.bulks = bulks;
+		wired.generated = generated;
+	}
+
+	// The inputs the executor sets before the element runs: the last bulk of
+	// every source, later links over earlier ones.
+	Array inputs;
+	inputs.resize(p_input_count);
+	int64_t connected = 0;
+	for (const WiredLink &wired : links) {
+		if (!wired.has_source) {
+			continue;
+		}
+		if (wired.to_port == 0) {
+			connected += wired.generated;
+		}
+		const int64_t bulk_count = wired.bulks.size();
+		if (bulk_count == 0) {
+			continue;
+		}
+		const Variant &last = wired.bulks[bulk_count - 1];
+		if (last.get_type() != Variant::ARRAY) {
+			return Variant();
+		}
+		const Array bulk = last;
+		if (wired.from_port < bulk.size()) {
+			if (wired.to_port >= inputs.size()) {
+				inputs.resize(wired.to_port + 1);
+			}
+			inputs[wired.to_port] = bulk[wired.from_port];
+		}
+	}
+	if (connected <= 0) {
+		connected = 1;
+	}
+	if (connected > 65536) {
+		return Variant();
+	}
+
+	// Output `port` as bulk `bulk_index` of the sources linked to it, the
+	// bulks numbered in link order across sources.
+	bool missing = false;
+	auto upstream = [&](int64_t bulk_index, int64_t port) -> Variant {
+		int64_t remaining = bulk_index;
+		for (const WiredLink &wired : links) {
+			if (wired.to_port != port || !wired.has_source) {
+				continue;
+			}
+			const int64_t available = wired.bulks.size();
+			if (remaining < available) {
+				const Variant &entry = wired.bulks[remaining];
+				if (entry.get_type() != Variant::ARRAY) {
+					missing = true;
+					return Variant();
+				}
+				const Array bulk = entry;
+				if (wired.from_port >= bulk.size()) {
+					missing = true;
+					return Variant();
+				}
+				return bulk[wired.from_port];
+			}
+			remaining -= available;
+		}
+		return Variant();
+	};
+
+	Array rows;
+	rows.resize(connected);
+	for (int64_t bulk_index = 0; bulk_index < connected; bulk_index++) {
+		Array row;
+		row.resize(p_declared);
+		for (int64_t port = 0; port < p_declared; port++) {
+			row[port] = upstream(bulk_index, port);
+		}
+		for (const WiredLink &wired : links) {
+			const int64_t port = wired.to_port;
+			if (port < p_declared) {
+				continue;
+			}
+			if (port >= row.size()) {
+				row.resize(port + 1);
+			}
+			row[port] = upstream(0, port);
+		}
+		if (missing) {
+			return Variant();
+		}
+		rows[bulk_index] = row;
+	}
+
+	Array result;
+	result.push_back(inputs);
+	result.push_back(connected);
+	result.push_back(rows);
 	return result;
 }
