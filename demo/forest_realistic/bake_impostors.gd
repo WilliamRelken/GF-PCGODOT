@@ -131,7 +131,7 @@ func _save(tree : String) -> void:
 	text += "[ext_resource type=\"Shader\" path=\"%sshaders/foliage.gdshader\" id=\"1\"]\n" % ROOT
 	text += "[ext_resource type=\"Texture2D\" path=\"%s\" id=\"2\"]\n\n" % png
 	text += "[resource]\nshader = ExtResource(\"1\")\nshader_parameter/albedo_map = ExtResource(\"2\")\n"
-	text += "shader_parameter/flip_back_faces = false\nshader_parameter/normal_strength = 0.0\nshader_parameter/sway = 0.27\nshader_parameter/sway_height = 14.0\nshader_parameter/branch_sway = 0.0\nshader_parameter/flutter = 0.0\n"
+	text += "shader_parameter/flip_back_faces = false\nshader_parameter/normal_strength = 0.0\nshader_parameter/sway = 0.18\nshader_parameter/sway_height = 14.0\nshader_parameter/branch_sway = 0.0\nshader_parameter/flutter = 0.0\n"
 	text += "shader_parameter/backlight = Color(0.06, 0.08, 0.03, 1)\nshader_parameter/alpha_cut = 0.4\n"
 	var file := FileAccess.open(material_path, FileAccess.WRITE)
 	file.store_string(text)

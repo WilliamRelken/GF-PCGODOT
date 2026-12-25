@@ -82,7 +82,7 @@ func _wood(name : String, stem : String, triplanar : float = 0.0, uv_scale := Ve
 ## One wind for every tree, whatever its size: the lean depends on the height
 ## above the root alone, so a young tree moves like the lower part of a tall one
 ## and the wood and the needles of a tree always agree.
-const TREE_WIND := { "sway": 0.27, "sway_height": 14.0, "branch_sway": 0.05 }
+const TREE_WIND := { "sway": 0.18, "sway_height": 14.0, "branch_sway": 0.05 }
 
 func _tree_twig(name : String, stem : String, flutter : float, backlight : Color, tint : Color) -> void:
 	var settings := { "flutter": flutter, "backlight": backlight, "flip_back_faces": false, "normal_strength": 0.5, "tint": tint }

@@ -8,7 +8,7 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_4g5yp")
-shader_parameter/sway = 0.27
+shader_parameter/sway = 0.18
 shader_parameter/sway_height = 14.0
 shader_parameter/branch_sway = 0.05
 shader_parameter/wind_direction = null
