@@ -105,6 +105,10 @@ func _choose_by_point_seed(point_seeds, weights, keep : int, node_seed : int) ->
 	keep = clampi(keep, 0, count)
 	if keep == 0:
 		return PackedInt32Array()
+	if LoomAccel.has_kernels() and point_seeds is PackedInt32Array:
+		var selected = ClassDB.class_call_static(&"LoomKernels", &"select_by_seed", point_seeds, weights, keep, node_seed)
+		if selected != null:
+			return selected
 
 	# Both key sets are filled in one pass: the bare draws, and the draws
 	# skewed by weight. The bare ones win when there are no weights, or when

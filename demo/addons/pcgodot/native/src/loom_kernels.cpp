@@ -17,11 +17,15 @@
 #include <godot_cpp/templates/hash_map.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 
+#include "loom_box_index.h"
+
+#include <godot_cpp/templates/sort_array.hpp>
 #include <godot_cpp/classes/os.hpp>
 
 #include <atomic>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 
 #include <cmath>
 #include <algorithm>
@@ -504,6 +508,15 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("bounds_boxes", "positions", "min", "max"), &LoomKernels::bounds_boxes);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("first_in_cells", "positions", "cell_size"), &LoomKernels::first_in_cells);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("group_indices", "values"), &LoomKernels::group_indices);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("select_by_seed", "point_seeds", "weights", "keep", "node_seed"), &LoomKernels::select_by_seed);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("relax_points", "positions", "extents", "padding", "strength", "passes", "seed"), &LoomKernels::relax_points);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("grid_fill_cells", "centers", "extents", "default_extent", "cell", "fill_y", "world_anchored", "budget"),
+			&LoomKernels::grid_fill_cells);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("attribute_noise", "point_seeds", "positions", "node_seed", "count", "noise_min", "noise_max", "source",
+					"default_source", "mode", "invert_source", "clamp_result"),
+			&LoomKernels::attribute_noise);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("set_thread_limit", "limit"), &LoomKernels::set_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("get_thread_limit"), &LoomKernels::get_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("grid_positions", "count_x", "count_y", "count_z", "placement", "spacing"), &LoomKernels::grid_positions);
@@ -1703,4 +1716,403 @@ void LoomKernels::set_thread_limit(int64_t p_limit) {
 
 int64_t LoomKernels::get_thread_limit() {
 	return thread_limit.load();
+}
+
+// --- Select Points ---------------------------------------------------------------
+
+namespace {
+
+struct KeyLess {
+	const float *keys = nullptr;
+	bool operator()(int32_t p_a, int32_t p_b) const { return keys[p_a] < keys[p_b]; }
+};
+
+} // namespace
+
+Variant LoomKernels::select_by_seed(const PackedInt32Array &p_point_seeds, const Variant &p_weights, int64_t p_keep, int64_t p_node_seed) {
+	const int64_t count = p_point_seeds.size();
+	const bool weighted = p_weights.get_type() == Variant::PACKED_FLOAT32_ARRAY;
+	if (!weighted && p_weights.get_type() != Variant::NIL) {
+		return Variant();
+	}
+	const PackedFloat32Array weight_array = weighted ? (PackedFloat32Array)p_weights : PackedFloat32Array();
+	if (weighted && weight_array.size() != count) {
+		return Variant();
+	}
+	const int64_t keep = std::max<int64_t>(0, std::min(p_keep, count));
+	PackedInt32Array chosen;
+	if (keep == 0) {
+		return chosen;
+	}
+	const int32_t *seeds = p_point_seeds.ptr();
+	const float *weights = weighted ? weight_array.ptr() : nullptr;
+	std::vector<float> draws((size_t)count);
+	std::vector<float> keys((size_t)count);
+	bool any_weighted = false;
+	Pcg32 generator;
+	for (int64_t i = 0; i < count; i++) {
+		generator.seed((uint64_t)((int64_t)seeds[i] ^ p_node_seed));
+		const float draw = randf_range(generator, (float)1e-6, 1.0f);
+		draws[(size_t)i] = draw;
+		if (weights == nullptr) {
+			continue;
+		}
+		const double weight = weights[i];
+		if (weight > 0.0) {
+			any_weighted = true;
+			keys[(size_t)i] = (float)(-std::log((double)draw) / weight);
+		} else {
+			keys[(size_t)i] = (float)(1e6 + (double)draw);
+		}
+	}
+	// The engine's own sort, so equal keys land where Array.sort_custom puts them.
+	std::vector<int32_t> order((size_t)count);
+	for (int64_t i = 0; i < count; i++) {
+		order[(size_t)i] = (int32_t)i;
+	}
+	SortArray<int32_t, KeyLess> sorter;
+	sorter.compare.keys = any_weighted ? keys.data() : draws.data();
+	sorter.sort(order.data(), (int)count);
+	chosen.resize(keep);
+	std::copy(order.begin(), order.begin() + keep, chosen.ptrw());
+	return chosen;
+}
+
+// --- Relax -----------------------------------------------------------------------
+
+Variant LoomKernels::relax_points(const PackedVector3Array &p_positions, const PackedVector3Array &p_extents,
+		double p_padding, double p_strength, int64_t p_passes, int64_t p_seed) {
+	const int64_t count = p_positions.size();
+	if (p_extents.size() != count) {
+		return Variant();
+	}
+	PackedVector3Array positions = p_positions;
+	if (count == 0 || p_passes <= 0) {
+		return positions;
+	}
+	const Vector3 *extents = p_extents.ptr();
+	const real_t margin = (real_t)p_padding;
+	Pcg32 tie_breaker;
+	tie_breaker.seed((uint64_t)p_seed);
+	Ref<LoomBoxIndex> boxes;
+	boxes.instantiate();
+	std::vector<Vector3> pushes((size_t)count);
+	std::vector<int32_t> nearby;
+	for (int64_t pass = 0; pass < p_passes; pass++) {
+		std::fill(pushes.begin(), pushes.end(), Vector3());
+		boxes->clear();
+		boxes->insert(positions, p_extents);
+		Vector3 *at = positions.ptrw();
+		int64_t pairs = 0;
+		for (int64_t i = 0; i < count; i++) {
+			const Vector3 here = at[i];
+			const Vector3 reach((extents[i].x + margin) * 2.0f, (extents[i].y + margin) * 2.0f, (extents[i].z + margin) * 2.0f);
+			boxes->touching_ids(here, reach, nearby);
+			for (const int32_t j : nearby) {
+				if (j <= i) {
+					continue;
+				}
+				const Vector3 gap(at[j].x - here.x, at[j].y - here.y, at[j].z - here.z);
+				const real_t gap_length = std::sqrt(gap.x * gap.x + gap.y * gap.y + gap.z * gap.z);
+				const double distance = gap_length;
+				Vector3 away;
+				if (distance > 0.0001) {
+					away = Vector3(gap.x / gap_length, gap.y / gap_length, gap.z / gap_length);
+				} else {
+					const real_t rx = tie_breaker.randf();
+					const real_t ry = tie_breaker.randf();
+					const real_t rz = tie_breaker.randf();
+					real_t length = rx * rx + ry * ry + rz * rz;
+					if (length != 0) {
+						length = std::sqrt(length);
+						away = Vector3(rx / length, ry / length, rz / length);
+					}
+				}
+				const Vector3 both(extents[i].x + extents[j].x, extents[i].y + extents[j].y, extents[i].z + extents[j].z);
+				const real_t both_length = std::sqrt(both.x * both.x + both.y * both.y + both.z * both.z);
+				const double allowed = (double)both_length * 0.5 + p_padding;
+				if (distance >= allowed) {
+					continue;
+				}
+				const double push = (1.0 - distance / allowed) * 0.5 * p_strength;
+				if (push < 0.01) {
+					continue;
+				}
+				const real_t amount = (real_t)push;
+				const Vector3 moved(away.x * amount, away.y * amount, away.z * amount);
+				Vector3 &mine = pushes[(size_t)i];
+				Vector3 &theirs = pushes[(size_t)j];
+				mine = Vector3(mine.x - moved.x, mine.y - moved.y, mine.z - moved.z);
+				theirs = Vector3(theirs.x + moved.x, theirs.y + moved.y, theirs.z + moved.z);
+				pairs++;
+			}
+		}
+		if (pairs == 0) {
+			break;
+		}
+		for (int64_t i = 0; i < count; i++) {
+			const Vector3 &push = pushes[(size_t)i];
+			at[i] = Vector3(at[i].x + push.x, at[i].y + push.y, at[i].z + push.z);
+		}
+	}
+	return positions;
+}
+
+// --- Grid Fill Bounds ------------------------------------------------------------
+
+namespace {
+
+const int64_t MAX_AXIS_SAMPLES = 16777216;
+
+// Cell centres along one axis of a box; false when they cannot be listed.
+bool axis_samples(double p_center, double p_extent, double p_step, bool p_world_anchored, std::vector<float> &r_samples) {
+	r_samples.clear();
+	if (p_world_anchored) {
+		const double reach = std::fabs(p_extent) * 0.5;
+		const double slack = p_step * 1e-4;
+		const double lowest = std::ceil((p_center - reach - slack) / p_step);
+		const double highest = std::floor((p_center + reach + slack) / p_step);
+		if (!std::isfinite(lowest) || !std::isfinite(highest) || std::fabs(lowest) > 1e15 || std::fabs(highest) > 1e15) {
+			return false;
+		}
+		const int64_t first = (int64_t)lowest;
+		const int64_t last = (int64_t)highest;
+		if (last - first >= MAX_AXIS_SAMPLES) {
+			return false;
+		}
+		for (int64_t multiple = first; multiple <= last; multiple++) {
+			r_samples.push_back((float)((double)multiple * p_step));
+		}
+		return true;
+	}
+	const double rounded = std::round(std::fabs(p_extent) / p_step);
+	if (!std::isfinite(rounded) || rounded >= (double)MAX_AXIS_SAMPLES || !std::isfinite(p_center)) {
+		return false;
+	}
+	const int64_t fitting = std::max<int64_t>(1, (int64_t)rounded);
+	const double start = p_center - ((double)(fitting - 1) * p_step * 0.5);
+	r_samples.resize((size_t)fitting);
+	for (int64_t i = 0; i < fitting; i++) {
+		r_samples[(size_t)i] = (float)(start + (double)i * p_step);
+	}
+	return true;
+}
+
+// roundi(p_value / p_step) as a Vector3i component; false when out of reach.
+inline bool slot_coordinate(double p_value, double p_step, int32_t &r_slot) {
+	const double rounded = std::round(p_value / p_step);
+	if (!(std::fabs(rounded) < 9.0e18)) {
+		return false;
+	}
+	r_slot = (int32_t)(int64_t)rounded;
+	return true;
+}
+
+struct Slot {
+	int32_t x, y, z;
+	bool operator==(const Slot &p_other) const { return x == p_other.x && y == p_other.y && z == p_other.z; }
+};
+
+struct SlotHash {
+	size_t operator()(const Slot &p_slot) const {
+		uint64_t h = (uint64_t)(uint32_t)p_slot.x * 0x9E3779B97F4A7C15ull;
+		h ^= ((uint64_t)(uint32_t)p_slot.y + 0x7F4A7C15ull) * 0xC2B2AE3D27D4EB4Full + (h << 6) + (h >> 2);
+		h ^= ((uint64_t)(uint32_t)p_slot.z + 0x165667B1ull) * 0x165667B19E3779F9ull + (h << 6) + (h >> 2);
+		return (size_t)(h ^ (h >> 29));
+	}
+};
+
+} // namespace
+
+Array LoomKernels::grid_fill_cells(const PackedVector3Array &p_centers, const PackedVector3Array &p_extents,
+		const Vector3 &p_default_extent, const Vector3 &p_cell, bool p_fill_y, bool p_world_anchored, int64_t p_budget) {
+	const int64_t box_count = p_centers.size();
+	const int64_t held = p_extents.size();
+	const Vector3 *centers = p_centers.ptr();
+	const Vector3 *extents = p_extents.ptr();
+	const double step_x = p_cell.x;
+	const double step_y = p_cell.y;
+	const double step_z = p_cell.z;
+	if (!(step_x > 0) || !(step_y > 0) || !(step_z > 0)) {
+		return Array();
+	}
+	std::vector<Vector3> cells;
+	std::vector<int32_t> owners;
+	std::unordered_set<Slot, SlotHash> taken;
+	std::vector<float> xs, ys, zs;
+	std::vector<int32_t> slots_y, slots_z;
+	for (int64_t box = 0; box < box_count && (int64_t)cells.size() < p_budget; box++) {
+		const Vector3 center = centers[box];
+		const Vector3 extent = held == box_count ? extents[box] : (held == 1 ? extents[0] : p_default_extent);
+		if (!axis_samples(center.x, extent.x, step_x, p_world_anchored, xs) || !axis_samples(center.z, extent.z, step_z, p_world_anchored, zs)) {
+			return Array();
+		}
+		if (p_fill_y) {
+			if (!axis_samples(center.y, extent.y, step_y, p_world_anchored, ys)) {
+				return Array();
+			}
+		} else {
+			ys.assign(1, center.y);
+		}
+		slots_y.resize(ys.size());
+		slots_z.resize(zs.size());
+		for (size_t k = 0; k < ys.size(); k++) {
+			if (!slot_coordinate(ys[k], step_y, slots_y[k])) {
+				return Array();
+			}
+		}
+		for (size_t k = 0; k < zs.size(); k++) {
+			if (!slot_coordinate(zs[k], step_z, slots_z[k])) {
+				return Array();
+			}
+		}
+		bool full = false;
+		for (size_t ix = 0; ix < xs.size() && !full; ix++) {
+			Slot slot;
+			if (!slot_coordinate(xs[ix], step_x, slot.x)) {
+				return Array();
+			}
+			for (size_t iy = 0; iy < ys.size() && !full; iy++) {
+				slot.y = slots_y[iy];
+				for (size_t iz = 0; iz < zs.size(); iz++) {
+					if ((int64_t)cells.size() >= p_budget) {
+						full = true;
+						break;
+					}
+					slot.z = slots_z[iz];
+					if (!taken.insert(slot).second) {
+						continue;
+					}
+					cells.push_back(Vector3(xs[ix], ys[iy], zs[iz]));
+					owners.push_back((int32_t)box);
+				}
+			}
+		}
+	}
+	PackedVector3Array out_cells;
+	PackedInt32Array out_owners;
+	out_cells.resize((int64_t)cells.size());
+	out_owners.resize((int64_t)owners.size());
+	if (!cells.empty()) {
+		std::copy(cells.begin(), cells.end(), out_cells.ptrw());
+		std::copy(owners.begin(), owners.end(), out_owners.ptrw());
+	}
+	Array result;
+	result.push_back(out_cells);
+	result.push_back(out_owners);
+	return result;
+}
+
+// --- Attribute Noise -------------------------------------------------------------
+
+Variant LoomKernels::attribute_noise(const Variant &p_point_seeds, const PackedVector3Array &p_positions, int64_t p_node_seed,
+		int64_t p_count, double p_noise_min, double p_noise_max, const Variant &p_source, double p_default_source,
+		int64_t p_mode, bool p_invert_source, bool p_clamp_result) {
+	if (p_count < 0) {
+		return Variant();
+	}
+	// A one-element array applies to every point.
+	PackedInt32Array seed_array;
+	if (p_point_seeds.get_type() == Variant::PACKED_INT32_ARRAY) {
+		seed_array = p_point_seeds;
+	} else if (p_point_seeds.get_type() != Variant::NIL) {
+		return Variant();
+	}
+	const int64_t seeds_held = seed_array.size();
+	const int64_t positions_held = p_positions.size();
+	if ((seeds_held > 1 && seeds_held < p_count) || (seeds_held == 0 && positions_held > 1 && positions_held < p_count)) {
+		return Variant();
+	}
+	PackedFloat32Array floats;
+	PackedInt32Array ints;
+	PackedByteArray bytes;
+	int64_t source_held = 0;
+	const Variant::Type source_type = p_source.get_type();
+	switch (source_type) {
+		case Variant::NIL:
+			break;
+		case Variant::PACKED_FLOAT32_ARRAY:
+			floats = p_source;
+			source_held = floats.size();
+			break;
+		case Variant::PACKED_INT32_ARRAY:
+			ints = p_source;
+			source_held = ints.size();
+			break;
+		case Variant::PACKED_BYTE_ARRAY:
+			bytes = p_source;
+			source_held = bytes.size();
+			break;
+		default:
+			return Variant();
+	}
+	if (source_type != Variant::NIL && (source_held == 0 || (source_held > 1 && source_held < p_count))) {
+		return Variant();
+	}
+	const int32_t *seeds = seed_array.ptr();
+	const Vector3 *positions = p_positions.ptr();
+	const float *float_values = floats.ptr();
+	const int32_t *int_values = ints.ptr();
+	const uint8_t *byte_values = bytes.ptr();
+	const float low = (float)p_noise_min;
+	const float high = (float)p_noise_max;
+
+	PackedFloat32Array results;
+	results.resize(p_count);
+	float *to = p_count > 0 ? results.ptrw() : nullptr;
+	Pcg32 generator;
+	for (int64_t i = 0; i < p_count; i++) {
+		int64_t seed;
+		if (seeds_held > 0) {
+			seed = (int64_t)seeds[seeds_held > 1 ? i : 0] ^ p_node_seed;
+		} else if (positions_held > 0) {
+			seed = point_seed(positions[positions_held > 1 ? i : 0], p_node_seed);
+		} else {
+			seed = p_node_seed + i * 256;
+		}
+		generator.seed((uint64_t)seed);
+		const double noise = randf_range(generator, low, high);
+
+		double source = p_default_source;
+		const int64_t read = source_held > 1 ? i : 0;
+		switch (source_type) {
+			case Variant::PACKED_FLOAT32_ARRAY:
+				source = float_values[read];
+				break;
+			case Variant::PACKED_INT32_ARRAY:
+				source = (double)int_values[read];
+				break;
+			case Variant::PACKED_BYTE_ARRAY:
+				source = byte_values[read] != 0 ? 1.0 : 0.0;
+				break;
+			default:
+				break;
+		}
+		if (p_invert_source) {
+			source = 1.0 - source;
+		}
+		double result;
+		switch (p_mode) {
+			case 1: // Minimum
+				result = source < noise ? source : noise;
+				break;
+			case 2: // Maximum
+				result = source > noise ? source : noise;
+				break;
+			case 3: // Add
+				result = source + noise;
+				break;
+			case 4: // Multiply
+				result = source * noise;
+				break;
+			default: // Set
+				result = noise;
+				break;
+		}
+		if (p_clamp_result) {
+			result = result < 0.0 ? 0.0 : (result > 1.0 ? 1.0 : result);
+		}
+		to[i] = (float)result;
+	}
+	return results;
 }

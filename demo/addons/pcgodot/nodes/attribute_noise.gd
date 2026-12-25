@@ -31,6 +31,20 @@ func _read_source_as_float( stream, index : int ) -> Dictionary:
 			return { "ok": true, "value": 1.0 if stream.container[read_idx] != 0 else 0.0 }
 	return { "ok": false, "value": 0.0 }
 
+## True when the native kernel reads `stream` the way _read_source_as_float
+## does: no stream, or one held in the packed array of its type.
+func _fits_kernel( stream ) -> bool:
+	if stream == null:
+		return true
+	match stream.data_type:
+		LoomData.DataType.Float:
+			return stream.container is PackedFloat32Array
+		LoomData.DataType.Int:
+			return stream.container is PackedInt32Array
+		LoomData.DataType.Bool:
+			return stream.container is PackedByteArray
+	return false
+
 func execute( ctx : LoomData.EvaluationContext ):
 	var in_data : LoomData.Data = require_input(0, ctx, "Input 'In'")
 	if in_data == null:
@@ -76,7 +90,15 @@ func execute( ctx : LoomData.EvaluationContext ):
 	var results := PackedFloat32Array()
 	results.resize(num_points)
 
-	for i in range(num_points):
+	var computed = null
+	if LoomAccel.has_kernels() and _fits_kernel(stream) and (point_seeds == null or point_seeds is PackedInt32Array):
+		computed = ClassDB.class_call_static(&"LoomKernels", &"attribute_noise", point_seeds,
+			positions if positions != null else PackedVector3Array(), node_seed, num_points, noise_min, noise_max,
+			stream.container if stream != null else null, 1.0 if is_density else 0.0, mode, invert_source, clamp_result)
+	if computed != null:
+		results = computed
+
+	for i in range(num_points if computed == null else 0):
 		point_rng.seed = LoomData.resolve_seed(point_seeds, positions, i, node_seed)
 		var noise_val : float = point_rng.randf_range(noise_min, noise_max)
 

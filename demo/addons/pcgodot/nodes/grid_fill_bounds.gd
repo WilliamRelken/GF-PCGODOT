@@ -7,6 +7,8 @@ extends LoomNodeBase
 
 const LoomGridFillBoundsNodeSettings = preload("res://addons/pcgodot/nodes/grid_fill_bounds_settings.gd")
 
+const _Columns = preload("res://addons/pcgodot/flow_data_columns.gd")
+
 const MIN_CELL_SIZE := 0.0001
 ## Fraction of a step by which a world-anchored box is widened, so a cell that
 ## sits exactly on the box face is not lost to float error.
@@ -46,7 +48,11 @@ func execute(ctx : LoomData.EvaluationContext):
 			else:
 				setError("Input bounds must provide position for each point")
 			return
-		for box : int in box_count:
+		var filled := _fill_natively(centers, extents, cell)
+		if not filled.is_empty():
+			cells = filled[0]
+			owners = filled[1]
+		for box : int in (box_count if filled.is_empty() else 0):
 			if cells.size() >= settings.max_points:
 				break
 			var extent : Vector3 = settings.bounds_size
@@ -56,7 +62,12 @@ func execute(ctx : LoomData.EvaluationContext):
 				extent = extents[0]
 			_fill_box(centers[box], extent, cell, box, cells, owners, taken)
 	else:
-		_fill_box(settings.bounds_center, settings.bounds_size, cell, 0, cells, owners, taken)
+		var filled := _fill_natively(PackedVector3Array([settings.bounds_center]), PackedVector3Array([settings.bounds_size]), cell)
+		if filled.is_empty():
+			_fill_box(settings.bounds_center, settings.bounds_size, cell, 0, cells, owners, taken)
+		else:
+			cells = filled[0]
+			owners = filled[1]
 
 	var cell_count : int = cells.size()
 	var result := LoomData.Data.new()
@@ -80,9 +91,14 @@ func execute(ctx : LoomData.EvaluationContext):
 		out_sizes = _add_vector_stream(result, LoomData.AttrSize, cell_count)
 	if not result.hasStream(LoomData.AttrRotation):
 		_add_vector_stream(result, LoomData.AttrRotation, cell_count)
-	for i : int in cell_count:
-		out_positions[i] = cells[i]
-		out_sizes[i] = cell
+	if out_positions.size() == cell_count and out_sizes.size() == cell_count:
+		result.streams[LoomData.AttrPosition].container = cells.duplicate()
+		out_sizes.fill(cell)
+		result.streams[LoomData.AttrSize].container = out_sizes
+	else:
+		for i : int in cell_count:
+			out_positions[i] = cells[i]
+			out_sizes[i] = cell
 
 	if settings.source_index_attribute != "":
 		result.registerStream(settings.source_index_attribute, owners, LoomData.DataType.Int)
@@ -97,6 +113,14 @@ func execute(ctx : LoomData.EvaluationContext):
 	result.registerStream(LoomData.AttrSeed, LoomData.point_seed_stream(cells, effective_seed()), LoomData.DataType.Int)
 
 	set_output(0, result)
+
+## [cells, owners] of all the boxes from the native library, or an empty
+## array when it is absent or leaves the boxes to _fill_box().
+func _fill_natively(centers : PackedVector3Array, extents : PackedVector3Array, cell : Vector3) -> Array:
+	if not LoomAccel.has_kernels():
+		return []
+	return ClassDB.class_call_static(&"LoomKernels", &"grid_fill_cells", centers, extents, settings.bounds_size, cell,
+		settings.fill_y_axis, settings.world_anchored, settings.max_points)
 
 ## Adds the cells of one box to `cells` (and the box index to `owners`),
 ## skipping grid cells already present in `taken`. Never goes past the point
@@ -152,9 +176,17 @@ func _inherit_streams(boxes : LoomData.Data, owners : PackedInt32Array) -> LoomD
 		var from = stream.container
 		var from_size : int = from.size()
 		var column = LoomData.Data.newContainerOfType(stream.data_type)
-		column.resize(cell_count)
-		for i : int in cell_count:
-			column[i] = from[LoomData.bcast_idx(from_size, owners[i])]
+		# A column already held in the packed array of its type is gathered in
+		# one call; anything else element by element.
+		var gathered = null
+		if from_size == boxes.size() and typeof(from) == typeof(column) and typeof(from) != TYPE_ARRAY:
+			gathered = _Columns.pick(from, owners)
+		if gathered != null and typeof(gathered) == typeof(column) and gathered.size() == cell_count:
+			column = gathered
+		else:
+			column.resize(cell_count)
+			for i : int in cell_count:
+				column[i] = from[LoomData.bcast_idx(from_size, owners[i])]
 		inherited.registerStream(stream.name, column, stream.data_type)
 	inherited.tags = boxes.tags.duplicate()
 	return inherited

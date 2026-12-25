@@ -269,6 +269,17 @@ PackedInt32Array LoomBoxIndex::query(const PackedVector3Array &p_centers, const 
 	return chosen_ids(hit, p_return_hit);
 }
 
+void LoomBoxIndex::touching_ids(const Vector3 &p_center, const Vector3 &p_size, std::vector<int32_t> &r_ids) const {
+	r_ids.clear();
+	visit_touching(make_box(p_center, p_size), [&r_ids](int32_t p_id) {
+		r_ids.push_back(p_id);
+		return true;
+	});
+	// A box stored in several cells is visited once per cell.
+	std::sort(r_ids.begin(), r_ids.end());
+	r_ids.erase(std::unique(r_ids.begin(), r_ids.end()), r_ids.end());
+}
+
 PackedInt32Array LoomBoxIndex::touching_any(const PackedVector3Array &p_centers, const PackedVector3Array &p_sizes, bool p_return_hit) const {
 	if (p_centers.size() != p_sizes.size()) {
 		return PackedInt32Array();

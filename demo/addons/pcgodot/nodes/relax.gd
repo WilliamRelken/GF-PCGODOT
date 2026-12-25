@@ -47,6 +47,13 @@ func execute(ctx : LoomData.EvaluationContext):
 	var tie_breaker := RandomNumberGenerator.new()
 	tie_breaker.seed = effective_seed()
 
+	if LoomAccel.has_kernels():
+		var settled = ClassDB.class_call_static(&"LoomKernels", &"relax_points", positions, extents, padding, strength, passes, effective_seed())
+		if settled != null:
+			relaxed.streams[LoomData.AttrPosition].container = settled
+			set_output(0, relaxed)
+			return
+
 	var boxes = LoomAccel.box_index()
 	for _pass : int in passes:
 		# All pushes of a pass are measured on the same snapshot and applied

@@ -1086,3 +1086,161 @@ func test_threaded_kernels_match_for_every_thread_count() -> void:
 					assert_bool(outcome[1] == reference[kernel]).override_failure_message("%s, %d points: thread limit %d differs from 1" % [kernel, count, limit]).is_true()
 	_set_thread_limit(0)
 	assert_int(ClassDB.class_call_static(&"LoomKernels", &"get_thread_limit")).is_equal(0)
+
+# --- Select Points, Relax, Grid Fill Bounds, Attribute Noise ----------------------
+
+const SelectPointsNode = preload("res://addons/pcgodot/nodes/select_points.gd")
+const RelaxNode = preload("res://addons/pcgodot/nodes/relax.gd")
+const GridFillBoundsNode = preload("res://addons/pcgodot/nodes/grid_fill_bounds.gd")
+const GridFillBoundsSettings = preload("res://addons/pcgodot/nodes/grid_fill_bounds_settings.gd")
+const AttributeNoiseNode = preload("res://addons/pcgodot/nodes/attribute_noise.gd")
+
+func _expect_same(outcomes : Array, what : String) -> void:
+	assert_bool(outcomes[0] == outcomes[1]) \
+		.override_failure_message("%s: '%s' vs '%s'" % [what, outcomes[0][0], outcomes[1][0]]).is_true()
+
+## Points with a weight column full of awkward values and, on request, a seed
+## column in which many points share a seed (so their random keys tie).
+func _selectable(count : int, seed_value : int, seeds : String) -> LoomData.Data:
+	var data := _boxes(count, seed_value, 40.0, "per_point")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var weights := PackedFloat32Array()
+	var whole := PackedInt32Array()
+	var flags := PackedByteArray()
+	var point_seeds := PackedInt32Array()
+	for k in count:
+		weights.append([0.0, -1.0, NAN, INF, 1e-30, 3.0][k % 6] if k % 4 == 0 else rng.randf_range(0.01, 5.0))
+		whole.append(rng.randi_range(-2, 6))
+		flags.append(k % 3)
+		point_seeds.append(rng.randi_range(0, 40) if seeds == "tied" else rng.randi_range(-2147483648, 2147483647))
+	data.registerStream("weight", weights, LoomData.DataType.Float)
+	data.registerStream("whole", whole, LoomData.DataType.Int)
+	data.registerStream("flag", flags, LoomData.DataType.Bool)
+	data.registerStream("none", PackedFloat32Array([0.0]), LoomData.DataType.Float)
+	data.registerStream("shared", PackedFloat32Array([2.5]), LoomData.DataType.Float)
+	if seeds != "none":
+		data.registerStream(LoomData.AttrSeed, point_seeds, LoomData.DataType.Int)
+	return data
+
+func test_select_points_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	for count in [0, 1, 2, 15, 16, 17, 33, 500, 4097]:
+		for seeds in ["tied", "own", "none"]:
+			var data := _selectable(count, 300 + count, seeds)
+			for weight_name in ["", "weight", "whole", "flag", "none", "shared", "v", "missing"]:
+				for ratio in [0.0, 0.2, 0.5, 0.999, 1.0]:
+					var settings := LoomSelectPointsNodeSettings.new()
+					settings.weight_name = weight_name
+					settings.ratio = ratio
+					settings.random_seed = 5
+					_expect_same(_both(SelectPointsNode, settings, [data]), "select %d points, seeds %s, weight '%s', ratio %s" % [count, seeds, weight_name, ratio])
+
+func test_relax_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	for sizes in ["per_point", "shared", "none", "awkward"]:
+		for count in [0, 1, 2, 60, 700]:
+			var data := _boxes(count, 400 + count, 6.0, sizes)
+			# Some points on top of each other, which draw a random direction.
+			var positions := data.getVector3Container(LoomData.AttrPosition)
+			for k in range(0, count - 3, 9):
+				positions[k + 1] = positions[k]
+				positions[k + 2] = positions[k] + Vector3(0.00005, 0, 0)
+			data.registerStream(LoomData.AttrPosition, positions, LoomData.DataType.Vector)
+			for tuning in [[10, 0.5, 0.0], [1, 1.0, 0.5], [3, 0.25, -0.2], [0, 0.5, 0.0], [4, 0.0, 1.0], [2, 7.5, 3.0]]:
+				var settings := LoomRelaxNodeSettings.new()
+				settings.num_iterations = tuning[0]
+				settings.strength = tuning[1]
+				settings.padding = tuning[2]
+				settings.random_seed = 9
+				_expect_same(_both(RelaxNode, settings, [data]), "relax %d points, sizes %s, %s" % [count, sizes, tuning])
+
+func test_grid_fill_bounds_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var inputs := []
+	for count in [0, 1, 7, 150]:
+		var boxes := _boxes(count, 500 + count, 12.0, "per_point", true)
+		var extents := boxes.getVector3Container(LoomData.AttrSize)
+		for k in extents.size():
+			match k % 11:
+				3: extents[k] = Vector3.ZERO
+				5: extents[k] = Vector3(-4.0, 2.0, -0.3)
+				7: extents[k] = Vector3(6.5, 0.0, 9.25)
+		boxes.registerStream(LoomData.AttrSize, extents, LoomData.DataType.Vector)
+		boxes.registerStream("one", PackedFloat32Array([4.5]), LoomData.DataType.Float)
+		boxes.registerStream("label", PackedStringArray(["only"]), LoomData.DataType.String)
+		inputs.append([boxes])
+	inputs.append([_boxes(40, 77, 5.0, "shared")])
+	inputs.append([_boxes(40, 78, 5.0, "none")])
+	inputs.append([_attribute_data(25)])	# no position stream
+	inputs.append([])
+	for input in inputs:
+		for cell_size in [Vector3.ONE, Vector3(0.5, 2.0, 0.75), Vector3(-1.5, 0.0, 3.0), Vector3(0.3, 0.3, 0.3)]:
+			for flags in range(16):
+				for budget in [100000, 37, 1]:
+					if budget != 100000 and flags % 5 != 0:
+						continue
+					var settings := GridFillBoundsSettings.new()
+					settings.cell_size = cell_size
+					settings.bounds_center = Vector3(1.25, -3.0, 0.5)
+					settings.bounds_size = Vector3(7.0, 2.0, 4.5)
+					settings.fill_y_axis = flags & 1 != 0
+					settings.world_anchored = flags & 2 != 0
+					settings.copy_input_attributes = flags & 4 != 0
+					settings.use_input_bounds = flags & 8 == 0
+					settings.source_index_attribute = "from" if flags % 3 == 0 else ""
+					settings.max_points = budget
+					settings.random_seed = 3
+					_expect_same(_both(GridFillBoundsNode, settings, input),
+						"grid fill, %d boxes, cell %s, flags %d, budget %d" % [input[0].size() if input.size() > 0 else -1, cell_size, flags, budget])
+
+func test_attribute_noise_matches_on_both_backends() -> void:
+	if not _native():
+		return
+	var inputs := []
+	for seeds in ["own", "none"]:
+		var data := _selectable(900, 600, seeds)
+		data.registerStream("f", _attribute_data(900).findStream("f").container, LoomData.DataType.Float)
+		var loose := []	# a Float stream held in a plain Array
+		for k in 900:
+			loose.append([1.5, 2, 3.25][k % 3])
+		data.registerStream("loose", loose, LoomData.DataType.Float)
+		inputs.append(data)
+	inputs.append(_attribute_data(300))	# neither seeds nor positions
+	inputs.append(_selectable(0, 601, "own"))
+	inputs.append(_selectable(1, 602, "own"))
+	for data in inputs:
+		for attribute in ["density", "f", "weight", "whole", "flag", "shared", "fresh", "position.y", "v", "s", "loose", " f ", ""]:
+			for mode in LoomAttributeNoiseNodeSettings.eMode.values():
+				for options in range(4):
+					for limits in [[0.0, 1.0], [-2.5, 0.25], [3.0, -3.0], [0.5, 0.5]]:
+						if limits != [0.0, 1.0] and options != 1:
+							continue
+						var settings := LoomAttributeNoiseNodeSettings.new()
+						settings.target_attribute = attribute
+						settings.mode = mode
+						settings.noise_min = limits[0]
+						settings.noise_max = limits[1]
+						settings.invert_source = options & 1 != 0
+						settings.clamp_result = options & 2 != 0
+						settings.random_seed = 21
+						_expect_same(_both(AttributeNoiseNode, settings, [data]),
+							"attribute noise on '%s', %d points, mode %d, options %d, limits %s" % [attribute, data.size(), mode, options, limits])
+
+## The kernels themselves must answer (and not quietly leave the work to the
+## script loop) for the inputs the city graph gives them.
+func test_city_kernels_answer() -> void:
+	if not _native():
+		return
+	var data := _selectable(200, 700, "own")
+	var seeds : PackedInt32Array = data.findStream(LoomData.AttrSeed).container
+	var positions := data.getVector3Container(LoomData.AttrPosition)
+	var extents := data.getVector3Container(LoomData.AttrSize)
+	assert_int(ClassDB.class_call_static(&"LoomKernels", &"select_by_seed", seeds, null, 50, 5).size()).is_equal(50)
+	assert_int(ClassDB.class_call_static(&"LoomKernels", &"select_by_seed", seeds, data.findStream("weight").container, 50, 5).size()).is_equal(50)
+	assert_int(ClassDB.class_call_static(&"LoomKernels", &"relax_points", positions, extents, 0.0, 0.5, 2, 5).size()).is_equal(200)
+	assert_int(ClassDB.class_call_static(&"LoomKernels", &"grid_fill_cells", positions, extents, Vector3.ONE, Vector3.ONE, false, false, 100000).size()).is_equal(2)
+	assert_int(ClassDB.class_call_static(&"LoomKernels", &"attribute_noise", seeds, positions, 5, 200, 0.0, 1.0, null, 1.0, 0, false, true).size()).is_equal(200)

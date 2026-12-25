@@ -211,6 +211,38 @@ public:
 	/// in first-seen order. Null for any other container.
 	static Variant group_indices(const Variant &p_values);
 
+	// --- Select Points, Relax, Grid Fill Bounds, Attribute Noise -------------------
+
+	/// Select Points with per-point seeds: the `p_keep` points with the
+	/// smallest random keys, smallest first. `p_weights` is a float array with
+	/// one weight per point, or null. Ties fall as Array.sort_custom leaves
+	/// them. Null when the arrays do not fit together.
+	static Variant select_by_seed(const PackedInt32Array &p_point_seeds, const Variant &p_weights, int64_t p_keep, int64_t p_node_seed);
+
+	/// Relax: `p_positions` after up to `p_passes` passes of pushing apart the
+	/// points whose boxes (`p_extents`, grown by the padding) touch. Null when
+	/// the arrays differ in length.
+	static Variant relax_points(const PackedVector3Array &p_positions, const PackedVector3Array &p_extents,
+			double p_padding, double p_strength, int64_t p_passes, int64_t p_seed);
+
+	/// Grid Fill Bounds: [cell centres, index of the box each came from] for
+	/// the boxes at `p_centers`. A box takes its extent from `p_extents` (one
+	/// per box, or one for all) or else `p_default_extent`. At most `p_budget`
+	/// cells; a cell reached by several boxes belongs to the first. An empty
+	/// array when a box is not finite or has too many cells to list.
+	static Array grid_fill_cells(const PackedVector3Array &p_centers, const PackedVector3Array &p_extents,
+			const Vector3 &p_default_extent, const Vector3 &p_cell, bool p_fill_y, bool p_world_anchored, int64_t p_budget);
+
+	/// Attribute Noise: a random value in [p_noise_min, p_noise_max] per point
+	/// combined with the point's source value (`p_source`: a float, int or
+	/// byte array, or null for `p_default_source`). `p_point_seeds` is an int
+	/// array or null, then positions seed the points, then the index. Modes
+	/// as LoomAttributeNoiseNodeSettings.eMode. Null when an array is too
+	/// short or of another type.
+	static Variant attribute_noise(const Variant &p_point_seeds, const PackedVector3Array &p_positions, int64_t p_node_seed,
+			int64_t p_count, double p_noise_min, double p_noise_max, const Variant &p_source, double p_default_source,
+			int64_t p_mode, bool p_invert_source, bool p_clamp_result);
+
 	// --- Threads -----------------------------------------------------------------
 
 	/// How many threads the kernels with independent points (Transform,

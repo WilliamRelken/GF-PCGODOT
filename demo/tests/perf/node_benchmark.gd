@@ -184,6 +184,11 @@ func _node_cases(n : int, inputs : Dictionary) -> Array:
 		_nc("self_pruning (bounds overlap)", "self_pruning", {}, [pts]),
 		_nc("partition by group (10 values)", "partition", { "attribute_name": "group" }, [pts]),
 		_nc("sort by density", "sort", { "sort_by": "density" }, [pts]),
+		_nc("select_points half", "select_points", { "ratio": 0.5 }, [pts]),
+		_nc("select_points half, weighted by density", "select_points", { "ratio": 0.5, "weight_name": "density" }, [pts]),
+		_nc("relax 2 iterations", "relax", { "num_iterations": 2 }, [pts]),
+		_nc("grid_fill_bounds n/16 boxes", "grid_fill_bounds", { "cell_size": Vector3(0.5, 0.5, 0.5) }, [inputs.anchors_16]),
+		_nc("attribute_noise multiply density", "attribute_noise", { "mode": 4 }, [pts]),
 		_nc("grid n points", "grid", { "x": int(sqrt(float(n))), "y": 1, "z": n / maxi(1, int(sqrt(float(n)))) }, []),
 	]
 	return cases
