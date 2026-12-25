@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://forest_realistic/shaders/foliage.gdshader" id="1_kul24"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/grass_albedo.png" id="2_mraya"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/grass_arm.jpg" id="3_6plyg"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/grass_normal.jpg" id="4_rh8f8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_kul24")
+shader_parameter/albedo_map = ExtResource("2_mraya")
+shader_parameter/normal_map = ExtResource("4_rh8f8")
+shader_parameter/arm_map = ExtResource("3_6plyg")
+shader_parameter/tint = null
+shader_parameter/alpha_cut = 0.35
+shader_parameter/normal_strength = null
+shader_parameter/backlight = Color(0.22, 0.3, 0.08, 1)
+shader_parameter/flip_back_faces = null
+shader_parameter/sway = 0.05
+shader_parameter/sway_height = 0.3
+shader_parameter/flutter = 0.004
+shader_parameter/wind_direction = null
+shader_parameter/wind_speed = null

@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/stump_1_albedo.jpg" id="1_ow8qj"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/stump_1_normal.jpg" id="2_pa5y1"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/stump_1_arm.jpg" id="3_uqlt8"]
+
+[resource]
+albedo_texture = ExtResource("1_ow8qj")
+orm_texture = ExtResource("3_uqlt8")
+normal_enabled = true
+normal_texture = ExtResource("2_pa5y1")
+texture_filter = 5

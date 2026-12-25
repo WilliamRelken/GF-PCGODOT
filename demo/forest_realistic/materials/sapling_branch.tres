@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_albedo.jpg" id="1_ntq0k"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_normal.jpg" id="2_1jxqp"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_arm.jpg" id="3_ja01n"]
+
+[resource]
+albedo_texture = ExtResource("1_ntq0k")
+orm_texture = ExtResource("3_ja01n")
+normal_enabled = true
+normal_texture = ExtResource("2_1jxqp")
+texture_filter = 5

@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://forest_realistic/forest_realistic.gd" id="1_scene"]
+[ext_resource type="Script" path="res://addons/pcgodot/world/flow_world_3d.gd" id="2_world"]
+[ext_resource type="Resource" path="res://forest_realistic/graph_forest_realistic.tres" id="3_graph"]
+[ext_resource type="Script" path="res://addons/pcgodot/world/flow_generation_source.gd" id="4_source"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/sky_partly_cloudy_2k.hdr" id="5_sky"]
+
+[sub_resource type="PanoramaSkyMaterial" id="Sky_material"]
+panorama = ExtResource("5_sky")
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+ambient_light_source = 3
+ambient_light_energy = 1.0
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 0.9
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 2.5
+fog_enabled = true
+fog_light_color = Color(0.62, 0.7, 0.78, 1)
+fog_density = 0.0016
+fog_aerial_perspective = 0.5
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.3
+glow_bloom = 0.05
+
+[node name="ForestRealistic" type="Node3D"]
+script = ExtResource("1_scene")
+hill_height = 34.0
+
+[node name="LoomWorld3D" type="Node3D" parent="."]
+script = ExtResource("2_world")
+graph = ExtResource("3_graph")
+world_bounds = AABB(-512, -150, -512, 1024, 400, 1024)
+generation_radius = {
+0: 4000.0,
+16: 56.0,
+32: 320.0
+}
+cleanup_radius_multiplier = 1.15
+frame_budget_ms = 4.0
+max_concurrent_cells = 2
+cell_pool_size = 512
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+fov = 65.0
+near = 0.1
+far = 1500.0
+
+[node name="Source" type="Node3D" parent="Camera3D"]
+script = ExtResource("4_source")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 2.2
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_blur = 1.2
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 110.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Overlay"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 1200.0
+offset_bottom = 34.0

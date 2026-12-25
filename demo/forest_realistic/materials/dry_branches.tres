@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_albedo.jpg" id="1_cwcxr"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_normal.jpg" id="2_pnfil"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_arm.jpg" id="3_swanm"]
+
+[resource]
+albedo_texture = ExtResource("1_cwcxr")
+orm_texture = ExtResource("3_swanm")
+normal_enabled = true
+normal_texture = ExtResource("2_pnfil")
+texture_filter = 5

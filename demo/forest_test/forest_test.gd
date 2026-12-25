@@ -116,10 +116,15 @@ func _build_collision() -> void:
 	add_child(body)
 	move_child(body, 0)
 
-func _build_ground() -> void:
+## What the ground is drawn with; a scene that extends this one may give its own.
+func _ground_material() -> Material:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.roughness = 1.0
+	return material
+
+func _build_ground() -> void:
+	var material := _ground_material()
 	var holder := Node3D.new()
 	holder.name = "GroundMeshes"
 	add_child(holder)
@@ -287,8 +292,11 @@ func _finish() -> void:
 	if OS.has_environment("FOREST_SHOT"):
 		# From above the canopy, so the picture shows the forest and not one trunk.
 		set_process(false)
-		camera.position.y += 16.0
-		camera.rotation.x = -0.22
+		# FOREST_SHOT_LIFT=0 keeps the picture at eye height.
+		var lift := float(OS.get_environment("FOREST_SHOT_LIFT")) if OS.has_environment("FOREST_SHOT_LIFT") else 16.0
+		camera.position.y += lift
+		if lift > 0.0:
+			camera.rotation.x = -0.22
 		for i in 3:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOREST_SHOT"))

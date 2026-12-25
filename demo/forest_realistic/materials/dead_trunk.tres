@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_albedo.jpg" id="1_4m326"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_normal.jpg" id="2_8we2k"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_arm.jpg" id="3_ih8g6"]
+
+[resource]
+albedo_texture = ExtResource("1_4m326")
+orm_texture = ExtResource("3_ih8g6")
+normal_enabled = true
+normal_texture = ExtResource("2_8we2k")
+texture_filter = 5

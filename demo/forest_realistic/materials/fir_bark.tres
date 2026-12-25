@@ -1,0 +1,14 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_albedo.jpg" id="1_8g3nv"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_normal.jpg" id="2_s0smd"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/fir_bark_arm.jpg" id="3_jx060"]
+
+[resource]
+albedo_texture = ExtResource("1_8g3nv")
+orm_texture = ExtResource("3_jx060")
+normal_enabled = true
+normal_texture = ExtResource("2_s0smd")
+uv1_scale = Vector3(1.2, 1.2, 1)
+uv1_offset = Vector3(0, 0.9, 0)
+texture_filter = 5
