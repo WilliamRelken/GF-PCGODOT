@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/log_2_albedo.jpg" id="1_awvat"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/log_2_normal.jpg" id="2_earmi"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/log_2_arm.jpg" id="3_360mn"]
+
+[resource]
+albedo_texture = ExtResource("1_awvat")
+orm_texture = ExtResource("3_360mn")
+normal_enabled = true
+normal_texture = ExtResource("2_earmi")
+texture_filter = 5

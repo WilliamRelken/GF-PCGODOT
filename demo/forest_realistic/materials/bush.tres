@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://forest_realistic/shaders/foliage.gdshader" id="1_welgi"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bush_albedo.png" id="2_tgmce"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bush_arm.jpg" id="3_okq2q"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bush_normal.jpg" id="4_hqrqq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_welgi")
+shader_parameter/albedo_map = ExtResource("2_tgmce")
+shader_parameter/normal_map = ExtResource("4_hqrqq")
+shader_parameter/arm_map = ExtResource("3_okq2q")
+shader_parameter/tint = null
+shader_parameter/alpha_cut = null
+shader_parameter/normal_strength = null
+shader_parameter/backlight = Color(0.16, 0.24, 0.06, 1)
+shader_parameter/flip_back_faces = null
+shader_parameter/sway = 0.04
+shader_parameter/sway_height = 1.5
+shader_parameter/flutter = 0.01
+shader_parameter/wind_direction = null
+shader_parameter/wind_speed = null

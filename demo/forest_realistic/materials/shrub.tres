@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://forest_realistic/shaders/foliage.gdshader" id="1_re2u1"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/shrub_albedo.png" id="2_im8uk"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/shrub_arm.jpg" id="3_ts6u7"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/shrub_normal.jpg" id="4_hyng7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_re2u1")
+shader_parameter/albedo_map = ExtResource("2_im8uk")
+shader_parameter/normal_map = ExtResource("4_hyng7")
+shader_parameter/arm_map = ExtResource("3_ts6u7")
+shader_parameter/tint = null
+shader_parameter/alpha_cut = null
+shader_parameter/normal_strength = null
+shader_parameter/backlight = Color(0.18, 0.26, 0.07, 1)
+shader_parameter/flip_back_faces = null
+shader_parameter/sway = 0.04
+shader_parameter/sway_height = 0.5
+shader_parameter/flutter = 0.006
+shader_parameter/wind_direction = null
+shader_parameter/wind_speed = null

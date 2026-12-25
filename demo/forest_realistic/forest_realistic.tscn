@@ -43,7 +43,7 @@ world_bounds = AABB(-512, -150, -512, 1024, 400, 1024)
 generation_radius = {
 0: 4000.0,
 16: 56.0,
-32: 320.0
+32: 200.0, 64: 330.0
 }
 cleanup_radius_multiplier = 1.15
 frame_budget_ms = 4.0

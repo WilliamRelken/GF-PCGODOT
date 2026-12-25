@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_albedo.jpg" id="1_87gxc"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_normal.jpg" id="2_ghvjc"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_arm.jpg" id="3_jfp8p"]
+
+[resource]
+albedo_texture = ExtResource("1_87gxc")
+orm_texture = ExtResource("3_jfp8p")
+normal_enabled = true
+normal_texture = ExtResource("2_ghvjc")
+texture_filter = 5

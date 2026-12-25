@@ -47,6 +47,11 @@ func run( ctx : LoomData.EvaluationContext ):
 func execute( ctx : LoomData.EvaluationContext ):
 	var fallback : AABB = getSettingValue( ctx, "fallback_bounds", settings.fallback_bounds )
 	var aabb := bounds_for( ctx, fallback )
+	var margin := float( getSettingValue( ctx, "margin", 0.0 ) )
+	if margin != 0.0:
+		# Never past the middle: a box shrunk further would turn inside out.
+		var grow := Vector3( maxf( margin, -aabb.size.x * 0.5 ), 0.0, maxf( margin, -aabb.size.z * 0.5 ) )
+		aabb = AABB( aabb.position - grow, aabb.size + grow * 2.0 )
 	var out : LoomData.Data
 	if settings.output_mode == GetExecutionBoundsSettings.eOutputMode.Shape:
 		out = LoomData.Data.from_shape( LoomBoxVolume.from_aabb( aabb, getSettingValue( ctx, "steepness", 1.0 ) ) )

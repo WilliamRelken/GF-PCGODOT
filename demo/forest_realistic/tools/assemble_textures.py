@@ -5,9 +5,37 @@ import os, shutil, sys
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]
 os.makedirs(dst, exist_ok=True)
+def grey(path):
+    im = Image.open(path)
+    if im.mode.startswith("I"):
+        # 16-bit maps: PIL would clip them instead of scaling.
+        im = im.point(lambda v: v / 257.0).convert("L")
+    return im.convert("L")
+def settings(out, normal=False, cutout=False):
+    """Import settings for a new texture; Godot completes the file on import."""
+    path = os.path.join(dst, out + ".import")
+    if os.path.exists(path):
+        return
+    open(path, "w").write("""[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://forest_realistic/textures/%s"
+
+[params]
+
+compress/mode=2
+compress/normal_map=%d
+mipmaps/generate=true
+mipmaps/preserve_alpha_test_coverage=%s
+""" % (out, 1 if normal else 2, "true" if cutout else "false"))
 def rgba(asset, colour, alpha, out, size=None):
+    settings(out, cutout=True)
     c = Image.open(os.path.join(src, asset, "textures", colour)).convert("RGB")
-    a = Image.open(os.path.join(src, asset, "textures", alpha)).convert("L")
+    a = grey(os.path.join(src, asset, "textures", alpha))
     if a.size != c.size:
         a = a.resize(c.size, Image.LANCZOS)
     im = Image.merge("RGBA", (*c.split(), a))
@@ -15,6 +43,8 @@ def rgba(asset, colour, alpha, out, size=None):
         im = im.resize((size, size), Image.LANCZOS)
     im.save(os.path.join(dst, out), optimize=True)
 def copy(asset, name, out, sub="textures", size=None):
+    if not out.endswith(".hdr"):
+        settings(out, normal=out.endswith("_normal.jpg"))
     p = os.path.join(src, asset, sub, name) if sub else os.path.join(src, asset, name)
     if size:
         Image.open(p).convert("RGB").resize((size, size), Image.LANCZOS).save(os.path.join(dst, out), quality=90)
@@ -40,6 +70,25 @@ for asset, stem, out, res in [
         continue
     for kind in ("nor_gl", "arm") + (() if out in ("fir_twig", "sapling_twig", "fern", "grass") else ("diff",)):
         copy(asset, "%s_%s_%s.jpg" % (stem, kind, res), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]), size=small)
+rgba("pine_tree_01", "pine_tree_01_twig_diff_1k.jpg", "pine_tree_01_twig_alpha_1k.png", "pine_twig_albedo.png")
+for stem, out, kinds in (("pine_tree_01_twig", "pine_twig", ("nor_gl", "arm")), ("pine_tree_01_bark", "pine_bark", ("diff", "nor_gl", "arm"))):
+    for kind in kinds:
+        copy("pine_tree_01", "%s_%s_1k.jpg" % (stem, kind), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]))
+# Small plants (colour and transparency into one image) and more solid things.
+for asset, out in (("shrub_02", "bush"), ("shrub_03", "shrub"), ("nettle_plant", "nettle"), ("weed_plant_02", "weed"),
+        ("periwinkle_plant", "periwinkle"), ("dandelion_01", "dandelion"), ("shrub_sorrel_01", "sorrel")):
+    rgba(asset, asset + "_diff_2k.jpg", asset + "_alpha_1k.png", out + "_albedo.png", 1024)
+    for kind in ("nor_gl", "arm"):
+        copy(asset, "%s_%s_2k.jpg" % (asset, kind), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm"}[kind]), size=512)
+    # Some of these come with an empty occlusion channel, which would turn the plant black in the shade.
+    arm = Image.open(os.path.join(dst, out + "_arm.jpg"))
+    r, g, b = arm.split()
+    if sum(r.resize((32, 32)).tobytes()) / 1024.0 < 40:
+        Image.merge("RGB", (Image.new("L", arm.size, 255), g, b)).save(os.path.join(dst, out + "_arm.jpg"), quality=90)
+for asset, out, size in (("boulder_01", "boulder", 1024), ("dead_tree_trunk_02", "log_2", 1024), ("bark_debris_01", "bark_debris", 512),
+        ("rock_07", "stone_a", 512), ("rock_09", "stone_b", 512), ("stone_01", "stone_c", 512)):
+    for kind in ("diff", "nor_gl", "arm"):
+        copy(asset, "%s_%s_2k.jpg" % (asset, kind), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]), size=size)
 for asset, out in (("forrest_ground_03", "ground_needles"), ("forrest_ground_01", "ground_litter"), ("mossy_rock", "ground_rock")):
     for kind in ("diff", "nor_gl", "arm"):
         copy(asset, "%s_%s_2k.jpg" % (asset, kind), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]), sub=None, size=2048)

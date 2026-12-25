@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://forest_realistic/shaders/foliage.gdshader" id="1_fe7bh"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/pine_twig_albedo.png" id="2_nqw1r"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/pine_twig_arm.jpg" id="3_l65s2"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/pine_twig_normal.jpg" id="4_r5766"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_fe7bh")
+shader_parameter/albedo_map = ExtResource("2_nqw1r")
+shader_parameter/normal_map = ExtResource("4_r5766")
+shader_parameter/arm_map = ExtResource("3_l65s2")
+shader_parameter/tint = Color(0.66, 0.8, 0.5, 1)
+shader_parameter/alpha_cut = null
+shader_parameter/normal_strength = 0.5
+shader_parameter/backlight = Color(0.1, 0.14, 0.05, 1)
+shader_parameter/flip_back_faces = false
+shader_parameter/sway = 0.22
+shader_parameter/sway_height = 14.0
+shader_parameter/flutter = 0.012
+shader_parameter/wind_direction = null
+shader_parameter/wind_speed = null

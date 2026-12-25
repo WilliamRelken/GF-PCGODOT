@@ -1,414 +1,985 @@
 [gd_resource type="Resource" script_class="LoomGraphResource" format=3]
 
-[ext_resource type="Script" path="res://addons/pcgodot/spawn/flow_mesh_spawn_entry.gd" id="1_mqtgx"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_A.res" id="2_plijd"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_A.res" id="3_m8fci"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_A.res" id="4_sgrfq"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_B.res" id="5_0pykr"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_B.res" id="6_bky1x"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_B.res" id="7_x1naa"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_C.res" id="8_qfst1"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_C.res" id="9_nl4kg"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_C.res" id="10_40xer"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_far.res" id="11_jb3g3"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_far.res" id="12_wrw1u"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_far.res" id="13_ll87c"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_01.res" id="14_lvoyj"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_02.res" id="15_acyiv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_03.res" id="16_lxa2h"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_04.res" id="17_ygvkq"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_05.res" id="18_sf2xx"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_06.res" id="19_xvc0x"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_07.res" id="20_bcvnh"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_08.res" id="21_fmeh3"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_09.res" id="22_5ud0i"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_10.res" id="23_6osai"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_11.res" id="24_0re51"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_12.res" id="25_2fs6g"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_13.res" id="26_cxj2b"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_1.res" id="27_owv4e"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_2.res" id="28_uvu8n"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dead_trunk.res" id="29_sg8wj"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_a.res" id="30_e03ud"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_b.res" id="31_bryo1"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_c.res" id="32_csaa0"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_A.res" id="33_2xdao"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_A.res" id="34_ir5md"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_A.res" id="35_rafg1"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_B.res" id="36_clej8"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_B.res" id="37_5u1ux"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_B.res" id="38_wva3p"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_A.res" id="39_ijqyv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_A.res" id="40_hnl41"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_A.res" id="41_fv4uc"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_A.res" id="42_rufq1"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_B.res" id="43_8o5tp"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_B.res" id="44_elvbo"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_B.res" id="45_bxfo1"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_B.res" id="46_2mxnc"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_A.res" id="47_j47pw"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_A.res" id="48_5gv8v"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_A.res" id="49_htp6x"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_A.res" id="50_52rfa"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_A.res" id="51_sibxu"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_A.res" id="52_gweqn"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_A.res" id="53_qi5k5"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_A.res" id="54_aidv6"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_B.res" id="55_2eprd"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_B.res" id="56_kdc8i"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_B.res" id="57_2yprs"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_B.res" id="58_fn2b3"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_B.res" id="59_8bffh"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_B.res" id="60_faxh4"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_B.res" id="61_o3tme"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_B.res" id="62_uqoi3"]
-[ext_resource type="Script" path="res://addons/pcgodot/graph_input_parameter.gd" id="63_aa3gq"]
-[ext_resource type="Script" path="res://addons/pcgodot/flow_graph_resource.gd" id="64_41crr"]
+[ext_resource type="Script" path="res://addons/pcgodot/spawn/flow_mesh_spawn_entry.gd" id="1_212uj"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_A.res" id="2_qfbmx"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_A.res" id="3_33o7h"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_A.res" id="4_n0dsg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_A.res" id="5_t4ax6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_A.res" id="6_30lxa"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_A.res" id="7_6m8uk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_B.res" id="8_gi3u7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_B.res" id="9_4j6ah"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_B.res" id="10_xsqhr"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_B.res" id="11_uvfwt"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_B.res" id="12_3dyx7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_B.res" id="13_07i45"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_C.res" id="14_o17xg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_C.res" id="15_c61ij"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_C.res" id="16_fo2ph"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_C.res" id="17_nngld"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_C.res" id="18_jx78a"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_C.res" id="19_upxfs"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_far.res" id="20_jfmcq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_far.res" id="21_kfego"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_far.res" id="22_x4hnk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_far.res" id="23_dkdn2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_far.res" id="24_nfs6l"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_far.res" id="25_4i2o1"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_A.res" id="26_6w340"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_A.res" id="27_8oog2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_A.res" id="28_rhiw2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_A.res" id="29_26u21"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_A.res" id="30_pvnha"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_A.res" id="31_31lxy"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_B.res" id="32_5gn5e"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_B.res" id="33_hbxkx"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_B.res" id="34_rugq0"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_B.res" id="35_pclwv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_B.res" id="36_7suog"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_B.res" id="37_wdmft"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_far.res" id="38_lauon"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_far.res" id="39_uhovv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_far.res" id="40_p2wnm"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_far.res" id="41_4oxu7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_far.res" id="42_lju2y"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_far.res" id="43_b0jcx"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/boulder.res" id="44_wyv33"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_01.res" id="45_hpg82"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_02.res" id="46_3m3oo"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_03.res" id="47_r3tpi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_04.res" id="48_b2lg1"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_05.res" id="49_yk4uk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_06.res" id="50_djjge"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_07.res" id="51_2tv7k"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_08.res" id="52_fswtv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_09.res" id="53_148vg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_10.res" id="54_3471j"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_11.res" id="55_s64cs"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_12.res" id="56_jfbsk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_13.res" id="57_jxhyw"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dead_trunk.res" id="58_e4nat"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/log_2.res" id="59_73ye4"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_1.res" id="60_0ke2g"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_2.res" id="61_vanxq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_a.res" id="62_2e8w2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_b.res" id="63_ccbyv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_c.res" id="64_4roew"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_a.res" id="65_ch3fl"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_b.res" id="66_yfsnp"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_c.res" id="67_jjyru"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_d.res" id="68_u7p1i"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_a_A.res" id="69_m8yw4"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_b_A.res" id="70_lgfu2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_c_A.res" id="71_cp844"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_d_A.res" id="72_5vmuj"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_a_B.res" id="73_3ydfv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_b_B.res" id="74_cjkgj"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_c_B.res" id="75_h0f85"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_d_B.res" id="76_5gmw7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_A.res" id="77_wnl6r"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_A.res" id="78_h8esb"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_A.res" id="79_3xs60"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_a_A.res" id="80_uatmc"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_b_A.res" id="81_xo1m7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_c_A.res" id="82_731co"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_B.res" id="83_vcac7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_B.res" id="84_n0372"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_B.res" id="85_y2avg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_a_B.res" id="86_vnfs8"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_b_B.res" id="87_wpwko"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_c_B.res" id="88_g2hlm"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_A.res" id="89_x2rlf"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_A.res" id="90_qfjn6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_A.res" id="91_lhalm"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_A.res" id="92_ip5e0"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_B.res" id="93_h0huf"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_B.res" id="94_uv6ye"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_B.res" id="95_qabwi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_B.res" id="96_12n0g"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_a_A.res" id="97_ovrra"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_e_A.res" id="98_h2xw6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_f_A.res" id="99_e1hh6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_a_A.res" id="100_qmapo"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_b_A.res" id="101_tl7u3"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_a_A.res" id="102_27eyv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_b_A.res" id="103_2e8xi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_a_B.res" id="104_anofq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_e_B.res" id="105_ks57e"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_f_B.res" id="106_dmg57"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_a_B.res" id="107_6ptn5"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_b_B.res" id="108_hq5ts"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_a_B.res" id="109_3k5ww"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_b_B.res" id="110_jlifx"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_a_A.res" id="111_6qup6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_b_A.res" id="112_c4cio"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_c_A.res" id="113_33hvn"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_e_A.res" id="114_4df2t"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_a_A.res" id="115_k1ph8"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_b_A.res" id="116_bnmhq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_a_B.res" id="117_vbmja"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_b_B.res" id="118_v63mp"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_c_B.res" id="119_kq3cv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_e_B.res" id="120_vrfbr"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_a_B.res" id="121_kdbts"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_b_B.res" id="122_60ntu"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_a.res" id="123_wyan3"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_b.res" id="124_i4dcn"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_c.res" id="125_20w23"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_A.res" id="126_hxe0c"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_A.res" id="127_8b3by"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_A.res" id="128_8kvfk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_A.res" id="129_3enhn"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_A.res" id="130_l4c3h"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_A.res" id="131_vx1j5"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_A.res" id="132_j3r0y"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_A.res" id="133_818lf"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_B.res" id="134_8t45w"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_B.res" id="135_30ke7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_B.res" id="136_esnqu"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_B.res" id="137_8t4yd"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_B.res" id="138_i2eoi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_B.res" id="139_7cuwg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_B.res" id="140_lxgud"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_B.res" id="141_8ug22"]
+[ext_resource type="Script" path="res://addons/pcgodot/graph_input_parameter.gd" id="142_p42u5"]
+[ext_resource type="Script" path="res://addons/pcgodot/flow_graph_resource.gd" id="143_kbjdi"]
 
-[sub_resource type="Resource" id="Resource_auiv8"]
+[sub_resource type="Resource" id="Resource_oj6fh"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("2_plijd")
+script = ExtResource("1_212uj")
+mesh = ExtResource("2_qfbmx")
 weight = 3.0
 visibility_range_end = 26.0
 visibility_range_end_margin = 5.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_s8ixq"]
+[sub_resource type="Resource" id="Resource_f7nd3"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("3_m8fci")
+script = ExtResource("1_212uj")
+mesh = ExtResource("3_33o7h")
 weight = 4.0
 visibility_range_end = 26.0
 visibility_range_end_margin = 5.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_mdpbt"]
+[sub_resource type="Resource" id="Resource_k0e7m"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("4_sgrfq")
+script = ExtResource("1_212uj")
+mesh = ExtResource("4_n0dsg")
 weight = 4.0
 visibility_range_end = 26.0
 visibility_range_end_margin = 5.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_71mn8"]
+[sub_resource type="Resource" id="Resource_c8y3h"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("5_0pykr")
-weight = 3.0
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
+script = ExtResource("1_212uj")
+mesh = ExtResource("5_t4ax6")
+weight = 2.0
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_mxok8"]
+[sub_resource type="Resource" id="Resource_ejuvq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("6_bky1x")
-weight = 4.0
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_m1tq7"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("7_x1naa")
-weight = 4.0
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_x7rjg"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("8_qfst1")
-weight = 3.0
-cast_shadow = 0
-visibility_range_begin = 80.0
-visibility_range_begin_margin = 12.0
-visibility_range_end = 160.0
-visibility_range_end_margin = 12.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_76m7p"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("9_nl4kg")
-weight = 4.0
-cast_shadow = 0
-visibility_range_begin = 80.0
-visibility_range_begin_margin = 12.0
-visibility_range_end = 160.0
-visibility_range_end_margin = 12.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_64ga3"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("10_40xer")
-weight = 4.0
-cast_shadow = 0
-visibility_range_begin = 80.0
-visibility_range_begin_margin = 12.0
-visibility_range_end = 160.0
-visibility_range_end_margin = 12.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_j80v1"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("11_jb3g3")
-weight = 3.0
-cast_shadow = 0
-visibility_range_begin = 160.0
-visibility_range_begin_margin = 12.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_3xnt7"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("12_wrw1u")
-weight = 4.0
-cast_shadow = 0
-visibility_range_begin = 160.0
-visibility_range_begin_margin = 12.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_rtj4k"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("13_ll87c")
-weight = 4.0
-cast_shadow = 0
-visibility_range_begin = 160.0
-visibility_range_begin_margin = 12.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_k1sgi"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("14_lvoyj")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_i1s0v"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("15_acyiv")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_xltbr"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("16_lxa2h")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_212uj"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("17_ygvkq")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_qfbmx"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("18_sf2xx")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_33o7h"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("19_xvc0x")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_n0dsg"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("20_bcvnh")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_t4ax6"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("21_fmeh3")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_30lxa"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("22_5ud0i")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_6m8uk"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("23_6osai")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_gi3u7"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("24_0re51")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_4j6ah"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("25_2fs6g")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_xsqhr"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("26_cxj2b")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_uvfwt"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("27_owv4e")
-visibility_range_end = 110.0
-visibility_range_end_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_3dyx7"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("28_uvu8n")
-visibility_range_end = 110.0
-visibility_range_end_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_07i45"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("29_sg8wj")
+script = ExtResource("1_212uj")
+mesh = ExtResource("6_30lxa")
 weight = 2.5
-visibility_range_end = 110.0
-visibility_range_end_margin = 10.0
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_o17xg"]
+[sub_resource type="Resource" id="Resource_hugh5"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("30_e03ud")
+script = ExtResource("1_212uj")
+mesh = ExtResource("7_6m8uk")
+weight = 2.5
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_i3m5x"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("8_gi3u7")
+weight = 3.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fmkan"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("9_4j6ah")
+weight = 4.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_u0t2q"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("10_xsqhr")
+weight = 4.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_etm35"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("11_uvfwt")
+weight = 2.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ngycj"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("12_3dyx7")
+weight = 2.5
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6054g"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("13_07i45")
+weight = 2.5
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3jkyx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("14_o17xg")
+weight = 3.0
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ux2bx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("15_c61ij")
+weight = 4.0
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_uxr0h"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("16_fo2ph")
+weight = 4.0
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rpk63"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("17_nngld")
+weight = 2.0
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2ppp0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("18_jx78a")
+weight = 2.5
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_scji5"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("19_upxfs")
+weight = 2.5
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4x1xt"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("20_jfmcq")
+weight = 3.0
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vwp6w"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("21_kfego")
+weight = 4.0
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oxpxx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("22_x4hnk")
+weight = 4.0
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nnpu6"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("23_dkdn2")
+weight = 2.0
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_icjkq"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("24_nfs6l")
+weight = 2.5
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a3qw3"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("25_4i2o1")
+weight = 2.5
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_520tm"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("26_6w340")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cvito"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("27_8oog2")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vnajc"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("28_rhiw2")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7fqge"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("29_26u21")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m0iwx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("30_pvnha")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j0bk5"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("31_31lxy")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_dhfiv"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("32_5gn5e")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_05ytb"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("33_hbxkx")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tf7w2"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("34_rugq0")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_bh2ln"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("35_pclwv")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3s7i0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("36_7suog")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yvbnx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("37_wdmft")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ep614"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("38_lauon")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8cbaf"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("39_uhovv")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_73tug"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("40_p2wnm")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mhgsn"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("41_4oxu7")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n2cjf"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("42_lju2y")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6btl1"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("43_b0jcx")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a7ceg"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("44_wyv33")
+visibility_range_end = 237.99999999999997
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_aw3jd"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("45_hpg82")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3j7tr"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("46_3m3oo")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mwhb6"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("47_r3tpi")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_slw52"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("48_b2lg1")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_egmx4"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("49_yk4uk")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_85wq0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("50_djjge")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6t4fb"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("51_2tv7k")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jhwbi"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("52_fswtv")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hjrpn"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("53_148vg")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jfo8n"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("54_3471j")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vsej3"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("55_s64cs")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lp0th"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("56_jfbsk")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_p7fgf"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("57_jxhyw")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_byr2w"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("58_e4nat")
 weight = 3.0
 visibility_range_end = 110.0
 visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_c61ij"]
+[sub_resource type="Resource" id="Resource_5e0hw"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("31_bryo1")
-weight = 3.0
+script = ExtResource("1_212uj")
+mesh = ExtResource("59_73ye4")
+weight = 2.0
 visibility_range_end = 110.0
 visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_fo2ph"]
+[sub_resource type="Resource" id="Resource_gopwc"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("32_csaa0")
-weight = 3.0
+script = ExtResource("1_212uj")
+mesh = ExtResource("60_0ke2g")
 visibility_range_end = 110.0
 visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_nngld"]
+[sub_resource type="Resource" id="Resource_4rcxj"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("33_2xdao")
+script = ExtResource("1_212uj")
+mesh = ExtResource("61_vanxq")
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fovsq"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("62_2e8w2")
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6ggr6"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("63_ccbyv")
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_re5j2"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("64_4roew")
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wboor"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("65_ch3fl")
+weight = 0.6
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7xkn8"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("66_yfsnp")
+weight = 0.6
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3rm7p"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("67_jjyru")
+weight = 0.6
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3vdes"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("68_u7p1i")
+weight = 0.6
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j4jj5"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("69_m8yw4")
+visibility_range_end = 22.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4twaa"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("70_lgfu2")
+visibility_range_end = 22.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a8awb"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("71_cp844")
+visibility_range_end = 22.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4reeh"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("72_5vmuj")
+visibility_range_end = 22.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8j08y"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("73_3ydfv")
+cast_shadow = 0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jycbx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("74_cjkgj")
+cast_shadow = 0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ygmyt"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("75_h0f85")
+cast_shadow = 0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ugfv7"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("76_5gmw7")
+cast_shadow = 0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m5tcj"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("77_wnl6r")
 visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_jx78a"]
+[sub_resource type="Resource" id="Resource_865hq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("34_ir5md")
+script = ExtResource("1_212uj")
+mesh = ExtResource("78_h8esb")
 visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_upxfs"]
+[sub_resource type="Resource" id="Resource_r4ibu"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("35_rafg1")
+script = ExtResource("1_212uj")
+mesh = ExtResource("79_3xs60")
 visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_jfmcq"]
+[sub_resource type="Resource" id="Resource_3q1ae"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("36_clej8")
+script = ExtResource("1_212uj")
+mesh = ExtResource("80_uatmc")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_js2t2"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("81_xo1m7")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8od1w"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("82_731co")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_15bg4"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("83_vcac7")
 cast_shadow = 0
 visibility_range_begin = 20.0
 visibility_range_begin_margin = 4.0
@@ -417,10 +988,10 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_kfego"]
+[sub_resource type="Resource" id="Resource_sa1yq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("37_5u1ux")
+script = ExtResource("1_212uj")
+mesh = ExtResource("84_n0372")
 cast_shadow = 0
 visibility_range_begin = 20.0
 visibility_range_begin_margin = 4.0
@@ -429,10 +1000,10 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_x4hnk"]
+[sub_resource type="Resource" id="Resource_2qtwf"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("38_wva3p")
+script = ExtResource("1_212uj")
+mesh = ExtResource("85_y2avg")
 cast_shadow = 0
 visibility_range_begin = 20.0
 visibility_range_begin_margin = 4.0
@@ -441,10 +1012,46 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_dkdn2"]
+[sub_resource type="Resource" id="Resource_jhx4t"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("39_ijqyv")
+script = ExtResource("1_212uj")
+mesh = ExtResource("86_vnfs8")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_knbo2"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("87_wpwko")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_lp2qm"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("88_g2hlm")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ebael"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("89_x2rlf")
 weight = 2.0
 cast_shadow = 0
 visibility_range_end = 20.0
@@ -452,30 +1059,30 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_nfs6l"]
+[sub_resource type="Resource" id="Resource_fwqfq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("40_hnl41")
+script = ExtResource("1_212uj")
+mesh = ExtResource("90_qfjn6")
 cast_shadow = 0
 visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_4i2o1"]
+[sub_resource type="Resource" id="Resource_mvcdw"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("41_fv4uc")
+script = ExtResource("1_212uj")
+mesh = ExtResource("91_lhalm")
 cast_shadow = 0
 visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_6w340"]
+[sub_resource type="Resource" id="Resource_4a6q4"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("42_rufq1")
+script = ExtResource("1_212uj")
+mesh = ExtResource("92_ip5e0")
 weight = 2.0
 cast_shadow = 0
 visibility_range_end = 20.0
@@ -483,10 +1090,10 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_8oog2"]
+[sub_resource type="Resource" id="Resource_rth57"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("43_8o5tp")
+script = ExtResource("1_212uj")
+mesh = ExtResource("93_h0huf")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 20.0
@@ -496,10 +1103,10 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_rhiw2"]
+[sub_resource type="Resource" id="Resource_o4tsc"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("44_elvbo")
+script = ExtResource("1_212uj")
+mesh = ExtResource("94_uv6ye")
 cast_shadow = 0
 visibility_range_begin = 20.0
 visibility_range_begin_margin = 4.0
@@ -508,10 +1115,10 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_26u21"]
+[sub_resource type="Resource" id="Resource_kui51"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("45_bxfo1")
+script = ExtResource("1_212uj")
+mesh = ExtResource("95_qabwi")
 cast_shadow = 0
 visibility_range_begin = 20.0
 visibility_range_begin_margin = 4.0
@@ -520,10 +1127,10 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_pvnha"]
+[sub_resource type="Resource" id="Resource_2iisi"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("46_2mxnc")
+script = ExtResource("1_212uj")
+mesh = ExtResource("96_12n0g")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 20.0
@@ -533,199 +1140,515 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_31lxy"]
+[sub_resource type="Resource" id="Resource_a77v4"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("47_j47pw")
+script = ExtResource("1_212uj")
+mesh = ExtResource("97_ovrra")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mim42"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("98_h2xw6")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_76kx1"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("99_e1hh6")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8cryt"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("100_qmapo")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_avfql"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("101_tl7u3")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tqm1a"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("102_27eyv")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yyrnh"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("103_2e8xi")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tahc7"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("104_anofq")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ievc0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("105_ks57e")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sesbv"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("106_dmg57")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kia5s"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("107_6ptn5")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qg1c1"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("108_hq5ts")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1c57g"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("109_3k5ww")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_quac5"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("110_jlifx")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pa8cs"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("111_6qup6")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kgpt2"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("112_c4cio")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j2uhq"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("113_33hvn")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_davay"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("114_4df2t")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ueils"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("115_k1ph8")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_56jyk"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("116_bnmhq")
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4f44r"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("117_vbmja")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4a1ig"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("118_v63mp")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_melwe"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("119_kq3cv")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1yj3u"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("120_vrfbr")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_w1r8d"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("121_kdbts")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jyi3a"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("122_60ntu")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_f1snb"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("123_wyan3")
+cast_shadow = 0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tbuik"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("124_i4dcn")
+cast_shadow = 0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_heqfg"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("125_20w23")
+cast_shadow = 0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hw78k"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_212uj")
+mesh = ExtResource("126_hxe0c")
 weight = 2.0
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_5gn5e"]
+[sub_resource type="Resource" id="Resource_oxg2d"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("48_5gv8v")
+script = ExtResource("1_212uj")
+mesh = ExtResource("127_8b3by")
 weight = 2.0
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_hbxkx"]
+[sub_resource type="Resource" id="Resource_sjplj"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("49_htp6x")
+script = ExtResource("1_212uj")
+mesh = ExtResource("128_8kvfk")
 weight = 2.0
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_rugq0"]
+[sub_resource type="Resource" id="Resource_4mumt"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("50_52rfa")
+script = ExtResource("1_212uj")
+mesh = ExtResource("129_3enhn")
 weight = 2.0
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_pclwv"]
+[sub_resource type="Resource" id="Resource_nqjij"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("51_sibxu")
+script = ExtResource("1_212uj")
+mesh = ExtResource("130_l4c3h")
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_7suog"]
+[sub_resource type="Resource" id="Resource_8vwoq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("52_gweqn")
+script = ExtResource("1_212uj")
+mesh = ExtResource("131_vx1j5")
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_wdmft"]
+[sub_resource type="Resource" id="Resource_3ehss"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("53_qi5k5")
+script = ExtResource("1_212uj")
+mesh = ExtResource("132_j3r0y")
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_lauon"]
+[sub_resource type="Resource" id="Resource_w3d01"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("54_aidv6")
+script = ExtResource("1_212uj")
+mesh = ExtResource("133_818lf")
 cast_shadow = 0
 visibility_range_end = 16.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_uhovv"]
+[sub_resource type="Resource" id="Resource_2wlxt"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("55_2eprd")
+script = ExtResource("1_212uj")
+mesh = ExtResource("134_8t45w")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_p2wnm"]
+[sub_resource type="Resource" id="Resource_fu834"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("56_kdc8i")
+script = ExtResource("1_212uj")
+mesh = ExtResource("135_30ke7")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_4oxu7"]
+[sub_resource type="Resource" id="Resource_afswu"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("57_2yprs")
+script = ExtResource("1_212uj")
+mesh = ExtResource("136_esnqu")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_lju2y"]
+[sub_resource type="Resource" id="Resource_b5edg"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("58_fn2b3")
+script = ExtResource("1_212uj")
+mesh = ExtResource("137_8t4yd")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_b0jcx"]
+[sub_resource type="Resource" id="Resource_cxikd"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("59_8bffh")
+script = ExtResource("1_212uj")
+mesh = ExtResource("138_i2eoi")
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_wyv33"]
+[sub_resource type="Resource" id="Resource_jcw1i"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("60_faxh4")
+script = ExtResource("1_212uj")
+mesh = ExtResource("139_7cuwg")
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_hpg82"]
+[sub_resource type="Resource" id="Resource_qln5v"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("61_o3tme")
+script = ExtResource("1_212uj")
+mesh = ExtResource("140_lxgud")
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_3m3oo"]
+[sub_resource type="Resource" id="Resource_4p3r3"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_mqtgx")
-mesh = ExtResource("62_uqoi3")
+script = ExtResource("1_212uj")
+mesh = ExtResource("141_8ug22")
 cast_shadow = 0
 visibility_range_begin = 16.0
-visibility_range_begin_margin = 3.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 46.0
-visibility_range_end_margin = 3.0
+visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [resource]
-script = ExtResource("64_41crr")
+script = ExtResource("143_kbjdi")
 data = {
 "frames": [],
 "links": [{
-"from_node": &"trees_cells",
+"from_node": &"cells_32_reach_8",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"trees_bounds",
+"to_node": &"cells_32_reach_8_bounds",
 "to_port": 0
 }, {
 "from_node": &"ground",
@@ -734,19 +1657,13 @@ data = {
 "to_node": &"trees_sampler",
 "to_port": 0
 }, {
-"from_node": &"trees_bounds",
+"from_node": &"cells_32_reach_8_bounds",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"trees_sampler",
 "to_port": 1
 }, {
 "from_node": &"trees_sampler",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"trees_cull",
-"to_port": 0
-}, {
-"from_node": &"trees_cull",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"trees_patches",
@@ -773,55 +1690,301 @@ data = {
 "from_node": &"trees_vary",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_full_spawn",
+"to_node": &"trees_room",
 "to_port": 0
 }, {
-"from_node": &"firs_full_spawn",
+"from_node": &"trees_room",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_full_out",
+"to_node": &"trees_room_scaled",
 "to_port": 0
 }, {
-"from_node": &"trees_vary",
+"from_node": &"trees_room_scaled",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_medium_spawn",
+"to_node": &"trees_own",
 "to_port": 0
 }, {
-"from_node": &"firs_medium_spawn",
+"from_node": &"trees_own",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_medium_out",
+"to_node": &"trees_full_spawn",
 "to_port": 0
 }, {
-"from_node": &"trees_vary",
+"from_node": &"trees_own",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_light_spawn",
+"to_node": &"trees_medium_spawn",
 "to_port": 0
 }, {
-"from_node": &"firs_light_spawn",
+"from_node": &"trees_own",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_light_out",
+"to_node": &"trees_light_spawn",
 "to_port": 0
 }, {
-"from_node": &"trees_vary",
+"from_node": &"cells_64_reach_0",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_picture_spawn",
+"to_node": &"cells_64_reach_0_bounds",
 "to_port": 0
 }, {
-"from_node": &"firs_picture_spawn",
+"from_node": &"ground",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"firs_picture_out",
+"to_node": &"far_trees_sampler",
 "to_port": 0
 }, {
-"from_node": &"rocks_cells",
+"from_node": &"cells_64_reach_0_bounds",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"rocks_bounds",
+"to_node": &"far_trees_sampler",
+"to_port": 1
+}, {
+"from_node": &"far_trees_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_cull",
+"to_port": 0
+}, {
+"from_node": &"far_trees_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_patches",
+"to_port": 0
+}, {
+"from_node": &"far_trees_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_slope",
+"to_port": 0
+}, {
+"from_node": &"far_trees_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_keep",
+"to_port": 0
+}, {
+"from_node": &"far_trees_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_vary",
+"to_port": 0
+}, {
+"from_node": &"far_trees_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_room",
+"to_port": 0
+}, {
+"from_node": &"far_trees_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"far_trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_own",
+"to_port": 0
+}, {
+"from_node": &"far_trees_own",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"far_trees_picture_spawn",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_sampler",
+"to_port": 0
+}, {
+"from_node": &"cells_32_reach_8_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_sampler",
+"to_port": 1
+}, {
+"from_node": &"young_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_patches",
+"to_port": 0
+}, {
+"from_node": &"young_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_slope",
+"to_port": 0
+}, {
+"from_node": &"young_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_tree_gap",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_tree_gap",
+"to_port": 1
+}, {
+"from_node": &"young_tree_gap",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_tree_gap_weight",
+"to_port": 0
+}, {
+"from_node": &"young_tree_gap_weight",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_keep",
+"to_port": 0
+}, {
+"from_node": &"young_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_vary",
+"to_port": 0
+}, {
+"from_node": &"young_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_room",
+"to_port": 0
+}, {
+"from_node": &"young_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"young_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_fit",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_fit",
+"to_port": 1
+}, {
+"from_node": &"young_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_own",
+"to_port": 0
+}, {
+"from_node": &"young_own",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_full_spawn",
+"to_port": 0
+}, {
+"from_node": &"young_own",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_medium_spawn",
+"to_port": 0
+}, {
+"from_node": &"young_own",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_picture_spawn",
+"to_port": 0
+}, {
+"from_node": &"young_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"young_stems_room",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"standing_trees",
+"to_port": 0
+}, {
+"from_node": &"young_stems_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"standing_trees",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_sampler",
+"to_port": 0
+}, {
+"from_node": &"cells_32_reach_8_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_sampler",
+"to_port": 1
+}, {
+"from_node": &"boulders_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_patches",
+"to_port": 0
+}, {
+"from_node": &"boulders_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_slope",
+"to_port": 0
+}, {
+"from_node": &"boulders_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_keep",
+"to_port": 0
+}, {
+"from_node": &"boulders_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_vary",
+"to_port": 0
+}, {
+"from_node": &"boulders_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_room",
+"to_port": 0
+}, {
+"from_node": &"boulders_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"boulders_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_fit",
+"to_port": 0
+}, {
+"from_node": &"standing_trees",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_fit",
+"to_port": 1
+}, {
+"from_node": &"boulders_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_own",
+"to_port": 0
+}, {
+"from_node": &"boulders_own",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"boulders_all_spawn",
 "to_port": 0
 }, {
 "from_node": &"ground",
@@ -830,19 +1993,13 @@ data = {
 "to_node": &"rocks_sampler",
 "to_port": 0
 }, {
-"from_node": &"rocks_bounds",
+"from_node": &"cells_32_reach_8_bounds",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"rocks_sampler",
 "to_port": 1
 }, {
 "from_node": &"rocks_sampler",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"rocks_cull",
-"to_port": 0
-}, {
-"from_node": &"rocks_cull",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"rocks_patches",
@@ -869,79 +2026,451 @@ data = {
 "from_node": &"rocks_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"rocks_room",
+"to_port": 0
+}, {
+"from_node": &"rocks_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"standing_trees",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_and_boulders",
+"to_port": 0
+}, {
+"from_node": &"boulders_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_and_boulders",
+"to_port": 0
+}, {
+"from_node": &"rocks_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_fit",
+"to_port": 0
+}, {
+"from_node": &"trees_and_boulders",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_fit",
+"to_port": 1
+}, {
+"from_node": &"rocks_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"rocks_own",
+"to_port": 0
+}, {
+"from_node": &"rocks_own",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"rocks_all_spawn",
 "to_port": 0
 }, {
-"from_node": &"rocks_all_spawn",
+"from_node": &"standing_trees",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"rocks_all_out",
+"to_node": &"trees_and_rocks",
 "to_port": 0
 }, {
-"from_node": &"deadwood_cells",
+"from_node": &"boulders_fit",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_bounds",
+"to_node": &"trees_and_rocks",
+"to_port": 0
+}, {
+"from_node": &"rocks_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"trees_and_rocks",
 "to_port": 0
 }, {
 "from_node": &"ground",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_sampler",
+"to_node": &"logs_sampler",
 "to_port": 0
 }, {
-"from_node": &"deadwood_bounds",
+"from_node": &"cells_32_reach_8_bounds",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_sampler",
+"to_node": &"logs_sampler",
 "to_port": 1
 }, {
-"from_node": &"deadwood_sampler",
+"from_node": &"logs_sampler",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_cull",
+"to_node": &"logs_patches",
 "to_port": 0
 }, {
-"from_node": &"deadwood_cull",
+"from_node": &"logs_patches",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_patches",
+"to_node": &"logs_slope",
 "to_port": 0
 }, {
-"from_node": &"deadwood_patches",
+"from_node": &"logs_slope",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_slope",
+"to_node": &"logs_keep",
 "to_port": 0
 }, {
-"from_node": &"deadwood_slope",
+"from_node": &"logs_keep",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_keep",
+"to_node": &"logs_vary",
 "to_port": 0
 }, {
-"from_node": &"deadwood_keep",
+"from_node": &"logs_vary",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_vary",
+"to_node": &"logs_room",
 "to_port": 0
 }, {
-"from_node": &"deadwood_vary",
+"from_node": &"logs_room",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_all_spawn",
+"to_node": &"logs_room_scaled",
 "to_port": 0
 }, {
-"from_node": &"deadwood_all_spawn",
+"from_node": &"logs_room_scaled",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"deadwood_all_out",
+"to_node": &"logs_fit",
 "to_port": 0
 }, {
-"from_node": &"saplings_cells",
+"from_node": &"trees_and_rocks",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"saplings_bounds",
+"to_node": &"logs_fit",
+"to_port": 1
+}, {
+"from_node": &"logs_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"logs_own",
+"to_port": 0
+}, {
+"from_node": &"logs_own",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"logs_all_spawn",
+"to_port": 0
+}, {
+"from_node": &"logs_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"log_parts",
+"to_port": 0
+}, {
+"from_node": &"log_parts",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"log_parts_room",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_sampler",
+"to_port": 0
+}, {
+"from_node": &"cells_32_reach_8_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_sampler",
+"to_port": 1
+}, {
+"from_node": &"stumps_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_patches",
+"to_port": 0
+}, {
+"from_node": &"stumps_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_slope",
+"to_port": 0
+}, {
+"from_node": &"stumps_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_keep",
+"to_port": 0
+}, {
+"from_node": &"stumps_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_vary",
+"to_port": 0
+}, {
+"from_node": &"stumps_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_room",
+"to_port": 0
+}, {
+"from_node": &"stumps_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"trees_and_rocks",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"standing_and_logs",
+"to_port": 0
+}, {
+"from_node": &"log_parts_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"standing_and_logs",
+"to_port": 0
+}, {
+"from_node": &"stumps_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_fit",
+"to_port": 0
+}, {
+"from_node": &"standing_and_logs",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_fit",
+"to_port": 1
+}, {
+"from_node": &"stumps_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_own",
+"to_port": 0
+}, {
+"from_node": &"stumps_own",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stumps_all_spawn",
+"to_port": 0
+}, {
+"from_node": &"trees_and_rocks",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"solids",
+"to_port": 0
+}, {
+"from_node": &"log_parts_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"solids",
+"to_port": 0
+}, {
+"from_node": &"stumps_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"solids",
+"to_port": 0
+}, {
+"from_node": &"cells_32_reach_0",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"cells_32_reach_0_bounds",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_sampler",
+"to_port": 0
+}, {
+"from_node": &"cells_32_reach_0_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_sampler",
+"to_port": 1
+}, {
+"from_node": &"litter_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_cull",
+"to_port": 0
+}, {
+"from_node": &"litter_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_patches",
+"to_port": 0
+}, {
+"from_node": &"litter_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_slope",
+"to_port": 0
+}, {
+"from_node": &"litter_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_from_trunk",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_from_trunk",
+"to_port": 1
+}, {
+"from_node": &"litter_from_trunk",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_from_trunk_weight",
+"to_port": 0
+}, {
+"from_node": &"litter_from_trunk_weight",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_keep",
+"to_port": 0
+}, {
+"from_node": &"litter_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_vary",
+"to_port": 0
+}, {
+"from_node": &"litter_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_room",
+"to_port": 0
+}, {
+"from_node": &"litter_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"litter_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_fit",
+"to_port": 1
+}, {
+"from_node": &"litter_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"litter_all_spawn",
+"to_port": 0
+}, {
+"from_node": &"cells_16_reach_0",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"cells_16_reach_0_bounds",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_sampler",
+"to_port": 0
+}, {
+"from_node": &"cells_16_reach_0_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_sampler",
+"to_port": 1
+}, {
+"from_node": &"bushes_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_cull",
+"to_port": 0
+}, {
+"from_node": &"bushes_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_patches",
+"to_port": 0
+}, {
+"from_node": &"bushes_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_slope",
+"to_port": 0
+}, {
+"from_node": &"bushes_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_tree_gap",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_tree_gap",
+"to_port": 1
+}, {
+"from_node": &"bushes_tree_gap",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_tree_gap_weight",
+"to_port": 0
+}, {
+"from_node": &"bushes_tree_gap_weight",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_keep",
+"to_port": 0
+}, {
+"from_node": &"bushes_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_vary",
+"to_port": 0
+}, {
+"from_node": &"bushes_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_room",
+"to_port": 0
+}, {
+"from_node": &"bushes_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"bushes_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_fit",
+"to_port": 1
+}, {
+"from_node": &"bushes_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_full_spawn",
+"to_port": 0
+}, {
+"from_node": &"bushes_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"bushes_light_spawn",
 "to_port": 0
 }, {
 "from_node": &"ground",
@@ -950,7 +2479,7 @@ data = {
 "to_node": &"saplings_sampler",
 "to_port": 0
 }, {
-"from_node": &"saplings_bounds",
+"from_node": &"cells_16_reach_0_bounds",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"saplings_sampler",
@@ -977,6 +2506,24 @@ data = {
 "from_node": &"saplings_slope",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"saplings_tree_gap",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"saplings_tree_gap",
+"to_port": 1
+}, {
+"from_node": &"saplings_tree_gap",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"saplings_tree_gap_weight",
+"to_port": 0
+}, {
+"from_node": &"saplings_tree_gap_weight",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"saplings_keep",
 "to_port": 0
 }, {
@@ -989,31 +2536,37 @@ data = {
 "from_node": &"saplings_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"saplings_room",
+"to_port": 0
+}, {
+"from_node": &"saplings_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"saplings_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"saplings_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"saplings_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"saplings_fit",
+"to_port": 1
+}, {
+"from_node": &"saplings_fit",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"saplings_full_spawn",
 "to_port": 0
 }, {
-"from_node": &"saplings_full_spawn",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"saplings_full_out",
-"to_port": 0
-}, {
-"from_node": &"saplings_vary",
+"from_node": &"saplings_fit",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"saplings_light_spawn",
-"to_port": 0
-}, {
-"from_node": &"saplings_light_spawn",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"saplings_light_out",
-"to_port": 0
-}, {
-"from_node": &"ferns_cells",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"ferns_bounds",
 "to_port": 0
 }, {
 "from_node": &"ground",
@@ -1022,7 +2575,7 @@ data = {
 "to_node": &"ferns_sampler",
 "to_port": 0
 }, {
-"from_node": &"ferns_bounds",
+"from_node": &"cells_16_reach_0_bounds",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"ferns_sampler",
@@ -1049,6 +2602,24 @@ data = {
 "from_node": &"ferns_slope",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"ferns_from_solid",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"ferns_from_solid",
+"to_port": 1
+}, {
+"from_node": &"ferns_from_solid",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"ferns_from_solid_weight",
+"to_port": 0
+}, {
+"from_node": &"ferns_from_solid_weight",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"ferns_keep",
 "to_port": 0
 }, {
@@ -1061,31 +2632,301 @@ data = {
 "from_node": &"ferns_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"ferns_room",
+"to_port": 0
+}, {
+"from_node": &"ferns_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"ferns_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"ferns_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"ferns_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"ferns_fit",
+"to_port": 1
+}, {
+"from_node": &"ferns_fit",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"ferns_full_spawn",
 "to_port": 0
 }, {
-"from_node": &"ferns_full_spawn",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"ferns_full_out",
-"to_port": 0
-}, {
-"from_node": &"ferns_vary",
+"from_node": &"ferns_fit",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"ferns_light_spawn",
 "to_port": 0
 }, {
-"from_node": &"ferns_light_spawn",
+"from_node": &"ground",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"ferns_light_out",
+"to_node": &"shade_plants_sampler",
 "to_port": 0
 }, {
-"from_node": &"grass_cells",
+"from_node": &"cells_16_reach_0_bounds",
 "from_port": 0,
 "keep_alive": false,
-"to_node": &"grass_bounds",
+"to_node": &"shade_plants_sampler",
+"to_port": 1
+}, {
+"from_node": &"shade_plants_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_cull",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_patches",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_slope",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_from_solid",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_from_solid",
+"to_port": 1
+}, {
+"from_node": &"shade_plants_from_solid",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_from_solid_weight",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_from_solid_weight",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_keep",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_vary",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_room",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_fit",
+"to_port": 1
+}, {
+"from_node": &"shade_plants_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_full_spawn",
+"to_port": 0
+}, {
+"from_node": &"shade_plants_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"shade_plants_light_spawn",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_sampler",
+"to_port": 0
+}, {
+"from_node": &"cells_16_reach_0_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_sampler",
+"to_port": 1
+}, {
+"from_node": &"light_plants_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_cull",
+"to_port": 0
+}, {
+"from_node": &"light_plants_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_patches",
+"to_port": 0
+}, {
+"from_node": &"light_plants_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_slope",
+"to_port": 0
+}, {
+"from_node": &"light_plants_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_tree_gap",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_tree_gap",
+"to_port": 1
+}, {
+"from_node": &"light_plants_tree_gap",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_tree_gap_weight",
+"to_port": 0
+}, {
+"from_node": &"light_plants_tree_gap_weight",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_keep",
+"to_port": 0
+}, {
+"from_node": &"light_plants_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_vary",
+"to_port": 0
+}, {
+"from_node": &"light_plants_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_room",
+"to_port": 0
+}, {
+"from_node": &"light_plants_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"light_plants_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_fit",
+"to_port": 1
+}, {
+"from_node": &"light_plants_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_full_spawn",
+"to_port": 0
+}, {
+"from_node": &"light_plants_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"light_plants_light_spawn",
+"to_port": 0
+}, {
+"from_node": &"ground",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_sampler",
+"to_port": 0
+}, {
+"from_node": &"cells_16_reach_0_bounds",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_sampler",
+"to_port": 1
+}, {
+"from_node": &"stones_sampler",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_cull",
+"to_port": 0
+}, {
+"from_node": &"stones_cull",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_patches",
+"to_port": 0
+}, {
+"from_node": &"stones_patches",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_slope",
+"to_port": 0
+}, {
+"from_node": &"stones_slope",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_keep",
+"to_port": 0
+}, {
+"from_node": &"stones_keep",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_vary",
+"to_port": 0
+}, {
+"from_node": &"stones_vary",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_room",
+"to_port": 0
+}, {
+"from_node": &"stones_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"stones_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_fit",
+"to_port": 1
+}, {
+"from_node": &"stones_fit",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"stones_all_spawn",
 "to_port": 0
 }, {
 "from_node": &"ground",
@@ -1094,7 +2935,7 @@ data = {
 "to_node": &"grass_sampler",
 "to_port": 0
 }, {
-"from_node": &"grass_bounds",
+"from_node": &"cells_16_reach_0_bounds",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"grass_sampler",
@@ -1121,6 +2962,24 @@ data = {
 "from_node": &"grass_slope",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"grass_tree_gap",
+"to_port": 0
+}, {
+"from_node": &"trees_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_tree_gap",
+"to_port": 1
+}, {
+"from_node": &"grass_tree_gap",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_tree_gap_weight",
+"to_port": 0
+}, {
+"from_node": &"grass_tree_gap_weight",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"grass_keep",
 "to_port": 0
 }, {
@@ -1133,25 +2992,37 @@ data = {
 "from_node": &"grass_vary",
 "from_port": 0,
 "keep_alive": false,
+"to_node": &"grass_room",
+"to_port": 0
+}, {
+"from_node": &"grass_room",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_room_scaled",
+"to_port": 0
+}, {
+"from_node": &"grass_room_scaled",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_fit",
+"to_port": 0
+}, {
+"from_node": &"solids",
+"from_port": 0,
+"keep_alive": false,
+"to_node": &"grass_fit",
+"to_port": 1
+}, {
+"from_node": &"grass_fit",
+"from_port": 0,
+"keep_alive": false,
 "to_node": &"grass_full_spawn",
 "to_port": 0
 }, {
-"from_node": &"grass_full_spawn",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"grass_full_out",
-"to_port": 0
-}, {
-"from_node": &"grass_vary",
+"from_node": &"grass_fit",
 "from_port": 0,
 "keep_alive": false,
 "to_node": &"grass_light_spawn",
-"to_port": 0
-}, {
-"from_node": &"grass_light_spawn",
-"from_port": 0,
-"keep_alive": false,
-"to_node": &"grass_light_out",
 "to_port": 0
 }],
 "min_pos": Vector2(0, 0),
@@ -1166,19 +3037,21 @@ data = {
 "template": "get_surface_data"
 }, {
 "args_port": {},
-"name": &"trees_cells",
-"position": Vector2(0, 0),
+"name": &"cells_32_reach_8",
+"position": Vector2(-500, 0),
 "settings": {
 "cell_size": 32.0,
-"label": "Trees 32 m"
+"label": "32 m cells"
 },
 "show_disconnected_inputs": false,
 "template": "grid_size"
 }, {
 "args_port": {},
-"name": &"trees_bounds",
-"position": Vector2(220, 0),
-"settings": {},
+"name": &"cells_32_reach_8_bounds",
+"position": Vector2(-280, 0),
+"settings": {
+"margin": 8.0
+},
 "show_disconnected_inputs": false,
 "template": "get_execution_bounds"
 }, {
@@ -1186,20 +3059,13 @@ data = {
 "name": &"trees_sampler",
 "position": Vector2(460, 60),
 "settings": {
-"point_extents": Vector3(1.2, 1.2, 1.2),
-"points_per_square_meter": 0.035,
+"align_to_normal": false,
+"points_per_square_meter": 0.04,
 "random_seed": 11,
 "use_bounding_shape": true
 },
 "show_disconnected_inputs": false,
 "template": "surface_sampler"
-}, {
-"args_port": {},
-"name": &"trees_cull",
-"position": Vector2(700, 60),
-"settings": {},
-"show_disconnected_inputs": false,
-"template": "cull_points_outside_bounds"
 }, {
 "args_port": {},
 "name": &"trees_patches",
@@ -1209,7 +3075,7 @@ data = {
 "fractal_type": 1,
 "in_scale": 0.006,
 "noise_amplitude": 1.0,
-"noise_bias": 0.42,
+"noise_bias": 0.46,
 "noise_type": 4,
 "out_name": "density",
 "random_seed": 111,
@@ -1230,7 +3096,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"trees_keep",
-"position": Vector2(1420, 60),
+"position": Vector2(1900, 60),
 "settings": {
 "lower_bound": 0.5,
 "upper_bound": 1000.0
@@ -1240,7 +3106,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"trees_vary",
-"position": Vector2(1660, 60),
+"position": Vector2(2140, 60),
 "settings": {
 "random_seed": 211,
 "rotation_max": Vector3(0, 360, 0),
@@ -1251,104 +3117,468 @@ data = {
 "template": "transform_points"
 }, {
 "args_port": {},
-"name": &"firs_full_spawn",
+"name": &"trees_room",
+"position": Vector2(2380, 60),
+"settings": {
+"bounds_max": Vector3(0.5, 6, 0.5),
+"bounds_min": Vector3(-0.5, -6, -0.5),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"trees_room_scaled",
+"position": Vector2(2620, 60),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"trees_own",
+"position": Vector2(3640, 60),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"trees_full_spawn",
 "position": Vector2(1900, 0),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_auiv8"), SubResource("Resource_s8ixq"), SubResource("Resource_mdpbt")]),
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_oj6fh"), SubResource("Resource_f7nd3"), SubResource("Resource_k0e7m"), SubResource("Resource_c8y3h"), SubResource("Resource_ejuvq"), SubResource("Resource_hugh5")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
 }, {
 "args_port": {},
-"name": &"firs_full_out",
-"position": Vector2(2140, 0),
-"settings": {
-"name": "firs_full"
-},
-"show_disconnected_inputs": false,
-"template": "output"
-}, {
-"args_port": {},
-"name": &"firs_medium_spawn",
+"name": &"trees_medium_spawn",
 "position": Vector2(1900, 150),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_71mn8"), SubResource("Resource_mxok8"), SubResource("Resource_m1tq7")]),
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_i3m5x"), SubResource("Resource_fmkan"), SubResource("Resource_u0t2q"), SubResource("Resource_etm35"), SubResource("Resource_ngycj"), SubResource("Resource_6054g")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
 }, {
 "args_port": {},
-"name": &"firs_medium_out",
-"position": Vector2(2140, 150),
-"settings": {
-"name": "firs_medium"
-},
-"show_disconnected_inputs": false,
-"template": "output"
-}, {
-"args_port": {},
-"name": &"firs_light_spawn",
+"name": &"trees_light_spawn",
 "position": Vector2(1900, 300),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_x7rjg"), SubResource("Resource_76m7p"), SubResource("Resource_64ga3")]),
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_3jkyx"), SubResource("Resource_ux2bx"), SubResource("Resource_uxr0h"), SubResource("Resource_rpk63"), SubResource("Resource_2ppp0"), SubResource("Resource_scji5")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
 }, {
 "args_port": {},
-"name": &"firs_light_out",
-"position": Vector2(2140, 300),
+"name": &"cells_64_reach_0",
+"position": Vector2(-500, 300),
 "settings": {
-"name": "firs_light"
-},
-"show_disconnected_inputs": false,
-"template": "output"
-}, {
-"args_port": {},
-"name": &"firs_picture_spawn",
-"position": Vector2(1900, 450),
-"settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_j80v1"), SubResource("Resource_3xnt7"), SubResource("Resource_rtj4k")]),
-"use_vertex_colors": false
-},
-"show_disconnected_inputs": false,
-"template": "spawn_meshes"
-}, {
-"args_port": {},
-"name": &"firs_picture_out",
-"position": Vector2(2140, 450),
-"settings": {
-"name": "firs_picture"
-},
-"show_disconnected_inputs": false,
-"template": "output"
-}, {
-"args_port": {},
-"name": &"rocks_cells",
-"position": Vector2(0, 1100),
-"settings": {
-"cell_size": 32.0,
-"label": "Rocks 32 m"
+"cell_size": 64.0,
+"label": "64 m cells"
 },
 "show_disconnected_inputs": false,
 "template": "grid_size"
 }, {
 "args_port": {},
-"name": &"rocks_bounds",
-"position": Vector2(220, 1100),
-"settings": {},
+"name": &"cells_64_reach_0_bounds",
+"position": Vector2(-280, 300),
+"settings": {
+"margin": 0.0
+},
 "show_disconnected_inputs": false,
 "template": "get_execution_bounds"
 }, {
 "args_port": {},
-"name": &"rocks_sampler",
-"position": Vector2(460, 1160),
+"name": &"far_trees_sampler",
+"position": Vector2(460, 360),
 "settings": {
-"point_extents": Vector3(0.8, 0.8, 0.8),
-"points_per_square_meter": 0.007,
+"align_to_normal": false,
+"points_per_square_meter": 0.04,
+"random_seed": 11,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"far_trees_cull",
+"position": Vector2(700, 360),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"far_trees_patches",
+"position": Vector2(940, 360),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.006,
+"noise_amplitude": 1.0,
+"noise_bias": 0.46,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 111,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"far_trees_slope",
+"position": Vector2(1180, 360),
+"settings": {
+"density_mode": 4,
+"strength": 7.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"far_trees_keep",
+"position": Vector2(1900, 360),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"far_trees_vary",
+"position": Vector2(2140, 360),
+"settings": {
+"random_seed": 211,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.3, 1.3, 1.3),
+"scale_min": Vector3(0.85, 0.85, 0.85)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"far_trees_room",
+"position": Vector2(2380, 360),
+"settings": {
+"bounds_max": Vector3(0.5, 6, 0.5),
+"bounds_min": Vector3(-0.5, -6, -0.5),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"far_trees_room_scaled",
+"position": Vector2(2620, 360),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"far_trees_own",
+"position": Vector2(3640, 360),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"far_trees_picture_spawn",
+"position": Vector2(1900, 300),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_4x1xt"), SubResource("Resource_vwp6w"), SubResource("Resource_oxpxx"), SubResource("Resource_nnpu6"), SubResource("Resource_icjkq"), SubResource("Resource_a3qw3")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"young_sampler",
+"position": Vector2(460, 560),
+"settings": {
+"align_to_normal": false,
+"points_per_square_meter": 0.03,
+"random_seed": 17,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"young_patches",
+"position": Vector2(940, 560),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.012,
+"noise_amplitude": 1.0,
+"noise_bias": 0.4,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 117,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"young_slope",
+"position": Vector2(1180, 560),
+"settings": {
+"density_mode": 4,
+"strength": 6.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"young_tree_gap",
+"position": Vector2(1420, 560),
+"settings": {
+"max_distance": 5.0,
+"out_name": "tree_gap"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"young_tree_gap_weight",
+"position": Vector2(1660, 560),
+"settings": {
+"expression": "density * (0.25 + 1.15 * tree_gap)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
+"name": &"young_keep",
+"position": Vector2(1900, 560),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"young_vary",
+"position": Vector2(2140, 560),
+"settings": {
+"random_seed": 217,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.1, 1.1, 1.1),
+"scale_min": Vector3(0.6, 0.6, 0.6)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"young_room",
+"position": Vector2(2380, 560),
+"settings": {
+"bounds_max": Vector3(0.9, 6, 0.9),
+"bounds_min": Vector3(-0.9, -6, -0.9),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"young_room_scaled",
+"position": Vector2(2620, 560),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"young_fit",
+"position": Vector2(2860, 560),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"young_own",
+"position": Vector2(3640, 560),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"young_full_spawn",
+"position": Vector2(1900, 500),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_520tm"), SubResource("Resource_cvito"), SubResource("Resource_vnajc"), SubResource("Resource_7fqge"), SubResource("Resource_m0iwx"), SubResource("Resource_j0bk5")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"young_medium_spawn",
+"position": Vector2(1900, 650),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_dhfiv"), SubResource("Resource_05ytb"), SubResource("Resource_tf7w2"), SubResource("Resource_bh2ln"), SubResource("Resource_3s7i0"), SubResource("Resource_yvbnx")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"young_picture_spawn",
+"position": Vector2(1900, 800),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_ep614"), SubResource("Resource_8cbaf"), SubResource("Resource_73tug"), SubResource("Resource_mhgsn"), SubResource("Resource_n2cjf"), SubResource("Resource_6btl1")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"young_stems_room",
+"position": Vector2(2380, 710),
+"settings": {
+"bounds_max": Vector3(0.2, 6, 0.2),
+"bounds_min": Vector3(-0.2, -6, -0.2),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"standing_trees",
+"position": Vector2(3400, 900),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "merge"
+}, {
+"args_port": {},
+"name": &"boulders_sampler",
+"position": Vector2(460, 1060),
+"settings": {
+"align_to_normal": false,
+"points_per_square_meter": 0.0018,
+"random_seed": 23,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"boulders_patches",
+"position": Vector2(940, 1060),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.015,
+"noise_amplitude": 1.0,
+"noise_bias": 0.2,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 123,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"boulders_slope",
+"position": Vector2(1180, 1060),
+"settings": {
+"density_mode": 4,
+"strength": 0.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"boulders_keep",
+"position": Vector2(1900, 1060),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"boulders_vary",
+"position": Vector2(2140, 1060),
+"settings": {
+"random_seed": 223,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(3, 3, 3),
+"scale_min": Vector3(1.5, 1.5, 1.5)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"boulders_room",
+"position": Vector2(2380, 1060),
+"settings": {
+"bounds_max": Vector3(0.85, 6, 0.85),
+"bounds_min": Vector3(-0.85, -6, -0.85),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"boulders_room_scaled",
+"position": Vector2(2620, 1060),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"boulders_fit",
+"position": Vector2(2860, 1060),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"boulders_own",
+"position": Vector2(3640, 1060),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"boulders_all_spawn",
+"position": Vector2(1900, 1000),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_a7ceg")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"rocks_sampler",
+"position": Vector2(460, 1360),
+"settings": {
+"align_to_normal": false,
+"points_per_square_meter": 0.009,
 "random_seed": 29,
 "use_bounding_shape": true
 },
@@ -1356,21 +3586,14 @@ data = {
 "template": "surface_sampler"
 }, {
 "args_port": {},
-"name": &"rocks_cull",
-"position": Vector2(700, 1160),
-"settings": {},
-"show_disconnected_inputs": false,
-"template": "cull_points_outside_bounds"
-}, {
-"args_port": {},
 "name": &"rocks_patches",
-"position": Vector2(940, 1160),
+"position": Vector2(940, 1360),
 "settings": {
 "fractal_octaves": 3,
 "fractal_type": 1,
 "in_scale": 0.02,
 "noise_amplitude": 1.0,
-"noise_bias": 0.05,
+"noise_bias": 0.1,
 "noise_type": 4,
 "out_name": "density",
 "random_seed": 129,
@@ -1381,7 +3604,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"rocks_slope",
-"position": Vector2(1180, 1160),
+"position": Vector2(1180, 1360),
 "settings": {
 "density_mode": 4,
 "strength": 0.0
@@ -1391,7 +3614,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"rocks_keep",
-"position": Vector2(1420, 1160),
+"position": Vector2(1900, 1360),
 "settings": {
 "lower_bound": 0.5,
 "upper_bound": 1000.0
@@ -1401,7 +3624,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"rocks_vary",
-"position": Vector2(1660, 1160),
+"position": Vector2(2140, 1360),
 "settings": {
 "random_seed": 229,
 "rotation_max": Vector3(0, 360, 0),
@@ -1412,48 +3635,70 @@ data = {
 "template": "transform_points"
 }, {
 "args_port": {},
-"name": &"rocks_all_spawn",
-"position": Vector2(1900, 1100),
+"name": &"rocks_room",
+"position": Vector2(2380, 1360),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_k1sgi"), SubResource("Resource_i1s0v"), SubResource("Resource_xltbr"), SubResource("Resource_212uj"), SubResource("Resource_qfbmx"), SubResource("Resource_33o7h"), SubResource("Resource_n0dsg"), SubResource("Resource_t4ax6"), SubResource("Resource_30lxa"), SubResource("Resource_6m8uk"), SubResource("Resource_gi3u7"), SubResource("Resource_4j6ah"), SubResource("Resource_xsqhr")]),
+"bounds_max": Vector3(0.85, 6, 0.85),
+"bounds_min": Vector3(-0.85, -6, -0.85),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"rocks_room_scaled",
+"position": Vector2(2620, 1360),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"trees_and_boulders",
+"position": Vector2(3400, 1200),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "merge"
+}, {
+"args_port": {},
+"name": &"rocks_fit",
+"position": Vector2(2860, 1360),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"rocks_own",
+"position": Vector2(3640, 1360),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"rocks_all_spawn",
+"position": Vector2(1900, 1300),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_aw3jd"), SubResource("Resource_3j7tr"), SubResource("Resource_mwhb6"), SubResource("Resource_slw52"), SubResource("Resource_egmx4"), SubResource("Resource_85wq0"), SubResource("Resource_6t4fb"), SubResource("Resource_jhwbi"), SubResource("Resource_hjrpn"), SubResource("Resource_jfo8n"), SubResource("Resource_vsej3"), SubResource("Resource_lp0th"), SubResource("Resource_p7fgf")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
 }, {
 "args_port": {},
-"name": &"rocks_all_out",
-"position": Vector2(2140, 1100),
-"settings": {
-"name": "rocks_all"
-},
-"show_disconnected_inputs": false,
-"template": "output"
-}, {
-"args_port": {},
-"name": &"deadwood_cells",
-"position": Vector2(0, 1500),
-"settings": {
-"cell_size": 32.0,
-"label": "Deadwood 32 m"
-},
-"show_disconnected_inputs": false,
-"template": "grid_size"
-}, {
-"args_port": {},
-"name": &"deadwood_bounds",
-"position": Vector2(220, 1500),
+"name": &"trees_and_rocks",
+"position": Vector2(3400, 1500),
 "settings": {},
 "show_disconnected_inputs": false,
-"template": "get_execution_bounds"
+"template": "merge"
 }, {
 "args_port": {},
-"name": &"deadwood_sampler",
-"position": Vector2(460, 1560),
+"name": &"logs_sampler",
+"position": Vector2(460, 1760),
 "settings": {
 "align_to_normal": true,
-"point_extents": Vector3(0.6, 0.6, 0.6),
-"points_per_square_meter": 0.012,
+"points_per_square_meter": 0.007,
 "random_seed": 53,
 "use_bounding_shape": true
 },
@@ -1461,21 +3706,14 @@ data = {
 "template": "surface_sampler"
 }, {
 "args_port": {},
-"name": &"deadwood_cull",
-"position": Vector2(700, 1560),
-"settings": {},
-"show_disconnected_inputs": false,
-"template": "cull_points_outside_bounds"
-}, {
-"args_port": {},
-"name": &"deadwood_patches",
-"position": Vector2(940, 1560),
+"name": &"logs_patches",
+"position": Vector2(940, 1760),
 "settings": {
 "fractal_octaves": 3,
 "fractal_type": 1,
 "in_scale": 0.03,
 "noise_amplitude": 1.0,
-"noise_bias": 0.1,
+"noise_bias": 0.15,
 "noise_type": 4,
 "out_name": "density",
 "random_seed": 153,
@@ -1485,8 +3723,8 @@ data = {
 "template": "noise"
 }, {
 "args_port": {},
-"name": &"deadwood_slope",
-"position": Vector2(1180, 1560),
+"name": &"logs_slope",
+"position": Vector2(1180, 1760),
 "settings": {
 "density_mode": 4,
 "strength": 3.0
@@ -1495,8 +3733,8 @@ data = {
 "template": "normal_to_density"
 }, {
 "args_port": {},
-"name": &"deadwood_keep",
-"position": Vector2(1420, 1560),
+"name": &"logs_keep",
+"position": Vector2(1900, 1760),
 "settings": {
 "lower_bound": 0.45,
 "upper_bound": 1000.0
@@ -1505,10 +3743,137 @@ data = {
 "template": "density_filter"
 }, {
 "args_port": {},
-"name": &"deadwood_vary",
-"position": Vector2(1660, 1560),
+"name": &"logs_vary",
+"position": Vector2(2140, 1760),
 "settings": {
 "random_seed": 253,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.3, 1.3, 1.3),
+"scale_min": Vector3(0.8, 0.8, 0.8)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"logs_room",
+"position": Vector2(2380, 1760),
+"settings": {
+"bounds_max": Vector3(1.4, 6, 1.4),
+"bounds_min": Vector3(-1.4, -6, -1.4),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"logs_room_scaled",
+"position": Vector2(2620, 1760),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"logs_fit",
+"position": Vector2(2860, 1760),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"logs_own",
+"position": Vector2(3640, 1760),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"logs_all_spawn",
+"position": Vector2(1900, 1700),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_byr2w"), SubResource("Resource_5e0hw")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"log_parts",
+"position": Vector2(3400, 1760),
+"settings": {
+"offsets": Array[Vector3]([Vector3(-1.5, 0, 0), Vector3(-1, 0, 0), Vector3(-0.5, 0, 0), Vector3(0, 0, 0), Vector3(0.5, 0, 0), Vector3(1, 0, 0), Vector3(1.5, 0, 0)]),
+"scale_offsets_by_anchor_size": true
+},
+"show_disconnected_inputs": false,
+"template": "point_offsets"
+}, {
+"args_port": {},
+"name": &"log_parts_room",
+"position": Vector2(2380, 1910),
+"settings": {
+"bounds_max": Vector3(0.3, 6, 0.3),
+"bounds_min": Vector3(-0.3, -6, -0.3),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"stumps_sampler",
+"position": Vector2(460, 2160),
+"settings": {
+"align_to_normal": false,
+"points_per_square_meter": 0.004,
+"random_seed": 59,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"stumps_patches",
+"position": Vector2(940, 2160),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.03,
+"noise_amplitude": 1.0,
+"noise_bias": 0.15,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 159,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"stumps_slope",
+"position": Vector2(1180, 2160),
+"settings": {
+"density_mode": 4,
+"strength": 3.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"stumps_keep",
+"position": Vector2(1900, 2160),
+"settings": {
+"lower_bound": 0.45,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"stumps_vary",
+"position": Vector2(2140, 2160),
+"settings": {
+"random_seed": 259,
 "rotation_max": Vector3(0, 360, 0),
 "scale_max": Vector3(1.4, 1.4, 1.4),
 "scale_min": Vector3(0.8, 0.8, 0.8)
@@ -1517,47 +3882,371 @@ data = {
 "template": "transform_points"
 }, {
 "args_port": {},
-"name": &"deadwood_all_spawn",
-"position": Vector2(1900, 1500),
+"name": &"stumps_room",
+"position": Vector2(2380, 2160),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_uvfwt"), SubResource("Resource_3dyx7"), SubResource("Resource_07i45"), SubResource("Resource_o17xg"), SubResource("Resource_c61ij"), SubResource("Resource_fo2ph")]),
+"bounds_max": Vector3(0.7, 6, 0.7),
+"bounds_min": Vector3(-0.7, -6, -0.7),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"stumps_room_scaled",
+"position": Vector2(2620, 2160),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"standing_and_logs",
+"position": Vector2(3400, 2000),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "merge"
+}, {
+"args_port": {},
+"name": &"stumps_fit",
+"position": Vector2(2860, 2160),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"stumps_own",
+"position": Vector2(3640, 2160),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"stumps_all_spawn",
+"position": Vector2(1900, 2100),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_gopwc"), SubResource("Resource_4rcxj")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
 }, {
 "args_port": {},
-"name": &"deadwood_all_out",
-"position": Vector2(2140, 1500),
-"settings": {
-"name": "deadwood_all"
-},
+"name": &"solids",
+"position": Vector2(3400, 2300),
+"settings": {},
 "show_disconnected_inputs": false,
-"template": "output"
+"template": "merge"
 }, {
 "args_port": {},
-"name": &"saplings_cells",
-"position": Vector2(0, 1900),
+"name": &"cells_32_reach_0",
+"position": Vector2(-500, 2500),
 "settings": {
-"cell_size": 16.0,
-"label": "Saplings 16 m"
+"cell_size": 32.0,
+"label": "32 m cells"
 },
 "show_disconnected_inputs": false,
 "template": "grid_size"
 }, {
 "args_port": {},
-"name": &"saplings_bounds",
-"position": Vector2(220, 1900),
-"settings": {},
+"name": &"cells_32_reach_0_bounds",
+"position": Vector2(-280, 2500),
+"settings": {
+"margin": 0.0
+},
 "show_disconnected_inputs": false,
 "template": "get_execution_bounds"
 }, {
 "args_port": {},
-"name": &"saplings_sampler",
-"position": Vector2(460, 1960),
+"name": &"litter_sampler",
+"position": Vector2(460, 2560),
 "settings": {
-"point_extents": Vector3(0.5, 0.5, 0.5),
+"align_to_normal": true,
+"points_per_square_meter": 0.06,
+"random_seed": 61,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"litter_cull",
+"position": Vector2(700, 2560),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"litter_patches",
+"position": Vector2(940, 2560),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.03,
+"noise_amplitude": 1.0,
+"noise_bias": 0.35,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 161,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"litter_slope",
+"position": Vector2(1180, 2560),
+"settings": {
+"density_mode": 4,
+"strength": 3.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"litter_from_trunk",
+"position": Vector2(1420, 2560),
+"settings": {
+"max_distance": 7.0,
+"out_name": "from_trunk"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"litter_from_trunk_weight",
+"position": Vector2(1660, 2560),
+"settings": {
+"expression": "density * (1.5 - 1.3 * from_trunk)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
+"name": &"litter_keep",
+"position": Vector2(1900, 2560),
+"settings": {
+"lower_bound": 0.45,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"litter_vary",
+"position": Vector2(2140, 2560),
+"settings": {
+"random_seed": 261,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.6, 1.6, 1.6),
+"scale_min": Vector3(0.8, 0.8, 0.8)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"litter_room",
+"position": Vector2(2380, 2560),
+"settings": {
+"bounds_max": Vector3(0.2, 6, 0.2),
+"bounds_min": Vector3(-0.2, -6, -0.2),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"litter_room_scaled",
+"position": Vector2(2620, 2560),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"litter_fit",
+"position": Vector2(2860, 2560),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"litter_all_spawn",
+"position": Vector2(1900, 2500),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_fovsq"), SubResource("Resource_6ggr6"), SubResource("Resource_re5j2"), SubResource("Resource_wboor"), SubResource("Resource_7xkn8"), SubResource("Resource_3rm7p"), SubResource("Resource_3vdes")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"cells_16_reach_0",
+"position": Vector2(-500, 2900),
+"settings": {
+"cell_size": 16.0,
+"label": "16 m cells"
+},
+"show_disconnected_inputs": false,
+"template": "grid_size"
+}, {
+"args_port": {},
+"name": &"cells_16_reach_0_bounds",
+"position": Vector2(-280, 2900),
+"settings": {
+"margin": 0.0
+},
+"show_disconnected_inputs": false,
+"template": "get_execution_bounds"
+}, {
+"args_port": {},
+"name": &"bushes_sampler",
+"position": Vector2(460, 2960),
+"settings": {
+"align_to_normal": false,
 "points_per_square_meter": 0.05,
+"random_seed": 63,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"bushes_cull",
+"position": Vector2(700, 2960),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"bushes_patches",
+"position": Vector2(940, 2960),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.02,
+"noise_amplitude": 1.0,
+"noise_bias": 0.3,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 163,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"bushes_slope",
+"position": Vector2(1180, 2960),
+"settings": {
+"density_mode": 4,
+"strength": 4.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"bushes_tree_gap",
+"position": Vector2(1420, 2960),
+"settings": {
+"max_distance": 5.0,
+"out_name": "tree_gap"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"bushes_tree_gap_weight",
+"position": Vector2(1660, 2960),
+"settings": {
+"expression": "density * (0.5 + 0.9 * tree_gap)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
+"name": &"bushes_keep",
+"position": Vector2(1900, 2960),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"bushes_vary",
+"position": Vector2(2140, 2960),
+"settings": {
+"random_seed": 263,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.5, 1.5, 1.5),
+"scale_min": Vector3(0.8, 0.8, 0.8)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"bushes_room",
+"position": Vector2(2380, 2960),
+"settings": {
+"bounds_max": Vector3(0.4, 6, 0.4),
+"bounds_min": Vector3(-0.4, -6, -0.4),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"bushes_room_scaled",
+"position": Vector2(2620, 2960),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"bushes_fit",
+"position": Vector2(2860, 2960),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"bushes_full_spawn",
+"position": Vector2(1900, 2900),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_j4jj5"), SubResource("Resource_4twaa"), SubResource("Resource_a8awb"), SubResource("Resource_4reeh")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"bushes_light_spawn",
+"position": Vector2(1900, 3050),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_8j08y"), SubResource("Resource_jycbx"), SubResource("Resource_ygmyt"), SubResource("Resource_ugfv7")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"saplings_sampler",
+"position": Vector2(460, 3360),
+"settings": {
+"align_to_normal": false,
+"points_per_square_meter": 0.07,
 "random_seed": 67,
 "use_bounding_shape": true
 },
@@ -1566,20 +4255,20 @@ data = {
 }, {
 "args_port": {},
 "name": &"saplings_cull",
-"position": Vector2(700, 1960),
+"position": Vector2(700, 3360),
 "settings": {},
 "show_disconnected_inputs": false,
 "template": "cull_points_outside_bounds"
 }, {
 "args_port": {},
 "name": &"saplings_patches",
-"position": Vector2(940, 1960),
+"position": Vector2(940, 3360),
 "settings": {
 "fractal_octaves": 3,
 "fractal_type": 1,
 "in_scale": 0.02,
 "noise_amplitude": 1.0,
-"noise_bias": 0.2,
+"noise_bias": 0.25,
 "noise_type": 4,
 "out_name": "density",
 "random_seed": 167,
@@ -1590,7 +4279,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"saplings_slope",
-"position": Vector2(1180, 1960),
+"position": Vector2(1180, 3360),
 "settings": {
 "density_mode": 4,
 "strength": 4.0
@@ -1599,8 +4288,28 @@ data = {
 "template": "normal_to_density"
 }, {
 "args_port": {},
+"name": &"saplings_tree_gap",
+"position": Vector2(1420, 3360),
+"settings": {
+"max_distance": 6.0,
+"out_name": "tree_gap"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"saplings_tree_gap_weight",
+"position": Vector2(1660, 3360),
+"settings": {
+"expression": "density * (0.55 + 0.9 * tree_gap)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
 "name": &"saplings_keep",
-"position": Vector2(1420, 1960),
+"position": Vector2(1900, 3360),
 "settings": {
 "lower_bound": 0.5,
 "upper_bound": 1000.0
@@ -1610,7 +4319,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"saplings_vary",
-"position": Vector2(1660, 1960),
+"position": Vector2(2140, 3360),
 "settings": {
 "random_seed": 267,
 "rotation_max": Vector3(0, 360, 0),
@@ -1621,67 +4330,60 @@ data = {
 "template": "transform_points"
 }, {
 "args_port": {},
-"name": &"saplings_full_spawn",
-"position": Vector2(1900, 1900),
+"name": &"saplings_room",
+"position": Vector2(2380, 3360),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_nngld"), SubResource("Resource_jx78a"), SubResource("Resource_upxfs")]),
+"bounds_max": Vector3(0.25, 6, 0.25),
+"bounds_min": Vector3(-0.25, -6, -0.25),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"saplings_room_scaled",
+"position": Vector2(2620, 3360),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"saplings_fit",
+"position": Vector2(2860, 3360),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"saplings_full_spawn",
+"position": Vector2(1900, 3300),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_m5tcj"), SubResource("Resource_865hq"), SubResource("Resource_r4ibu"), SubResource("Resource_3q1ae"), SubResource("Resource_js2t2"), SubResource("Resource_8od1w")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
-}, {
-"args_port": {},
-"name": &"saplings_full_out",
-"position": Vector2(2140, 1900),
-"settings": {
-"name": "saplings_full"
-},
-"show_disconnected_inputs": false,
-"template": "output"
 }, {
 "args_port": {},
 "name": &"saplings_light_spawn",
-"position": Vector2(1900, 2050),
+"position": Vector2(1900, 3450),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_jfmcq"), SubResource("Resource_kfego"), SubResource("Resource_x4hnk")]),
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_15bg4"), SubResource("Resource_sa1yq"), SubResource("Resource_2qtwf"), SubResource("Resource_jhx4t"), SubResource("Resource_knbo2"), SubResource("Resource_lp2qm")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
 }, {
 "args_port": {},
-"name": &"saplings_light_out",
-"position": Vector2(2140, 2050),
-"settings": {
-"name": "saplings_light"
-},
-"show_disconnected_inputs": false,
-"template": "output"
-}, {
-"args_port": {},
-"name": &"ferns_cells",
-"position": Vector2(0, 2400),
-"settings": {
-"cell_size": 16.0,
-"label": "Ferns 16 m"
-},
-"show_disconnected_inputs": false,
-"template": "grid_size"
-}, {
-"args_port": {},
-"name": &"ferns_bounds",
-"position": Vector2(220, 2400),
-"settings": {},
-"show_disconnected_inputs": false,
-"template": "get_execution_bounds"
-}, {
-"args_port": {},
 "name": &"ferns_sampler",
-"position": Vector2(460, 2460),
+"position": Vector2(460, 3760),
 "settings": {
 "align_to_normal": true,
-"point_extents": Vector3(0.4, 0.4, 0.4),
-"points_per_square_meter": 0.45,
+"points_per_square_meter": 0.6,
 "random_seed": 83,
 "use_bounding_shape": true
 },
@@ -1690,20 +4392,20 @@ data = {
 }, {
 "args_port": {},
 "name": &"ferns_cull",
-"position": Vector2(700, 2460),
+"position": Vector2(700, 3760),
 "settings": {},
 "show_disconnected_inputs": false,
 "template": "cull_points_outside_bounds"
 }, {
 "args_port": {},
 "name": &"ferns_patches",
-"position": Vector2(940, 2460),
+"position": Vector2(940, 3760),
 "settings": {
 "fractal_octaves": 3,
 "fractal_type": 1,
 "in_scale": 0.025,
 "noise_amplitude": 1.0,
-"noise_bias": 0.22,
+"noise_bias": 0.25,
 "noise_type": 4,
 "out_name": "density",
 "random_seed": 183,
@@ -1714,7 +4416,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"ferns_slope",
-"position": Vector2(1180, 2460),
+"position": Vector2(1180, 3760),
 "settings": {
 "density_mode": 4,
 "strength": 4.0
@@ -1723,8 +4425,28 @@ data = {
 "template": "normal_to_density"
 }, {
 "args_port": {},
+"name": &"ferns_from_solid",
+"position": Vector2(1420, 3760),
+"settings": {
+"max_distance": 3.0,
+"out_name": "from_solid"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"ferns_from_solid_weight",
+"position": Vector2(1660, 3760),
+"settings": {
+"expression": "density * (1.45 - 0.6 * from_solid)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
 "name": &"ferns_keep",
-"position": Vector2(1420, 2460),
+"position": Vector2(1900, 3760),
 "settings": {
 "lower_bound": 0.5,
 "upper_bound": 1000.0
@@ -1734,7 +4456,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"ferns_vary",
-"position": Vector2(1660, 2460),
+"position": Vector2(2140, 3760),
 "settings": {
 "random_seed": 283,
 "rotation_max": Vector3(0, 360, 0),
@@ -1745,66 +4467,439 @@ data = {
 "template": "transform_points"
 }, {
 "args_port": {},
-"name": &"ferns_full_spawn",
-"position": Vector2(1900, 2400),
+"name": &"ferns_room",
+"position": Vector2(2380, 3760),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_dkdn2"), SubResource("Resource_nfs6l"), SubResource("Resource_4i2o1"), SubResource("Resource_6w340")]),
+"bounds_max": Vector3(0.22, 6, 0.22),
+"bounds_min": Vector3(-0.22, -6, -0.22),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"ferns_room_scaled",
+"position": Vector2(2620, 3760),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"ferns_fit",
+"position": Vector2(2860, 3760),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"ferns_full_spawn",
+"position": Vector2(1900, 3700),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_ebael"), SubResource("Resource_fwqfq"), SubResource("Resource_mvcdw"), SubResource("Resource_4a6q4")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
-}, {
-"args_port": {},
-"name": &"ferns_full_out",
-"position": Vector2(2140, 2400),
-"settings": {
-"name": "ferns_full"
-},
-"show_disconnected_inputs": false,
-"template": "output"
 }, {
 "args_port": {},
 "name": &"ferns_light_spawn",
-"position": Vector2(1900, 2550),
+"position": Vector2(1900, 3850),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_8oog2"), SubResource("Resource_rhiw2"), SubResource("Resource_26u21"), SubResource("Resource_pvnha")]),
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_rth57"), SubResource("Resource_o4tsc"), SubResource("Resource_kui51"), SubResource("Resource_2iisi")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
 }, {
 "args_port": {},
-"name": &"ferns_light_out",
-"position": Vector2(2140, 2550),
+"name": &"shade_plants_sampler",
+"position": Vector2(460, 4160),
 "settings": {
-"name": "ferns_light"
+"align_to_normal": true,
+"points_per_square_meter": 0.9,
+"random_seed": 89,
+"use_bounding_shape": true
 },
 "show_disconnected_inputs": false,
-"template": "output"
+"template": "surface_sampler"
 }, {
 "args_port": {},
-"name": &"grass_cells",
-"position": Vector2(0, 2800),
-"settings": {
-"cell_size": 16.0,
-"label": "Grass 16 m"
-},
-"show_disconnected_inputs": false,
-"template": "grid_size"
-}, {
-"args_port": {},
-"name": &"grass_bounds",
-"position": Vector2(220, 2800),
+"name": &"shade_plants_cull",
+"position": Vector2(700, 4160),
 "settings": {},
 "show_disconnected_inputs": false,
-"template": "get_execution_bounds"
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"shade_plants_patches",
+"position": Vector2(940, 4160),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.05,
+"noise_amplitude": 1.0,
+"noise_bias": 0.12,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 189,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"shade_plants_slope",
+"position": Vector2(1180, 4160),
+"settings": {
+"density_mode": 4,
+"strength": 4.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"shade_plants_from_solid",
+"position": Vector2(1420, 4160),
+"settings": {
+"max_distance": 4.0,
+"out_name": "from_solid"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"shade_plants_from_solid_weight",
+"position": Vector2(1660, 4160),
+"settings": {
+"expression": "density * (1.5 - 0.8 * from_solid)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
+"name": &"shade_plants_keep",
+"position": Vector2(1900, 4160),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"shade_plants_vary",
+"position": Vector2(2140, 4160),
+"settings": {
+"random_seed": 289,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.5, 1.5, 1.5),
+"scale_min": Vector3(0.8, 0.8, 0.8)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"shade_plants_room",
+"position": Vector2(2380, 4160),
+"settings": {
+"bounds_max": Vector3(0.15, 6, 0.15),
+"bounds_min": Vector3(-0.15, -6, -0.15),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"shade_plants_room_scaled",
+"position": Vector2(2620, 4160),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"shade_plants_fit",
+"position": Vector2(2860, 4160),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"shade_plants_full_spawn",
+"position": Vector2(1900, 4100),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_a77v4"), SubResource("Resource_mim42"), SubResource("Resource_76kx1"), SubResource("Resource_8cryt"), SubResource("Resource_avfql"), SubResource("Resource_tqm1a"), SubResource("Resource_yyrnh")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"shade_plants_light_spawn",
+"position": Vector2(1900, 4250),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_tahc7"), SubResource("Resource_ievc0"), SubResource("Resource_sesbv"), SubResource("Resource_kia5s"), SubResource("Resource_qg1c1"), SubResource("Resource_1c57g"), SubResource("Resource_quac5")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"light_plants_sampler",
+"position": Vector2(460, 4560),
+"settings": {
+"align_to_normal": true,
+"points_per_square_meter": 1.2,
+"random_seed": 91,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"light_plants_cull",
+"position": Vector2(700, 4560),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"light_plants_patches",
+"position": Vector2(940, 4560),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.05,
+"noise_amplitude": 1.0,
+"noise_bias": 0.1,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 191,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"light_plants_slope",
+"position": Vector2(1180, 4560),
+"settings": {
+"density_mode": 4,
+"strength": 4.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"light_plants_tree_gap",
+"position": Vector2(1420, 4560),
+"settings": {
+"max_distance": 5.0,
+"out_name": "tree_gap"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"light_plants_tree_gap_weight",
+"position": Vector2(1660, 4560),
+"settings": {
+"expression": "density * (0.4 + 1.2 * tree_gap)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
+"name": &"light_plants_keep",
+"position": Vector2(1900, 4560),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"light_plants_vary",
+"position": Vector2(2140, 4560),
+"settings": {
+"random_seed": 291,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(1.5, 1.5, 1.5),
+"scale_min": Vector3(0.8, 0.8, 0.8)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"light_plants_room",
+"position": Vector2(2380, 4560),
+"settings": {
+"bounds_max": Vector3(0.12, 6, 0.12),
+"bounds_min": Vector3(-0.12, -6, -0.12),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"light_plants_room_scaled",
+"position": Vector2(2620, 4560),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"light_plants_fit",
+"position": Vector2(2860, 4560),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"light_plants_full_spawn",
+"position": Vector2(1900, 4500),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_pa8cs"), SubResource("Resource_kgpt2"), SubResource("Resource_j2uhq"), SubResource("Resource_davay"), SubResource("Resource_ueils"), SubResource("Resource_56jyk")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"light_plants_light_spawn",
+"position": Vector2(1900, 4650),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_4f44r"), SubResource("Resource_4a1ig"), SubResource("Resource_melwe"), SubResource("Resource_1yj3u"), SubResource("Resource_w1r8d"), SubResource("Resource_jyi3a")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
+}, {
+"args_port": {},
+"name": &"stones_sampler",
+"position": Vector2(460, 4960),
+"settings": {
+"align_to_normal": true,
+"points_per_square_meter": 0.2,
+"random_seed": 93,
+"use_bounding_shape": true
+},
+"show_disconnected_inputs": false,
+"template": "surface_sampler"
+}, {
+"args_port": {},
+"name": &"stones_cull",
+"position": Vector2(700, 4960),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "cull_points_outside_bounds"
+}, {
+"args_port": {},
+"name": &"stones_patches",
+"position": Vector2(940, 4960),
+"settings": {
+"fractal_octaves": 3,
+"fractal_type": 1,
+"in_scale": 0.06,
+"noise_amplitude": 1.0,
+"noise_bias": 0.0,
+"noise_type": 4,
+"out_name": "density",
+"random_seed": 193,
+"sample_space": 1
+},
+"show_disconnected_inputs": false,
+"template": "noise"
+}, {
+"args_port": {},
+"name": &"stones_slope",
+"position": Vector2(1180, 4960),
+"settings": {
+"density_mode": 4,
+"strength": 0.0
+},
+"show_disconnected_inputs": false,
+"template": "normal_to_density"
+}, {
+"args_port": {},
+"name": &"stones_keep",
+"position": Vector2(1900, 4960),
+"settings": {
+"lower_bound": 0.5,
+"upper_bound": 1000.0
+},
+"show_disconnected_inputs": false,
+"template": "density_filter"
+}, {
+"args_port": {},
+"name": &"stones_vary",
+"position": Vector2(2140, 4960),
+"settings": {
+"random_seed": 293,
+"rotation_max": Vector3(0, 360, 0),
+"scale_max": Vector3(0.9, 0.9, 0.9),
+"scale_min": Vector3(0.35, 0.35, 0.35)
+},
+"show_disconnected_inputs": false,
+"template": "transform_points"
+}, {
+"args_port": {},
+"name": &"stones_room",
+"position": Vector2(2380, 4960),
+"settings": {
+"bounds_max": Vector3(0.12, 6, 0.12),
+"bounds_min": Vector3(-0.12, -6, -0.12),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"stones_room_scaled",
+"position": Vector2(2620, 4960),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"stones_fit",
+"position": Vector2(2860, 4960),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"stones_all_spawn",
+"position": Vector2(1900, 4900),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_f1snb"), SubResource("Resource_tbuik"), SubResource("Resource_heqfg")]),
+"random_seed": 4242,
+"use_vertex_colors": false
+},
+"show_disconnected_inputs": false,
+"template": "spawn_meshes"
 }, {
 "args_port": {},
 "name": &"grass_sampler",
-"position": Vector2(460, 2860),
+"position": Vector2(460, 5360),
 "settings": {
 "align_to_normal": true,
-"point_extents": Vector3(0.2, 0.2, 0.2),
 "points_per_square_meter": 7.0,
 "random_seed": 97,
 "use_bounding_shape": true
@@ -1814,14 +4909,14 @@ data = {
 }, {
 "args_port": {},
 "name": &"grass_cull",
-"position": Vector2(700, 2860),
+"position": Vector2(700, 5360),
 "settings": {},
 "show_disconnected_inputs": false,
 "template": "cull_points_outside_bounds"
 }, {
 "args_port": {},
 "name": &"grass_patches",
-"position": Vector2(940, 2860),
+"position": Vector2(940, 5360),
 "settings": {
 "fractal_octaves": 3,
 "fractal_type": 1,
@@ -1838,7 +4933,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"grass_slope",
-"position": Vector2(1180, 2860),
+"position": Vector2(1180, 5360),
 "settings": {
 "density_mode": 4,
 "strength": 5.0
@@ -1847,8 +4942,28 @@ data = {
 "template": "normal_to_density"
 }, {
 "args_port": {},
+"name": &"grass_tree_gap",
+"position": Vector2(1420, 5360),
+"settings": {
+"max_distance": 5.0,
+"out_name": "tree_gap"
+},
+"show_disconnected_inputs": false,
+"template": "distance"
+}, {
+"args_port": {},
+"name": &"grass_tree_gap_weight",
+"position": Vector2(1660, 5360),
+"settings": {
+"expression": "density * (0.7 + 0.6 * tree_gap)",
+"out_name": "density"
+},
+"show_disconnected_inputs": false,
+"template": "expression"
+}, {
+"args_port": {},
 "name": &"grass_keep",
-"position": Vector2(1420, 2860),
+"position": Vector2(1900, 5360),
 "settings": {
 "lower_bound": 0.45,
 "upper_bound": 1000.0
@@ -1858,7 +4973,7 @@ data = {
 }, {
 "args_port": {},
 "name": &"grass_vary",
-"position": Vector2(1660, 2860),
+"position": Vector2(2140, 5360),
 "settings": {
 "random_seed": 297,
 "rotation_max": Vector3(0, 360, 0),
@@ -1869,42 +4984,53 @@ data = {
 "template": "transform_points"
 }, {
 "args_port": {},
-"name": &"grass_full_spawn",
-"position": Vector2(1900, 2800),
+"name": &"grass_room",
+"position": Vector2(2380, 5360),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_31lxy"), SubResource("Resource_5gn5e"), SubResource("Resource_hbxkx"), SubResource("Resource_rugq0"), SubResource("Resource_pclwv"), SubResource("Resource_7suog"), SubResource("Resource_wdmft"), SubResource("Resource_lauon")]),
+"bounds_max": Vector3(0.1, 6, 0.1),
+"bounds_min": Vector3(-0.1, -6, -0.1),
+"mode": 0
+},
+"show_disconnected_inputs": false,
+"template": "bounds_modifier"
+}, {
+"args_port": {},
+"name": &"grass_room_scaled",
+"position": Vector2(2620, 5360),
+"settings": {
+"reset_scale": false
+},
+"show_disconnected_inputs": false,
+"template": "apply_scale_to_bounds"
+}, {
+"args_port": {},
+"name": &"grass_fit",
+"position": Vector2(2860, 5360),
+"settings": {},
+"show_disconnected_inputs": false,
+"template": "difference"
+}, {
+"args_port": {},
+"name": &"grass_full_spawn",
+"position": Vector2(1900, 5300),
+"settings": {
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_hw78k"), SubResource("Resource_oxg2d"), SubResource("Resource_sjplj"), SubResource("Resource_4mumt"), SubResource("Resource_nqjij"), SubResource("Resource_8vwoq"), SubResource("Resource_3ehss"), SubResource("Resource_w3d01")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
-}, {
-"args_port": {},
-"name": &"grass_full_out",
-"position": Vector2(2140, 2800),
-"settings": {
-"name": "grass_full"
-},
-"show_disconnected_inputs": false,
-"template": "output"
 }, {
 "args_port": {},
 "name": &"grass_light_spawn",
-"position": Vector2(1900, 2950),
+"position": Vector2(1900, 5450),
 "settings": {
-"mesh_entries": Array[ExtResource("1_mqtgx")]([SubResource("Resource_uhovv"), SubResource("Resource_p2wnm"), SubResource("Resource_4oxu7"), SubResource("Resource_lju2y"), SubResource("Resource_b0jcx"), SubResource("Resource_wyv33"), SubResource("Resource_hpg82"), SubResource("Resource_3m3oo")]),
+"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_2wlxt"), SubResource("Resource_fu834"), SubResource("Resource_afswu"), SubResource("Resource_b5edg"), SubResource("Resource_cxikd"), SubResource("Resource_jcw1i"), SubResource("Resource_qln5v"), SubResource("Resource_4p3r3")]),
+"random_seed": 4242,
 "use_vertex_colors": false
 },
 "show_disconnected_inputs": false,
 "template": "spawn_meshes"
-}, {
-"args_port": {},
-"name": &"grass_light_out",
-"position": Vector2(2140, 2950),
-"settings": {
-"name": "grass_light"
-},
-"show_disconnected_inputs": false,
-"template": "output"
 }],
 "type": "flow_graph_nodes",
 "version": 1

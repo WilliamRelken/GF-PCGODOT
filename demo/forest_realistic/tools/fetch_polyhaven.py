@@ -1,4 +1,4 @@
-# Downloads Poly Haven assets (CC0) by id: python3 -I ph_fetch.py <dest> <kind> <res> <id>...
+# Downloads Poly Haven assets (CC0) by id: python3 -I fetch_polyhaven.py <dest> <kind> <res> <id>...
 # kind: gltf (a model with its textures) or tex (the texture maps of a material, jpg).
 import json, os, sys, urllib.request
 dest, kind, res = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -7,13 +7,19 @@ def get(url, path):
         return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": "asset-fetch/1.0"})
-    with urllib.request.urlopen(req, timeout=600) as r, open(path + ".part", "wb") as f:
-        while True:
-            chunk = r.read(1 << 20)
-            if not chunk:
-                break
-            f.write(chunk)
-    os.rename(path + ".part", path)
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r, open(path + ".part", "wb") as f:
+                while True:
+                    chunk = r.read(1 << 20)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+            os.rename(path + ".part", path)
+            return
+        except OSError as error:
+            print("retrying", os.path.basename(path), error, flush=True)
+    raise SystemExit("could not download " + url)
 for asset in sys.argv[4:]:
     req = urllib.request.Request("https://api.polyhaven.com/files/" + asset, headers={"User-Agent": "asset-fetch/1.0"})
     files = json.load(urllib.request.urlopen(req, timeout=60))

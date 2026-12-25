@@ -19,6 +19,10 @@ enum eOutputMode {
 		emit_changed()
 ## Steepness of the box volume in Shape mode (1 = hard edge).
 @export_range(0.0, 1.0) var steepness : float = 1.0
+## Grows the box on every side along X and Z (UE Bounds Expansion), so a cell
+## can look at what its neighbours hold near the shared edge. Negative values
+## shrink it. Applies to the fallback bounds as well.
+@export var margin : float = 0.0
 ## Bounds used outside hierarchical generation (a plain LoomGraphNode3D, the
 ## editor preview), where there is no cell. World space.
 @export var fallback_bounds : AABB = AABB(Vector3(-50.0, -50.0, -50.0), Vector3(100.0, 100.0, 100.0))

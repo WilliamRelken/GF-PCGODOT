@@ -1,5 +1,5 @@
 extends SceneTree
-## Bakes the far-away stand-ins of the firs: each tree is photographed from two
+## Bakes the far-away stand-ins of the trees: each tree is photographed from two
 ## sides under even light, and the two pictures go on two crossed cards.
 ## Needs a window (it renders):
 ##
@@ -11,7 +11,7 @@ extends SceneTree
 const ROOT := "res://forest_realistic/"
 const VIEW := Vector2i(256, 512)
 
-var _trees := ["a", "b", "c"]
+var _trees := ["fir_a", "fir_b", "fir_c", "pine_a", "pine_b", "pine_c", "youngpine_a", "youngpine_b", "youngpine_c", "youngfir_a", "youngfir_b", "youngfir_c"]
 var _viewport : SubViewport
 var _camera : Camera3D
 var _holder : MeshInstance3D
@@ -54,7 +54,7 @@ func _initialize() -> void:
 
 func _frame_tree() -> void:
 	var tree : String = _trees[_step / 2]
-	var mesh : Mesh = load(ROOT + "meshes/fir_%s_A.res" % tree)
+	var mesh : Mesh = load(ROOT + "meshes/%s_A.res" % tree)
 	_holder.mesh = mesh
 	var box := mesh.get_aabb()
 	_height = box.end.y * 1.02
@@ -88,9 +88,9 @@ func _save(tree : String) -> void:
 		atlas.blit_rect(shot, Rect2i(Vector2i.ZERO, VIEW), Vector2i(VIEW.x * side, 0))
 	# The pictures hold light, not paint: back to the colour space the leaf maps are stored in.
 	atlas.linear_to_srgb()
-	var png := ROOT + "textures/fir_%s_far_albedo.png" % tree
+	var png := ROOT + "textures/%s_far_albedo.png" % tree
 	atlas.save_png(png)
-	var settings := ROOT + "textures/fir_%s_far_albedo.png.import" % tree
+	var settings := ROOT + "textures/%s_far_albedo.png.import" % tree
 	if not FileAccess.file_exists(settings):
 		var file := FileAccess.open(settings, FileAccess.WRITE)
 		file.store_string("[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\n\n[params]\n\ncompress/mode=2\ncompress/normal_map=2\nmipmaps/generate=true\nmipmaps/preserve_alpha_test_coverage=true\nmipmaps/alpha_test_threshold=0.5\nprocess/fix_alpha_border=true\ndetect_3d/compress_to=0\n")
@@ -124,9 +124,9 @@ func _save(tree : String) -> void:
 	tool.generate_tangents()
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays())
-	mesh.resource_name = "fir_%s_far" % tree
+	mesh.resource_name = "%s_far" % tree
 	# The material is written by hand: its picture is imported only after this run.
-	var material_path := ROOT + "materials/fir_%s_far.tres" % tree
+	var material_path := ROOT + "materials/%s_far.tres" % tree
 	var text := "[gd_resource type=\"ShaderMaterial\" format=3]\n\n"
 	text += "[ext_resource type=\"Shader\" path=\"%sshaders/foliage.gdshader\" id=\"1\"]\n" % ROOT
 	text += "[ext_resource type=\"Texture2D\" path=\"%s\" id=\"2\"]\n\n" % png
@@ -136,8 +136,8 @@ func _save(tree : String) -> void:
 	var file := FileAccess.open(material_path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
-	ResourceSaver.save(mesh, ROOT + "meshes/fir_%s_far.res" % tree)
-	print("baked fir_%s_far: %.1f m tall" % [tree, _height])
+	ResourceSaver.save(mesh, ROOT + "meshes/%s_far.res" % tree)
+	print("baked %s_far: %.1f m tall" % [tree, _height])
 
 ## Where the sun stands in the sky picture, for the scene's light.
 func _note_sun() -> void:

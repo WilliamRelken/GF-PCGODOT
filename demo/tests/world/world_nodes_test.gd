@@ -95,6 +95,30 @@ func test_bounds_fallback_outside_world_generation() -> void:
 	assert_bool(out.get_data_attr("has_bounds")).is_false()
 	assert_float(out.get_data_attr("grid_size")).is_equal(0.0)
 
+func test_bounds_margin_grows_the_box_sideways() -> void:
+	var node := _bounds_node(0)
+	node.settings.margin = 3.0
+	var out := _run(node, _cell_ctx())
+	var grown := AABB(CELL.position - Vector3(3, 0, 3), CELL.size + Vector3(6, 0, 6))
+	assert_that(out.shape.get_bounds()).is_equal(grown)
+	assert_that(out.get_data_attr("bounds_min")).is_equal(grown.position)
+	assert_that(out.get_data_attr("bounds_max")).is_equal(grown.end)
+	# Still a plain box, which the samplers handle natively.
+	assert_object(out.shape.get_script()).is_same(LoomBoxVolume)
+
+func test_bounds_margin_points_mode_and_shrinking() -> void:
+	var node := _bounds_node(1)
+	node.settings.margin = -2.0
+	var out := _run(node, _cell_ctx())
+	assert_that(out.getVector3Container(LoomData.AttrPosition)[0]).is_equal(CELL.get_center())
+	assert_that(out.getVector3Container(LoomData.AttrSize)[0]).is_equal(CELL.size - Vector3(4, 0, 4))
+	# Shrinking stops at the middle of the cell.
+	node = _bounds_node(0)
+	node.settings.margin = -1000.0
+	out = _run(node, _cell_ctx())
+	assert_that(out.shape.get_bounds().size).is_equal(Vector3(0, CELL.size.y, 0))
+	assert_that(out.shape.get_bounds().get_center()).is_equal(CELL.get_center())
+
 func test_bounds_runs_once_whatever_the_dependency_carries() -> void:
 	var b = preload("res://tests/evaluator/support/test_graph.gd").new()
 	b.node("marker", "grid_size", {"cell_size": 8.0}).node("bounds", "get_execution_bounds").node("out", "output", {"name": "r"})

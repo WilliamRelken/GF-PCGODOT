@@ -60,6 +60,12 @@ CARDS = {
 }
 # The sapling's own leaf map has no twig pictures; it is the same species, so it borrows the fir's.
 CARDS["fir_sapling_twigs"] = CARDS["fir_tree_01_twig"]
+# The young firs' leaf map is laid out like the grown firs', so they share the pictures (and the texture).
+CARDS["fir_sapling_medium_twigs"] = CARDS["fir_tree_01_twig"]
+# The pine leaf map has one upright twig; the young pines and the pine saplings use it too.
+CARDS["pine_tree_01_twig"] = [(40, 225, 45, 440)]
+CARDS["pine_sapling_medium_twig"] = CARDS["pine_tree_01_twig"]
+CARDS["pine_sapling_small_twig"] = CARDS["pine_tree_01_twig"]
 
 def twig_cards(pos, idx, budget, crossed, boxes, rng, grow=1.0):
     """Needles modelled one by one are grouped into clusters, and each cluster

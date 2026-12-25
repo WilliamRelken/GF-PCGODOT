@@ -20,6 +20,12 @@ uniform float patch_size = 90.0;
 uniform float rock_from = 0.80;
 uniform float rock_full = 0.62;
 uniform vec3 tint : source_color = vec3(1.0);
+// Past the distance where the undergrowth is drawn, the floor takes on its
+// colour in patches, so the far ground does not look bare.
+uniform vec3 undergrowth_colour : source_color = vec3(0.13, 0.19, 0.07);
+uniform float undergrowth_from = 30.0;
+uniform float undergrowth_full = 56.0;
+uniform float undergrowth_cover = 0.8;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -54,10 +60,13 @@ void fragment() {
 
 	// Large soft variation in brightness, so the floor is not one even tone.
 	float shade = mix(0.82, 1.08, texture(patch_noise, world_position.xz / (patch_size * 0.31) + vec2(0.5)).r);
-	ALBEDO = albedo * tint * shade;
+	float clumps = texture(patch_noise, world_position.xz / 19.0 + vec2(0.21, 0.63)).r;
+	float cover = smoothstep(undergrowth_from, undergrowth_full, length(VERTEX)) * smoothstep(0.34, 0.58, clumps) * (1.0 - rock) * undergrowth_cover;
+	albedo = mix(albedo * tint * shade, undergrowth_colour * mix(0.7, 1.35, texture(needles_arm, at * 0.23).g), cover);
+	ALBEDO = albedo;
 	NORMAL_MAP = normal;
 	AO = arm.r;
-	ROUGHNESS = arm.g;
+	ROUGHNESS = mix(arm.g, 0.75, cover);
 	METALLIC = 0.0;
 	SPECULAR = 0.25;
 }

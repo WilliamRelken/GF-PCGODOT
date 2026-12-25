@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://forest_realistic/shaders/foliage.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/youngpine_a_far_albedo.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_map = ExtResource("2")
+shader_parameter/flip_back_faces = false
+shader_parameter/normal_strength = 0.0
+shader_parameter/sway = 0.0
+shader_parameter/flutter = 0.0
+shader_parameter/backlight = Color(0.06, 0.08, 0.03, 1)
+shader_parameter/alpha_cut = 0.4
