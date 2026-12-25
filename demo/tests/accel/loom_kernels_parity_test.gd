@@ -1483,3 +1483,312 @@ func test_substract_matches_on_both_backends() -> void:
 				first.getVector3Container(LoomData.AttrPosition), first.getVector3Container(LoomData.AttrSize),
 				second.getVector3Container(LoomData.AttrPosition), second.getVector3Container(LoomData.AttrSize), keep)
 			assert_bool(rows == expected).override_failure_message("rows touched, %s against %s, keep %s" % [pair[0], pair[1], keep]).is_true()
+
+# --- Surface sampling over a heightfield ------------------------------------------------
+
+func _height_grid(side : int, grid_seed : int, cell : float, xform : Transform3D, holes : bool = false, tolerance : float = -1.0) -> LoomHeightfieldSurface:
+	var noise := FastNoiseLite.new()
+	noise.seed = grid_seed
+	noise.frequency = 0.07
+	var heights := PackedFloat32Array()
+	heights.resize(side * side)
+	for j in side:
+		for i in side:
+			heights[j * side + i] = noise.get_noise_2d(i, j) * 9.0 + (0.0 if (i + j) % 7 else 0.33)
+	if holes:
+		for k in 12:
+			heights[(k * 37 + 5) % heights.size()] = NAN
+	var origin := Vector3(-(side - 1) * 0.5 * cell, 1.25, -(side - 1) * 0.5 * cell)
+	return LoomHeightfieldSurface.new(heights, side, side, cell, origin, xform, tolerance)
+
+func _box(center : Vector3, size : Vector3, steepness : float = 1.0, turn : float = 0.0) -> LoomBoxVolume:
+	return LoomBoxVolume.new(Transform3D(Basis(Vector3.UP, turn), center), size * 0.5, steepness)
+
+func _inside(surface : LoomSpatial, volume : LoomSpatial) -> LoomSpatial:
+	return LoomCompositeShape.new(LoomSpatial.Op.Intersection, surface, volume, LoomSpatial.DENSITY_BINARY)
+
+func _surface_sampling_cases() -> Array:
+	var plain := Transform3D.IDENTITY
+	var moved := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(1.3, 0.8, 1.1)), Vector3(31.7, -4.2, -12.9))
+	var tilted := Transform3D(Basis(Vector3(1, 0, 0.3).normalized(), 0.35), Vector3(3.0, 2.0, 1.0))
+	var dense := { "points_per_square_meter": 6.0, "point_extents": Vector3(0.3, 0.3, 0.3), "seed": 71 }
+	var sparse := { "points_per_square_meter": 0.045, "point_extents": Vector3(1.2, 1.2, 1.2), "seed": 11, "looseness": 0.6 }
+	var grid := _height_grid(65, 3, 1.0, plain)
+	var cases := [
+		["heightfield alone", grid, { "points_per_square_meter": 0.9, "seed": 5 }],
+		["cell box, dense", _inside(grid, _box(Vector3(8.0, 0.0, -8.0), Vector3(16.0, 400.0, 16.0))), dense],
+		["cell box at the edge of the grid", _inside(grid, _box(Vector3(24.0, 0.0, 24.0), Vector3(16.0, 400.0, 16.0))), dense],
+		["cell box beyond the grid", _inside(grid, _box(Vector3(120.0, 0.0, 24.0), Vector3(16.0, 400.0, 16.0))), dense],
+		["cell box, sparse", _inside(grid, _box(Vector3(0.0, 0.0, 0.0), Vector3(64.0, 400.0, 64.0))), sparse],
+		["box that misses the heights", _inside(grid, _box(Vector3(0.0, 300.0, 0.0), Vector3(30.0, 4.0, 30.0))), dense],
+		["thin box through the heights", _inside(grid, _box(Vector3(0.0, 1.5, 0.0), Vector3(40.0, 3.0, 40.0))), { "points_per_square_meter": 2.0, "seed": 9 }],
+		["turned box", _inside(grid, _box(Vector3(4.0, 0.0, 2.0), Vector3(22.0, 400.0, 9.0), 1.0, 0.6)), dense],
+		["soft box", _inside(grid, _box(Vector3(4.0, 0.0, 2.0), Vector3(22.0, 400.0, 9.0), 0.4)), dense],
+		["flat box", _inside(grid, _box(Vector3(4.0, 0.0, 2.0), Vector3(22.0, 0.0, 9.0))), dense],
+		["zero density kept", _inside(grid, _box(Vector3(4.0, 300.0, 2.0), Vector3(22.0, 4.0, 9.0))), { "points_per_square_meter": 1.5, "seed": 2, "keep_zero_density": true }],
+		["density not applied", _inside(grid, _box(Vector3(4.0, 300.0, 2.0), Vector3(22.0, 4.0, 9.0))), { "points_per_square_meter": 1.5, "seed": 2, "keep_zero_density": true, "apply_density": false }],
+		["aligned to the normal", _inside(grid, _box(Vector3(-9.0, 0.0, 5.0), Vector3(12.0, 400.0, 12.0))), { "points_per_square_meter": 3.0, "seed": 4, "align_to_normal": true, "point_steepness": 0.8, "point_size": Vector3(2, 3, 4) }],
+		["regular grid", grid, { "points_per_square_meter": 0.5, "seed": 5, "looseness": 0.0 }],
+		["extra bounds", grid, { "points_per_square_meter": 1.1, "seed": 8, "bounds": AABB(Vector3(-10.5, -50, -3.25), Vector3(17.75, 100, 12.5)) }],
+		["holes", _inside(_height_grid(40, 9, 1.0, plain, true), _box(Vector3(2.0, 0.0, 2.0), Vector3(30.0, 400.0, 30.0))), dense],
+		["coarse cells", _inside(_height_grid(20, 6, 3.5, plain), _box(Vector3(2.0, 0.0, 2.0), Vector3(40.0, 400.0, 40.0))), dense],
+		["moved, turned and scaled", _inside(_height_grid(50, 4, 1.0, moved), _box(Vector3(30.0, 0.0, -12.0), Vector3(28.0, 400.0, 28.0))), dense],
+		["tilted", _inside(_height_grid(50, 4, 1.0, tilted), _box(Vector3(3.0, 0.0, 1.0), Vector3(28.0, 400.0, 28.0))), dense],
+		["vertical tolerance", _inside(_height_grid(50, 4, 1.0, tilted, false, 0.5), _box(Vector3(3.0, 0.0, 1.0), Vector3(28.0, 400.0, 28.0))), dense],
+		["two samples wide", _inside(_height_grid(2, 4, 8.0, plain), _box(Vector3(0.0, 0.0, 0.0), Vector3(28.0, 400.0, 28.0))), dense],
+	]
+	return cases
+
+func test_surface_sampling_matches_on_both_backends() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var points := 0
+	for case in _surface_sampling_cases():
+		LoomAccel.force_script = true
+		var script_errors := []
+		var scripted := LoomSpatial.sample_surface(case[1], case[2], script_errors)
+		LoomAccel.force_script = false
+		var native_errors := []
+		var native := LoomSpatial.sample_surface(case[1], case[2], native_errors)
+		assert_bool(_strict_bytes(native) == _strict_bytes(scripted)).override_failure_message("surface sampling, %s: %d points against %d" % [case[0], native.size(), scripted.size()]).is_true()
+		assert_bool(native_errors == script_errors).override_failure_message("surface sampling, %s: errors differ" % case[0]).is_true()
+		points += scripted.size()
+	assert_int(points).override_failure_message("the surface sampling cases gave few points").is_greater(5000)
+
+func test_surface_sampling_kernel_answers_or_declines() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var grid := _height_grid(33, 3, 1.0, Transform3D.IDENTITY)
+	var cell := _box(Vector3(0.0, 0.0, 0.0), Vector3(16.0, 400.0, 16.0))
+	var bounds := AABB(Vector3(-8, -50, -8), Vector3(16, 100, 16))
+	var ask := func(shape : LoomSpatial):
+		return LoomSpatial._sample_grid_natively(shape, bounds, -8, 8, -8, 8, 1.0, 0.2, 0.2, 5, false, true)
+	var answered = ask.call(_inside(grid, cell))
+	assert_bool(answered is Array and answered.size() == 3 and answered[0].size() > 100).override_failure_message("a heightfield in a cell box is sampled natively").is_true()
+	assert_bool(ask.call(grid) is Array).override_failure_message("a heightfield alone is sampled natively").is_true()
+	var declined := {
+		"a box in a heightfield": _inside(cell, grid),
+		"a difference": LoomCompositeShape.new(LoomSpatial.Op.Difference, grid, cell, LoomSpatial.DENSITY_BINARY),
+		"another density function": LoomCompositeShape.new(LoomSpatial.Op.Intersection, grid, cell, LoomSpatial.DENSITY_MINIMUM),
+		"a heightfield in a sphere": _inside(grid, LoomSphereVolume.new()),
+		"a box alone": cell,
+	}
+	for label in declined:
+		assert_bool(ask.call(declined[label]) == null).override_failure_message("%s goes to the script" % label).is_true()
+
+# --- Normal To Density and Cull Points Outside Bounds -----------------------------------
+
+const NormalToDensityNode = preload("res://addons/pcgodot/nodes/normal_to_density.gd")
+const CullOutsideNode = preload("res://addons/pcgodot/nodes/cull_points_outside_bounds.gd")
+
+func _sloped_points(count : int, points_seed : int, normals_mode : String, density_mode : String) -> LoomData.Data:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = points_seed
+	var data := LoomData.Data.new()
+	data.addCommonStreams(count)
+	var positions := data.getVector3Container(LoomData.AttrPosition)
+	var normals := PackedVector3Array()
+	var densities := PackedFloat32Array()
+	for i in count:
+		positions[i] = Vector3(rng.randf_range(-40, 40), rng.randf_range(-5, 5), rng.randf_range(-40, 40))
+		var normal := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.2, 1), rng.randf_range(-1, 1))
+		normals.append(normal if i % 9 else normal * rng.randf_range(0.0, 30.0))
+		densities.append(SPECIALS[i % SPECIALS.size()] if i % 4 == 0 else rng.randf_range(-0.2, 1.4))
+	normals[0] = Vector3.ZERO
+	normals[1] = Vector3(NAN, 1, 0)
+	normals[2] = Vector3.UP
+	normals[3] = Vector3.DOWN
+	normals[4] = Vector3(INF, 1, 0)
+	normals[5] = Vector3(1e30, 1, 0)
+	normals[6] = Vector3(1e-22, 1e-22, 0)
+	normals[7] = Vector3(1e19, -1e19, 3)
+	match normals_mode:
+		"shared":
+			data.registerStream(LoomData.AttrNormal, PackedVector3Array([Vector3(0.3, 0.9, -0.2)]), LoomData.DataType.Vector)
+		"per_point":
+			data.registerStream(LoomData.AttrNormal, normals, LoomData.DataType.Vector)
+	match density_mode:
+		"shared":
+			data.registerStream(LoomData.AttrDensity, PackedFloat32Array([0.6]), LoomData.DataType.Float)
+		"per_point":
+			data.registerStream(LoomData.AttrDensity, densities, LoomData.DataType.Float)
+		"none":
+			data.streams.erase(LoomData.AttrDensity)
+	return data
+
+func _run_plain(node, data : LoomData.Data, settings, script_only : bool, bounds = null) -> Array:
+	LoomAccel.force_script = script_only
+	node.name = "parity_node"
+	node.settings = settings
+	node.inputs = [data]
+	var ctx = LoomData.EvaluationContext.new()
+	if bounds != null:
+		ctx.bounds = bounds
+		ctx.has_bounds = true
+	node.preExecute(ctx)
+	node.execute(ctx)
+	LoomAccel.force_script = false
+	var out := []
+	for bulk in node.generated_bulks:
+		for entry in bulk:
+			out.append(_strict_bytes(entry))
+	return [String(node.err), out]
+
+func test_normal_to_density_matches_on_both_backends() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var modes := LoomNormalToDensityNodeSettings.eDensityMode
+	var checked := 0
+	for normals_mode in ["per_point", "shared"]:
+		for density_mode in ["per_point", "shared", "none"]:
+			var data := _sloped_points(700, 41, normals_mode, density_mode)
+			for mode in [modes.Set, modes.Minimum, modes.Maximum, modes.Add, modes.Multiply]:
+				for tuning in [[Vector3.UP, 0.0, 1.0], [Vector3.UP, 0.0, 7.0], [Vector3(0.3, 0.8, -0.4), 0.15, 2.5], [Vector3.ZERO, -0.3, 0.5], [Vector3.DOWN, 0.6, 0.0], [Vector3.UP, 0.0, -1.5]]:
+					var settings := LoomNormalToDensityNodeSettings.new()
+					settings.density_mode = mode
+					settings.normal_to_compare = tuning[0]
+					settings.offset = tuning[1]
+					settings.strength = tuning[2]
+					var scripted := _run_plain(NormalToDensityNode.new(), data, settings, true)
+					var native := _run_plain(NormalToDensityNode.new(), data, settings, false)
+					assert_bool(native == scripted).override_failure_message("normal to density, normals %s, density %s, mode %d, %s" % [normals_mode, density_mode, mode, tuning]).is_true()
+					assert_int(scripted[1].size()).is_equal(1)
+					checked += 1
+	assert_int(checked).is_equal(180)
+	var answer : PackedFloat32Array = ClassDB.class_call_static(&"LoomKernels", &"normal_to_density", PackedVector3Array([Vector3.UP, Vector3.RIGHT]), PackedFloat32Array(), 2, Vector3.UP, 0.0, 1.0, 0)
+	assert_bool(answer == PackedFloat32Array([1.0, 0.0])).is_true()
+	var declined : PackedFloat32Array = ClassDB.class_call_static(&"LoomKernels", &"normal_to_density", PackedVector3Array([Vector3.UP, Vector3.RIGHT]), PackedFloat32Array(), 3, Vector3.UP, 0.0, 1.0, 0)
+	assert_int(declined.size()).override_failure_message("normals of another length go to the script").is_equal(0)
+
+func test_cull_outside_bounds_matches_on_both_backends() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var bounds := AABB(Vector3(-16, -8, 0), Vector3(16, 16, 16))
+	var data := _sloped_points(900, 77, "per_point", "per_point")
+	var positions := data.getVector3Container(LoomData.AttrPosition)
+	# On the faces and corners of the box, where ownership is decided.
+	var edges := [Vector3(-16, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 16), Vector3(-16, -8, 16), Vector3(-16, 8, 0), Vector3(-8, 8.0001, 4),
+		Vector3(-8, -8, 4), Vector3(-16.000002, 0, 4), Vector3(-0.000001, 0, 15.999999), Vector3(NAN, 0, 4), Vector3(-4, INF, 4)]
+	for i in edges.size():
+		positions[i] = edges[i]
+	data.registerStream(LoomData.AttrPosition, positions, LoomData.DataType.Vector)
+	var kept := 0
+	for margin in [0.0, 2.5, -3.0]:
+		var settings = CullOutsideNode.new().meta_node["settings"].new()
+		settings.margin = margin
+		var scripted := _run_plain(CullOutsideNode.new(), data, settings, true, bounds)
+		var native := _run_plain(CullOutsideNode.new(), data, settings, false, bounds)
+		assert_bool(native == scripted).override_failure_message("cull outside bounds, margin %s" % margin).is_true()
+		kept += scripted[1][0].size()
+	var grown := LoomWorldGrid.grow(bounds, 0.0)
+	var rows : PackedInt32Array = ClassDB.class_call_static(&"LoomKernels", &"rows_owned", positions, grown.position, grown.end)
+	assert_bool(rows.size() > 20 and rows.size() < 880).override_failure_message("the box keeps %d of 900 points" % rows.size()).is_true()
+	assert_bool(rows.has(0) and rows.has(1) == false and rows.has(4)).override_failure_message("ownership at the faces: %s" % [rows.slice(0, 8)]).is_true()
+
+# --- Spawn Meshes: entry picks and batches ----------------------------------------------
+
+const SpawnSupport = preload("res://tests/spawn/spawn_test_support.gd")
+const SpawnMeshesNode = preload("res://addons/pcgodot/nodes/spawn_meshes.gd")
+const SpawnMeshesSettings = preload("res://addons/pcgodot/nodes/spawn_meshes_settings.gd")
+
+func _spawn_entry(mesh : Mesh, weight : float, distance : float = 0.0) -> LoomMeshSpawnEntry:
+	var entry := LoomMeshSpawnEntry.new()
+	entry.mesh = mesh
+	entry.weight = weight
+	entry.visibility_range_end = distance
+	return entry
+
+func test_weighted_entry_picks_match_on_both_backends() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var meshes := [BoxMesh.new(), SphereMesh.new(), CylinderMesh.new()]
+	var entry_lists := {
+		"three weights": [_spawn_entry(meshes[0], 3.0), _spawn_entry(meshes[1], 1.0), _spawn_entry(meshes[2], 0.25)],
+		"a zero and a gap": [_spawn_entry(meshes[0], 0.0), null, _spawn_entry(meshes[1], 2.0), _spawn_entry(meshes[2], 0.0)],
+		"no weight at all": [_spawn_entry(meshes[0], 0.0), _spawn_entry(meshes[1], -4.0)],
+		"one": [_spawn_entry(meshes[0], 0.1)],
+		"awkward weights": [_spawn_entry(meshes[0], 0.1), _spawn_entry(meshes[1], 0.2), _spawn_entry(meshes[2], 1e-9), _spawn_entry(meshes[0], 0.7)],
+	}
+	var datas := {}
+	datas["seeds and positions"] = _boxes(600, 901, 30.0, "per_point", true)
+	var no_seed := _boxes(600, 902, 30.0, "per_point")
+	no_seed.streams.erase(LoomData.AttrSeed)
+	datas["positions only"] = no_seed
+	var shared_seed := _boxes(300, 903, 30.0, "per_point")
+	shared_seed.registerStream(LoomData.AttrSeed, PackedInt32Array([424242]), LoomData.DataType.Int)
+	datas["one seed for all"] = shared_seed
+	var bare := LoomData.Data.new()
+	bare.registerStream("tag", PackedInt32Array(range(250)), LoomData.DataType.Int)
+	datas["neither seeds nor positions"] = bare
+	var odd_seeds := _boxes(200, 904, 30.0, "per_point")
+	odd_seeds.streams[LoomData.AttrSeed] = { "name": LoomData.AttrSeed, "data_type": LoomData.DataType.Int, "container": PackedInt32Array([1, 2, 3]) }
+	datas["a seed stream of another length"] = odd_seeds
+	datas["empty"] = LoomData.Data.new()
+	var node = auto_free(SpawnMeshesNode.new())
+	for data_label in datas:
+		for list_label in entry_lists:
+			for node_seed in [0, 777, -5, 1 << 40]:
+				var data : LoomData.Data = datas[data_label]
+				LoomAccel.force_script = true
+				var scripted = LoomSpawnUtil.select_entries(node, data, entry_lists[list_label], LoomSpawnUtil.eEntrySelection.Weighted, "", node_seed)
+				LoomAccel.force_script = false
+				var native = LoomSpawnUtil.select_entries(node, data, entry_lists[list_label], LoomSpawnUtil.eEntrySelection.Weighted, "", node_seed)
+				assert_bool(var_to_bytes(native) == var_to_bytes(scripted)).override_failure_message("weighted picks, %s, %s, seed %d" % [data_label, list_label, node_seed]).is_true()
+
+func test_rows_are_grouped_as_the_spawner_batches_them() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	for round in 60:
+		var pick_count := rng.randi_range(0, 7)
+		var group_of_pick := PackedInt32Array()
+		for k in pick_count:
+			group_of_pick.append(rng.randi_range(-1, 3))
+		var picks := PackedInt32Array()
+		for k in rng.randi_range(0, 300):
+			picks.append(rng.randi_range(-2, pick_count + 1))
+		var order := PackedInt32Array()
+		var members := {}
+		for row in picks.size():
+			var pick := picks[row]
+			if pick < 0 or pick >= pick_count or group_of_pick[pick] < 0:
+				continue
+			var group := group_of_pick[pick]
+			if not members.has(group):
+				members[group] = PackedInt32Array()
+				order.append(group)
+			members[group].append(row)
+		var grouped : Array = ClassDB.class_call_static(&"LoomKernels", &"group_rows", picks, group_of_pick)
+		assert_bool(grouped[0] == order).override_failure_message("group order, round %d" % round).is_true()
+		for group in order:
+			assert_bool(grouped[1][group] == members[group]).override_failure_message("group members, round %d" % round).is_true()
+
+func test_spawn_meshes_batches_match_on_both_backends() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var meshes := [BoxMesh.new(), SphereMesh.new(), CylinderMesh.new()]
+	# Entries 0 and 3 share every setting, so they share a batch; entry 2 has no mesh.
+	var entries := [_spawn_entry(meshes[0], 1.0), _spawn_entry(meshes[1], 2.0, 40.0), _spawn_entry(null, 1.0), _spawn_entry(meshes[0], 1.0), _spawn_entry(meshes[2], 0.5)]
+	var seen := []
+	for script_only in [true, false]:
+		var graph_owner : LoomGraphNode3D = auto_free(LoomGraphNode3D.new())
+		add_child(graph_owner)
+		var settings = SpawnMeshesSettings.new()
+		var typed : Array[LoomMeshSpawnEntry] = []
+		for entry in entries:
+			typed.append(entry)
+		settings.mesh_entries = typed
+		var node = auto_free(SpawnMeshesNode.new())
+		node.name = "spawner"
+		node.settings = settings
+		LoomAccel.force_script = script_only
+		SpawnSupport.run(node, _boxes(500, 905, 30.0, "per_point", true), graph_owner)
+		LoomAccel.force_script = false
+		assert_str(node.err).is_empty()
+		var batches := []
+		for instance in SpawnSupport.spawned(graph_owner, MultiMeshInstance3D):
+			batches.append([meshes.find(instance.multimesh.mesh), instance.multimesh.instance_count, instance.visibility_range_end, instance.get_index()])
+		seen.append(batches)
+	assert_int(seen[0].size()).is_equal(3)
+	assert_array(seen[1]).is_equal(seen[0])

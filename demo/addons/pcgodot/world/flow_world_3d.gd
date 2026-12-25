@@ -165,6 +165,9 @@ var _targets_wanted : Dictionary = {}	# wanted key -> the sources (by index) tha
 # How far (XZ) a source may move before some cell changes sides of a
 # generation or cleanup radius. Gathered while the pass tests distances.
 var _targets_margin : float = 0.0
+# No queued cell could be started when _fill_active last looked, and nothing
+# that could change that has happened since.
+var _queue_idle : bool = false
 ## Full passes over the runtime targets so far (statistics, tests).
 var target_updates : int = 0
 
@@ -483,6 +486,7 @@ func _new_record(level : int, coord : Vector2i) -> CellRecord:
 	record.state = CellState.Queued
 	_cells[record.key] = record
 	_targets_dirty = true
+	_queue_idle = false
 	return record
 
 func _overlaps_world(aabb : AABB) -> bool:
@@ -534,6 +538,7 @@ func _complete(record : CellRecord) -> void:
 		record.errors = run.errors
 	record.state = CellState.Generated
 	record.complete = true
+	_queue_idle = false
 	cell_generated.emit(record.level, record.coord)
 
 # A cell waiting for cleanup is wanted again: it stays Generated when its last
@@ -541,9 +546,11 @@ func _complete(record : CellRecord) -> void:
 # component, with any partial content, is reused by the next run).
 func _revive(record : CellRecord) -> void:
 	_targets_dirty = true
+	_queue_idle = false
 	record.state = CellState.Generated if record.complete else CellState.Queued
 
 func _cleanup(record : CellRecord) -> void:
+	_queue_idle = false
 	_active.erase(record)
 	if record.run != null:
 		record.run.cancel()
@@ -606,8 +613,15 @@ func _release_component(comp : LoomGraphNode3D) -> void:
 # missing queues that cell (it is then kept alive by its queued child).
 func _fill_active() -> void:
 	var limit := maxi(1, max_concurrent_cells)
+	if _queue_idle or _active.size() >= limit:
+		return
 	var levels := get_levels()
 	while _active.size() < limit:
+		# Stays set when the scan starts nothing and adds or revives no cell
+		# (a parent it asks for is a new cell, which the next scan may start).
+		# After that only a new, revived, finished or removed cell, or a full
+		# pass over the targets, can make a cell startable.
+		_queue_idle = true
 		var best : CellRecord = null
 		for key in _cells.keys():
 			var record : CellRecord = _cells.get(key)
@@ -619,6 +633,7 @@ func _fill_active() -> void:
 				best = record
 		if best == null:
 			return
+		_queue_idle = false
 		_start(best, true)
 		_active.append(best)
 		last_tick_started += 1
@@ -678,7 +693,7 @@ static func _source_entry(node : Node3D) -> Dictionary:
 # (distance <= r, so a cell exactly r away is included).
 # `centers`, when given, receives the XZ distance from `p` to the centre of each
 # returned cell (what _center_distance gives), in the same order.
-func _cells_near(p : Vector3, r : float, level : int, centers = null) -> Array[Vector2i]:
+func _cells_near(p : Vector3, r : float, level : int, centers = null, into = null) -> Array[Vector2i]:
 	var result : Array[Vector2i] = []
 	if level <= 0 or r < 0.0 or is_inf(r):
 		return result if not is_inf(r) else LoomWorldGrid.cells_in(world_bounds, level, world_bounds)
@@ -716,6 +731,12 @@ func _cells_near(p : Vector3, r : float, level : int, centers = null) -> Array[V
 		if not _cap_warned.has(level):
 			_cap_warned[level] = true
 			push_warning("LoomWorld3D: generation radius %s at grid size %d covers more than %d cells around a source; only the %d x %d cells nearest each source are generated (MAX_RUNTIME_CELLS_PER_LEVEL)." % [r, level, MAX_RUNTIME_CELLS_PER_LEVEL, 2 * half + 1, 2 * half + 1])
+	if into != null:
+		# The target pass, with the library: it tests the cells of the window
+		# and files the ones in reach, as the loop below and the pass would.
+		_targets_margin = ClassDB.class_call_static(&"LoomKernels", &"world_cells_near", p, r, level, world_bounds, x0, x1, z0, z1,
+			into[0], into[1], into[2], _targets_margin)
+		return result
 	for cz in range(z0, z1 + 1):
 		for cx in range(x0, x1 + 1):
 			var bounds := get_cell_bounds(level, Vector2i(cx, cz))
@@ -782,6 +803,9 @@ func _update_runtime_targets() -> void:
 					var k := _key(level, coord)
 					wanted[k] = minf(wanted.get(k, INF), _center_distance(p, level, coord))
 					_note_wanted_by(wanted_by, k, source_index)
+				continue
+			if LoomAccel.has_kernels() and r >= 0.0 and level > 0 and level < 1048576 and source_index < 1048576:
+				_cells_near(p, r, level, null, [wanted, wanted_by, source_index])
 				continue
 			var centers : Array = []
 			var near := _cells_near(p, r, level, centers)
@@ -859,6 +883,7 @@ func _update_runtime_targets() -> void:
 					record.complete = false
 				record.state = CellState.CleaningUp
 	_targets_wanted = wanted_by
+	_queue_idle = false
 	# A margin that is not a number (a radius that is) never lets a frame skip.
 	if is_nan(_targets_margin):
 		_targets_margin = 0.0

@@ -428,17 +428,38 @@ func _spawn_from_entries( ctx : LoomData.EvaluationContext, points : LoomData.Da
 	# Batches in order of first appearance. The key is the entry key followed
 	# by the parent; the value remembers the first entry that produced it.
 	var batches := {}
-	for point in point_count:
-		var index : int = entry_of_point[point]
-		if index < 0 or not key_of_entry.has( index ):
-			continue
-		var parent : Node3D = default_parent if point_parents.is_empty() else point_parents[point]
-		var batch_key : Array = key_of_entry[index] + [ parent ]
-		var batch = batches.get( batch_key )
-		if batch == null:
-			batch = { "entry": index, "parent": parent, "members": PackedInt32Array() }
-			batches[batch_key] = batch
-		batch.members.append( point )
+	if point_parents.is_empty() and entry_of_point is PackedInt32Array and LoomAccel.has_kernels():
+		# One parent for every point: the entries that share a key are numbered,
+		# and the library gathers the points of each number.
+		var keys : Array = []
+		var group_of_key := {}
+		var group_of_entry := PackedInt32Array()
+		group_of_entry.resize( entries.size() )
+		group_of_entry.fill( -1 )
+		for index in entries.size():
+			if not key_of_entry.has( index ):
+				continue
+			var batch_key : Array = key_of_entry[index] + [ default_parent ]
+			if not group_of_key.has( batch_key ):
+				group_of_key[batch_key] = keys.size()
+				keys.append( batch_key )
+			group_of_entry[index] = group_of_key[batch_key]
+		var grouped : Array = ClassDB.class_call_static( &"LoomKernels", &"group_rows", entry_of_point, group_of_entry )
+		for group in grouped[0]:
+			var members : PackedInt32Array = grouped[1][group]
+			batches[ keys[group] ] = { "entry": entry_of_point[ members[0] ], "parent": default_parent, "members": members }
+	else:
+		for point in point_count:
+			var index : int = entry_of_point[point]
+			if index < 0 or not key_of_entry.has( index ):
+				continue
+			var parent : Node3D = default_parent if point_parents.is_empty() else point_parents[point]
+			var batch_key : Array = key_of_entry[index] + [ parent ]
+			var batch = batches.get( batch_key )
+			if batch == null:
+				batch = { "entry": index, "parent": parent, "members": PackedInt32Array() }
+				batches[batch_key] = batch
+			batch.members.append( point )
 
 	# Collision shapes are built once per mesh and mode, however many batches use them.
 	var shape_cache := {}

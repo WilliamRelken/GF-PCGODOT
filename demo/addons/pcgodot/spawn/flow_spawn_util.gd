@@ -597,6 +597,10 @@ static func select_entries( element, in_data, entries : Array, mode : int, attr 
 			if point_seeds != null and point_seeds.size() != n and point_seeds.size() != 1:
 				point_seeds = null
 			var positions = in_data.getContainerChecked( LoomData.AttrPosition, LoomData.DataType.Vector )
+			if LoomAccel.has_kernels():
+				var drawn = ClassDB.class_call_static( &"LoomKernels", &"pick_weighted_entries", point_seeds, positions, n, node_seed, weights, total )
+				if drawn != null:
+					return drawn
 			var rng := RandomNumberGenerator.new()
 			for i in range( n ):
 				rng.seed = LoomData.resolve_seed( point_seeds, positions, i, node_seed )

@@ -363,19 +363,74 @@ static func sample_surface( shape : LoomSpatial, settings : Dictionary = {}, err
 			var cz1 := int( fz1 )
 			var jx := maxf( 0.0, cell * 0.5 - extents.x ) * looseness
 			var jz := maxf( 0.0, cell * 0.5 - extents.z ) * looseness
-			var rng := RandomNumberGenerator.new()
-			for cz in range( cz0, cz1 + 1 ):
-				for cx in range( cx0, cx1 + 1 ):
-					rng.seed = cell_seed( node_seed, cx, cz )
-					var x := ( cx + 0.5 ) * cell + rng.randf_range( -jx, jx )
-					var z := ( cz + 0.5 ) * cell + rng.randf_range( -jz, jz )
-					if x < bounds.position.x or x > bounds.end.x or z < bounds.position.z or z > bounds.end.z:
-						continue
-					_accept_surface_hit( shape, x, z, keep_zero, apply_density, align, positions, rotations, normals, densities )
+			var sampled = _sample_grid_natively( shape, bounds, cx0, cx1, cz0, cz1, cell, jx, jz, node_seed, keep_zero, apply_density )
+			if sampled != null:
+				positions = sampled[0]
+				normals = sampled[1]
+				densities = sampled[2]
+				rotations.resize( positions.size() )
+				if align:
+					for i in positions.size():
+						rotations[i] = LoomData.basisToEuler( LoomData.basisFromNormal( normals[i], Vector3.UP, "y" ) )
+			else:
+				var rng := RandomNumberGenerator.new()
+				for cz in range( cz0, cz1 + 1 ):
+					for cx in range( cx0, cx1 + 1 ):
+						rng.seed = cell_seed( node_seed, cx, cz )
+						var x := ( cx + 0.5 ) * cell + rng.randf_range( -jx, jx )
+						var z := ( cz + 0.5 ) * cell + rng.randf_range( -jz, jz )
+						if x < bounds.position.x or x > bounds.end.x or z < bounds.position.z or z > bounds.end.z:
+							continue
+						_accept_surface_hit( shape, x, z, keep_zero, apply_density, align, positions, rotations, normals, densities )
 
 	var out := make_points_data( positions, rotations, normals, densities, extents * 2.0, node_seed, point_size, point_steepness )
 	_write_layers( shape, out, settings, errors )
 	return out
+
+## The grid of sample_surface() worked out by LoomKernels for the shapes it
+## knows: a heightfield, or a heightfield inside a box volume (binary), which
+## is what a Surface Sampler sees in a world cell. Returns [positions, normals,
+## densities], or null when the loop in sample_surface() has to run.
+static func _sample_grid_natively( shape : LoomSpatial, bounds : AABB, cx0 : int, cx1 : int, cz0 : int, cz1 : int, cell : float, jx : float, jz : float, node_seed : int, keep_zero : bool, apply_density : bool ):
+	if not LoomAccel.has_kernels():
+		return null
+	var surface : LoomSpatial = shape
+	var box : LoomSpatial = null
+	if shape.get_script() == LoomCompositeShape:
+		if shape.op != Op.Intersection or shape.density_function != DENSITY_BINARY:
+			return null
+		surface = shape.a
+		box = shape.b
+		if box == null or box.get_script() != LoomBoxVolume:
+			return null
+	if surface == null or surface.get_script() != LoomHeightfieldSurface:
+		return null
+	var query := {
+		"heights": surface.heights,
+		"width": surface.width,
+		"depth": surface.depth,
+		"cell_size": surface.cell_size,
+		"origin": surface.origin,
+		"transform": surface.transform,
+		"inverse": surface._inv,
+		"normal_basis": surface.transform.basis.inverse().transposed(),
+		"tolerance": surface.vertical_tolerance,
+		"has_box": box != null,
+		"bounds_min": bounds.position,
+		"bounds_max": bounds.end,
+		"x0": cx0, "x1": cx1, "z0": cz0, "z1": cz1,
+		"cell": cell,
+		"jitter_x": jx,
+		"jitter_z": jz,
+		"seed": node_seed,
+		"keep_zero": keep_zero,
+		"apply_density": apply_density,
+	}
+	if box != null:
+		query["box_inverse"] = box._inv
+		query["box_half_extents"] = box.half_extents
+		query["box_steepness"] = box.steepness
+	return ClassDB.class_call_static( &"LoomKernels", &"sample_heightfield_grid", query )
 
 ## Surfaces carrying paint layers (terrain adapters): one Float weight stream
 ## per layer, `layer_prefix` + name (settings write_layers = true by default,

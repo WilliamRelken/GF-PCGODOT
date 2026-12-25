@@ -59,6 +59,25 @@ func _snapshot(world : LoomWorld3D) -> Dictionary:
 		cells[key] = [record.state, priority, record.manual, record.complete]
 	return cells
 
+# A queued cell with every parent generated, in a world that has a free slot
+# and has marked its queue idle: the cell the world would be failing to start.
+func _startable_while_idle(world : LoomWorld3D) -> String:
+	if not world._queue_idle or world._active.size() >= maxi(1, world.max_concurrent_cells):
+		return ""
+	var levels := world.get_levels()
+	for key in world._cells:
+		var record = world._cells[key]
+		if record.state != LoomWorld3D.CellState.Queued:
+			continue
+		var ready := true
+		for parent_key in world._parent_keys(levels, record.level, record.coord):
+			var parent = world._cells.get(parent_key)
+			if parent == null or parent.state != LoomWorld3D.CellState.Generated:
+				ready = false
+		if ready:
+			return str(key)
+	return ""
+
 func _first_difference(a : Dictionary, b : Dictionary) -> String:
 	for key in a:
 		if not b.has(key):
@@ -132,8 +151,14 @@ func test_skipped_passes_change_nothing() -> void:
 			_apply(tested, route[tick], tick)
 			_apply(full, route[tick], tick)
 			full.world._targets_dirty = true
+			# The full world also looks through its queue whenever it may start a cell.
+			full.world._queue_idle = false
 			tested.world.tick()
 			full.world.tick()
+			var waiting := _startable_while_idle(tested.world)
+			if not waiting.is_empty():
+				assert_str(waiting).override_failure_message("route %d, tick %d: %s could start but the queue is marked idle" % [route_seed, tick, waiting]).is_empty()
+				return
 			var difference := _first_difference(_snapshot(tested.world), _snapshot(full.world))
 			if not difference.is_empty() or tested.events != full.events:
 				assert_str(difference).override_failure_message("route %d, tick %d: %s; events %d against %d" % [route_seed, tick, difference, tested.events.size(), full.events.size()]).is_empty()
@@ -158,3 +183,35 @@ func test_a_source_standing_still_takes_one_pass() -> void:
 	driven.world.tick()
 	assert_int(driven.world.target_updates).is_equal(passes + 1)
 	assert_bool(driven.world.is_busy()).is_true()
+
+# The library works out the cells a source wants; the script does when the
+# library is absent. Both have to agree on every cell, priority and margin.
+func test_library_and_script_find_the_same_cells() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var graph := _graph()
+	var worlds := [WB, AABB(Vector3(-100.5, -8.0, -77.25), Vector3(190.3, 16.0, 201.7)), AABB(Vector3(3.1, 0.0, -40.0), Vector3(20.0, 4.0, 300.0))]
+	for case in worlds.size():
+		var native := _driven(graph)
+		var scripted := _driven(graph)
+		native.world.world_bounds = worlds[case]
+		scripted.world.world_bounds = worlds[case]
+		var route := _route(20 + case, 700)
+		for tick in route.size():
+			_apply(native, route[tick], tick)
+			_apply(scripted, route[tick], tick)
+			native.world.tick()
+			LoomAccel.force_script = true
+			scripted.world.tick()
+			LoomAccel.force_script = false
+			var difference := _first_difference(_snapshot(native.world), _snapshot(scripted.world))
+			var same_margin : bool = var_to_bytes(native.world._targets_margin) == var_to_bytes(scripted.world._targets_margin)
+			var same_wanted : bool = var_to_bytes(native.world._targets_wanted) == var_to_bytes(scripted.world._targets_wanted)
+			if not difference.is_empty() or not same_margin or not same_wanted or native.events != scripted.events:
+				assert_str(difference).override_failure_message("world %d, tick %d: %s" % [case, tick, difference]).is_empty()
+				assert_bool(same_margin).override_failure_message("world %d, tick %d: margin %s against %s" % [case, tick, native.world._targets_margin, scripted.world._targets_margin]).is_true()
+				assert_bool(same_wanted).override_failure_message("world %d, tick %d: the wanted cells differ" % [case, tick]).is_true()
+				assert_bool(native.events == scripted.events).override_failure_message("world %d, tick %d: generated and cleaned-up cells differ" % [case, tick]).is_true()
+				return
+		assert_int(native.world.target_updates).is_equal(scripted.world.target_updates)
+		assert_int(native.events.size()).override_failure_message("world %d generated nothing" % case).is_greater(20)

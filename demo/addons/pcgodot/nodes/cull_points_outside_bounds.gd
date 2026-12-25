@@ -40,6 +40,8 @@ static func kept_indices( data : LoomData.Data, bounds : AABB, use_point_bounds 
 		for i in range( n ):
 			if LoomWorldGrid.overlaps( bounds, positions[i] + mins[i], positions[i] + maxs[i] ):
 				keep.append( i )
+	elif LoomAccel.has_kernels():
+		keep = ClassDB.class_call_static( &"LoomKernels", &"rows_owned", positions, bounds.position, bounds.end )
 	else:
 		for i in range( n ):
 			if LoomWorldGrid.owns( bounds, positions[i] ):

@@ -52,6 +52,25 @@ func execute( ctx : LoomData.EvaluationContext ):
 	var strength : float = getSettingValue(ctx, "strength", 1.0)
 	var density_mode : int = settings.density_mode
 
+	if normal_stream != null and LoomAccel.has_kernels() and normal_stream.container is PackedVector3Array \
+			and (density_stream == null or density_stream.container is PackedFloat32Array):
+		var modes := [
+			LoomNormalToDensityNodeSettings.eDensityMode.Set,
+			LoomNormalToDensityNodeSettings.eDensityMode.Minimum,
+			LoomNormalToDensityNodeSettings.eDensityMode.Maximum,
+			LoomNormalToDensityNodeSettings.eDensityMode.Add,
+			LoomNormalToDensityNodeSettings.eDensityMode.Multiply,
+		]
+		# A mode outside the list sets the density, as the loop below does.
+		var mode_code : int = maxi(modes.find(density_mode), 0)
+		var current_densities : PackedFloat32Array = density_stream.container if density_stream != null else PackedFloat32Array()
+		var computed : PackedFloat32Array = ClassDB.class_call_static(&"LoomKernels", &"normal_to_density", normal_stream.container,
+			current_densities, num_points, compare, float(offset), float(strength), mode_code)
+		if computed.size() == num_points:
+			out_data.registerStream(LoomData.AttrDensity, computed, LoomData.DataType.Float)
+			set_output(0, out_data)
+			return
+
 	var densities := PackedFloat32Array()
 	densities.resize(num_points)
 

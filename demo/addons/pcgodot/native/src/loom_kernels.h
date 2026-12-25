@@ -279,6 +279,65 @@ public:
 	static Variant share_streams(const Dictionary &p_streams, const Dictionary &p_storage, const Dictionary &p_canonical,
 			const PackedInt32Array &p_array_types);
 
+	// --- World cells and slopes --------------------------------------------------
+
+	/// Cull Points Outside Bounds: the rows whose position the box owns
+	/// (LoomWorldGrid.owns: min <= p < max on X and Z, min <= p <= max on Y).
+	static PackedInt32Array rows_owned(const PackedVector3Array &p_positions, const Vector3 &p_min, const Vector3 &p_max);
+
+	/// Normal To Density: clamp(dot(normal, compare) + offset, 0, 1) ^ strength
+	/// for each of `p_count` points, combined with the density the point has
+	/// (`p_densities`; empty counts as 1) by `p_mode`: 0 set, 1 minimum,
+	/// 2 maximum, 3 add, 4 multiply. Normals and densities of one entry are
+	/// shared by every point. An empty result means the node's own loop is
+	/// needed (a mode or a length it does not know).
+	static PackedFloat32Array normal_to_density(const PackedVector3Array &p_normals, const PackedFloat32Array &p_densities, int64_t p_count,
+			const Vector3 &p_compare, double p_offset, double p_strength, int64_t p_mode);
+
+	// --- World scheduler ---------------------------------------------------------
+
+	/// LoomWorld3D's search for the cells of one level a source wants: every
+	/// cell of the window x0..x1, z0..z1 whose footprint (its box clipped to
+	/// the world) is within `p_radius` of `p_source` on XZ. For each, the key
+	/// Vector3i(level, x, z) takes in `p_wanted` the smaller of what it holds
+	/// and the distance from the source to the cell's centre, and gains
+	/// `p_source_index` in `p_wanted_by`. Returns `p_margin` lowered to the
+	/// smallest gap between a cell's distance and the radius.
+	static double world_cells_near(const Vector3 &p_source, double p_radius, int64_t p_level, const AABB &p_world, int64_t p_x0, int64_t p_x1,
+			int64_t p_z0, int64_t p_z1, Dictionary p_wanted, Dictionary p_wanted_by, int64_t p_source_index, double p_margin);
+
+	// --- Spawning ----------------------------------------------------------------
+
+	/// The entry each point picks at random by weight (LoomSpawnUtil's
+	/// Weighted selection): a generator seeded per point from its seed
+	/// (`p_seeds`, a PackedInt32Array of `p_count` values or one), else from
+	/// its position (`p_positions`, likewise), else from its index, draws one
+	/// number along the weights. Null when a stream has another type or
+	/// length.
+	static Variant pick_weighted_entries(const Variant &p_seeds, const Variant &p_positions, int64_t p_count, int64_t p_node_seed,
+			const PackedFloat32Array &p_weights, double p_total);
+
+	/// Rows gathered by group: `p_picks[row]` indexes `p_group_of_pick`, whose
+	/// value is the row's group (negative, or a pick outside the list: the
+	/// row is left out). Returns [groups in order of first appearance, the
+	/// rows of each group by group number].
+	static Array group_rows(const PackedInt32Array &p_picks, const PackedInt32Array &p_group_of_pick);
+
+	// --- Surface sampling --------------------------------------------------------
+
+	/// Surface Sampler over a heightfield, optionally inside a box volume
+	/// (the cell of a world): the jittered world grid of
+	/// LoomSpatial.sample_surface, each candidate projected onto the
+	/// heightfield. `p_query` holds the heightfield (heights, width, depth,
+	/// cell_size, origin, transform, inverse, normal_basis, tolerance), the
+	/// box when there is one (has_box, box_inverse, box_half_extents,
+	/// box_steepness), the bounds to stay in (bounds_min, bounds_max), the
+	/// grid (x0, x1, z0, z1, cell, jitter_x, jitter_z, seed) and keep_zero,
+	/// apply_density. Returns [positions, normals, densities], or null when
+	/// the script has to do it (a missing or odd entry, a height count that
+	/// does not match, a coordinate that is not a number).
+	static Variant sample_heightfield_grid(const Dictionary &p_query);
+
 	// --- Threads -----------------------------------------------------------------
 
 	/// How many threads the kernels with independent points (Transform,

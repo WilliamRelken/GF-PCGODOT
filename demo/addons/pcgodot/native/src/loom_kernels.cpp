@@ -28,6 +28,7 @@
 #include <unordered_set>
 
 #include <cmath>
+#include <limits>
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
@@ -521,6 +522,14 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("share_streams", "streams", "storage", "canonical", "array_types"), &LoomKernels::share_streams);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("rows_touched", "centers_a", "sizes_a", "centers_b", "sizes_b", "return_hit"), &LoomKernels::rows_touched);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("merge_streams", "stream_tables", "storage", "canonical"), &LoomKernels::merge_streams);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("sample_heightfield_grid", "query"), &LoomKernels::sample_heightfield_grid);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("rows_owned", "positions", "min", "max"), &LoomKernels::rows_owned);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("world_cells_near", "source", "radius", "level", "world", "x0", "x1", "z0", "z1", "wanted", "wanted_by", "source_index", "margin"),
+			&LoomKernels::world_cells_near);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("pick_weighted_entries", "seeds", "positions", "count", "node_seed", "weights", "total"), &LoomKernels::pick_weighted_entries);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("group_rows", "picks", "group_of_pick"), &LoomKernels::group_rows);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("normal_to_density", "normals", "densities", "count", "compare", "offset", "strength", "mode"), &LoomKernels::normal_to_density);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("set_thread_limit", "limit"), &LoomKernels::set_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("get_thread_limit"), &LoomKernels::get_thread_limit);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("grid_positions", "count_x", "count_y", "count_z", "placement", "spacing"), &LoomKernels::grid_positions);
@@ -2460,4 +2469,545 @@ Variant LoomKernels::merge_streams(const Array &p_stream_tables, const Dictionar
 	result.push_back(merged);
 	result.push_back(last_name);
 	return result;
+}
+
+namespace {
+
+// LoomHeightfieldSurface, as far as projecting onto it goes. GDScript keeps
+// its floats as doubles and narrows them when they enter a Vector3; the
+// arithmetic below narrows at the same places.
+struct HeightGrid {
+	const float *heights = nullptr;
+	int64_t width = 0;
+	int64_t depth = 0;
+	double cell_size = 1.0;
+	Vector3 origin;
+	Basis basis;
+	Vector3 translation;
+	Basis inverse_basis;
+	Vector3 inverse_translation;
+	Basis normal_basis;
+	double tolerance = -1.0;
+	bool odd = false; // a coordinate that is not a number was met
+
+	// _local_hit(): false for a miss, else the local position and normal.
+	inline bool local_hit(double p_lx, double p_lz, Vector3 &r_position, Vector3 &r_normal) {
+		if (width < 2 || depth < 2) {
+			return false;
+		}
+		const double fx = (p_lx - (double)origin.x) / cell_size;
+		const double fz = (p_lz - (double)origin.z) / cell_size;
+		if (std::isnan(fx) || std::isnan(fz)) {
+			odd = true;
+			return false;
+		}
+		if (fx < -1e-6 || fz < -1e-6 || fx > (double)(width - 1) + 1e-6 || fz > (double)(depth - 1) + 1e-6) {
+			return false;
+		}
+		int64_t i = (int64_t)std::floor(fx);
+		int64_t j = (int64_t)std::floor(fz);
+		i = i < 0 ? 0 : (i > width - 2 ? width - 2 : i);
+		j = j < 0 ? 0 : (j > depth - 2 ? depth - 2 : j);
+		double u = fx - (double)i;
+		u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
+		double v = fz - (double)j;
+		v = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+		const double h00 = heights[j * width + i];
+		const double h10 = heights[j * width + i + 1];
+		const double h01 = heights[(j + 1) * width + i];
+		const double h11 = heights[(j + 1) * width + i + 1];
+		if (std::isnan(h00) || std::isnan(h10) || std::isnan(h01) || std::isnan(h11)) {
+			return false;
+		}
+		const double low = h00 + (h10 - h00) * u;
+		const double high = h01 + (h11 - h01) * u;
+		const double h = low + (high - low) * v;
+		const double dhdx = ((h10 + (h11 - h10) * v) - (h00 + (h01 - h00) * v)) / cell_size;
+		const double dhdz = ((h01 + (h11 - h01) * u) - (h00 + (h10 - h00) * u)) / cell_size;
+		r_position = Vector3((real_t)p_lx, (real_t)((double)origin.y + h), (real_t)p_lz);
+		r_normal = unit_of(Vector3((real_t)(-dhdx), (real_t)1.0, (real_t)(-dhdz)));
+		return true;
+	}
+
+	// Vector3.normalized() as Godot 4.8 gives it: a vector whose squared
+	// length is zero, infinite or not a number becomes the zero vector.
+	static inline Vector3 unit_of(const Vector3 &p_vector) {
+		const real_t length_squared = p_vector.x * p_vector.x + p_vector.y * p_vector.y + p_vector.z * p_vector.z;
+		if (length_squared == 0 || !std::isfinite(length_squared)) {
+			return Vector3();
+		}
+		const real_t length = std::sqrt(length_squared);
+		return Vector3(p_vector.x / length, p_vector.y / length, p_vector.z / length);
+	}
+
+	// project_vertical(): the world hit above or below (x, z).
+	inline bool project_vertical(double p_x, double p_z, Vector3 &r_position, Vector3 &r_normal) {
+		const Vector3 local = xform(inverse_basis, inverse_translation, Vector3((real_t)p_x, translation.y, (real_t)p_z));
+		Vector3 position;
+		Vector3 normal;
+		if (!local_hit(local.x, local.z, position, normal)) {
+			return false;
+		}
+		r_position = xform(basis, translation, position);
+		// LoomSpatial.transform_normal().
+		const Vector3 turned = xform(normal_basis, Vector3(), normal);
+		const real_t length_squared = turned.x * turned.x + turned.y * turned.y + turned.z * turned.z;
+		r_normal = (double)length_squared < 1e-20 ? Vector3(0, 1, 0) : unit_of(turned);
+		return true;
+	}
+
+	// sample_density().
+	inline double density_at(const Vector3 &p_world) {
+		const Vector3 local = xform(inverse_basis, inverse_translation, p_world);
+		Vector3 position;
+		Vector3 normal;
+		if (!local_hit(local.x, local.z, position, normal)) {
+			return 0.0;
+		}
+		if (tolerance > 0.0) {
+			const Vector3 world = xform(basis, translation, position);
+			const Vector3 gap = Vector3(world.x - p_world.x, world.y - p_world.y, world.z - p_world.z);
+			const real_t distance = std::sqrt(gap.x * gap.x + gap.y * gap.y + gap.z * gap.z);
+			return (double)distance <= tolerance ? 1.0 : 0.0;
+		}
+		return 1.0;
+	}
+};
+
+// LoomBoxVolume.sample_density().
+inline double box_density(const Basis &p_inverse_basis, const Vector3 &p_inverse_translation, const Vector3 &p_half, double p_steepness, const Vector3 &p_world) {
+	const Vector3 local = xform(p_inverse_basis, p_inverse_translation, p_world);
+	double t = 0.0;
+	for (int axis = 0; axis < 3; axis++) {
+		const double h = p_half[axis];
+		const double reach = std::fabs((double)local[axis]);
+		if (h <= 0.0) {
+			if (reach > 1e-6) {
+				return 0.0;
+			}
+			continue;
+		}
+		const double ratio = reach / h;
+		t = t > ratio ? t : ratio; // maxf
+		if (std::isnan(ratio)) {
+			t = ratio;
+		}
+	}
+	// LoomSpatial.falloff().
+	if (t > 1.0 || std::isnan(t)) {
+		return 0.0;
+	}
+	const double s = p_steepness < 0.0 ? 0.0 : (p_steepness > 1.0 ? 1.0 : p_steepness);
+	if (s >= 1.0 || t <= s) {
+		return 1.0;
+	}
+	const double ramp = (1.0 - t) / (1.0 - s);
+	return ramp < 0.0 ? 0.0 : (ramp > 1.0 ? 1.0 : ramp);
+}
+
+// LoomSpatial.cell_seed(): hash([seed, cx, cz]) & 0x7fffffff.
+inline uint64_t grid_cell_seed(int64_t p_seed, int64_t p_cx, int64_t p_cz) {
+	uint32_t h = murmur3_one_32(VARIANT_TYPE_ARRAY, MURMUR3_SEED);
+	h = murmur3_one_32(hash_one_uint64((uint64_t)p_seed), h);
+	h = murmur3_one_32(hash_one_uint64((uint64_t)p_cx), h);
+	h = murmur3_one_32(hash_one_uint64((uint64_t)p_cz), h);
+	return (uint64_t)(fmix32(h) & 0x7fffffff);
+}
+
+inline bool entry_of(const Dictionary &p_query, const char *p_key, Variant::Type p_type, Variant &r_value) {
+	r_value = p_query.get(String(p_key), Variant());
+	return r_value.get_type() == p_type;
+}
+
+} // namespace
+
+Variant LoomKernels::sample_heightfield_grid(const Dictionary &p_query) {
+	Variant heights_v, width_v, depth_v, cell_size_v, origin_v, transform_v, inverse_v, normal_basis_v, tolerance_v;
+	Variant has_box_v, bounds_min_v, bounds_max_v, x0_v, x1_v, z0_v, z1_v, cell_v, jitter_x_v, jitter_z_v, seed_v, keep_zero_v, apply_density_v;
+	if (!entry_of(p_query, "heights", Variant::PACKED_FLOAT32_ARRAY, heights_v) || !entry_of(p_query, "width", Variant::INT, width_v) ||
+			!entry_of(p_query, "depth", Variant::INT, depth_v) || !entry_of(p_query, "cell_size", Variant::FLOAT, cell_size_v) ||
+			!entry_of(p_query, "origin", Variant::VECTOR3, origin_v) || !entry_of(p_query, "transform", Variant::TRANSFORM3D, transform_v) ||
+			!entry_of(p_query, "inverse", Variant::TRANSFORM3D, inverse_v) || !entry_of(p_query, "normal_basis", Variant::BASIS, normal_basis_v) ||
+			!entry_of(p_query, "tolerance", Variant::FLOAT, tolerance_v) || !entry_of(p_query, "has_box", Variant::BOOL, has_box_v) ||
+			!entry_of(p_query, "bounds_min", Variant::VECTOR3, bounds_min_v) || !entry_of(p_query, "bounds_max", Variant::VECTOR3, bounds_max_v) ||
+			!entry_of(p_query, "x0", Variant::INT, x0_v) || !entry_of(p_query, "x1", Variant::INT, x1_v) ||
+			!entry_of(p_query, "z0", Variant::INT, z0_v) || !entry_of(p_query, "z1", Variant::INT, z1_v) ||
+			!entry_of(p_query, "cell", Variant::FLOAT, cell_v) || !entry_of(p_query, "jitter_x", Variant::FLOAT, jitter_x_v) ||
+			!entry_of(p_query, "jitter_z", Variant::FLOAT, jitter_z_v) || !entry_of(p_query, "seed", Variant::INT, seed_v) ||
+			!entry_of(p_query, "keep_zero", Variant::BOOL, keep_zero_v) || !entry_of(p_query, "apply_density", Variant::BOOL, apply_density_v)) {
+		return Variant();
+	}
+	const PackedFloat32Array heights = heights_v;
+	HeightGrid grid;
+	grid.width = width_v;
+	grid.depth = depth_v;
+	if (grid.width < 0 || grid.depth < 0 || grid.width > 65536 || grid.depth > 65536 || heights.size() != grid.width * grid.depth) {
+		return Variant();
+	}
+	grid.heights = heights.ptr();
+	grid.cell_size = cell_size_v;
+	grid.origin = origin_v;
+	const Transform3D transform = transform_v;
+	const Transform3D inverse = inverse_v;
+	grid.basis = transform.basis;
+	grid.translation = transform.origin;
+	grid.inverse_basis = inverse.basis;
+	grid.inverse_translation = inverse.origin;
+	grid.normal_basis = normal_basis_v;
+	grid.tolerance = tolerance_v;
+
+	const bool has_box = has_box_v;
+	Basis box_inverse_basis;
+	Vector3 box_inverse_translation;
+	Vector3 box_half;
+	double box_steepness = 1.0;
+	if (has_box) {
+		Variant box_inverse_v, box_half_v, box_steepness_v;
+		if (!entry_of(p_query, "box_inverse", Variant::TRANSFORM3D, box_inverse_v) || !entry_of(p_query, "box_half_extents", Variant::VECTOR3, box_half_v) ||
+				!entry_of(p_query, "box_steepness", Variant::FLOAT, box_steepness_v)) {
+			return Variant();
+		}
+		const Transform3D box_inverse = box_inverse_v;
+		box_inverse_basis = box_inverse.basis;
+		box_inverse_translation = box_inverse.origin;
+		box_half = box_half_v;
+		box_steepness = box_steepness_v;
+	}
+
+	const Vector3 bounds_min = bounds_min_v;
+	const Vector3 bounds_max = bounds_max_v;
+	const int64_t x0 = x0_v;
+	const int64_t x1 = x1_v;
+	const int64_t z0 = z0_v;
+	const int64_t z1 = z1_v;
+	const double cell = cell_v;
+	const float jitter_x = (float)(double)jitter_x_v;
+	const float jitter_z = (float)(double)jitter_z_v;
+	const int64_t seed = seed_v;
+	const bool keep_zero = keep_zero_v;
+	const bool apply_density = apply_density_v;
+	if (x1 < x0 || z1 < z0) {
+		Array empty;
+		empty.push_back(PackedVector3Array());
+		empty.push_back(PackedVector3Array());
+		empty.push_back(PackedFloat32Array());
+		return empty;
+	}
+	if ((double)(x1 - x0 + 1) * (double)(z1 - z0 + 1) > 16777216.0) {
+		return Variant();
+	}
+
+	std::vector<Vector3> positions;
+	std::vector<Vector3> normals;
+	std::vector<float> densities;
+	Pcg32 generator;
+	for (int64_t cz = z0; cz <= z1; cz++) {
+		for (int64_t cx = x0; cx <= x1; cx++) {
+			generator.seed(grid_cell_seed(seed, cx, cz));
+			const double x = ((double)cx + 0.5) * cell + (double)randf_range(generator, -jitter_x, jitter_x);
+			const double z = ((double)cz + 0.5) * cell + (double)randf_range(generator, -jitter_z, jitter_z);
+			if (x < (double)bounds_min.x || x > (double)bounds_max.x || z < (double)bounds_min.z || z > (double)bounds_max.z) {
+				continue;
+			}
+			Vector3 position;
+			Vector3 normal;
+			if (!grid.project_vertical(x, z, position, normal)) {
+				continue;
+			}
+			double density = 1.0;
+			if (has_box) {
+				// The composite's density at the hit: inside the surface, then
+				// inside the box (binary).
+				density = grid.density_at(position);
+				if (density > 0.0) {
+					density = box_density(box_inverse_basis, box_inverse_translation, box_half, box_steepness, position) > 0.0 ? 1.0 : 0.0;
+				} else {
+					density = 0.0;
+				}
+			}
+			if (density <= 0.0 && !keep_zero) {
+				continue;
+			}
+			positions.push_back(position);
+			normals.push_back(normal);
+			densities.push_back(apply_density ? (float)density : 1.0f);
+		}
+	}
+	if (grid.odd) {
+		return Variant();
+	}
+
+	const int64_t count = (int64_t)positions.size();
+	PackedVector3Array out_positions;
+	PackedVector3Array out_normals;
+	PackedFloat32Array out_densities;
+	out_positions.resize(count);
+	out_normals.resize(count);
+	out_densities.resize(count);
+	if (count > 0) {
+		std::memcpy(out_positions.ptrw(), positions.data(), count * sizeof(Vector3));
+		std::memcpy(out_normals.ptrw(), normals.data(), count * sizeof(Vector3));
+		std::memcpy(out_densities.ptrw(), densities.data(), count * sizeof(float));
+	}
+	Array result;
+	result.push_back(out_positions);
+	result.push_back(out_normals);
+	result.push_back(out_densities);
+	return result;
+}
+
+PackedInt32Array LoomKernels::rows_owned(const PackedVector3Array &p_positions, const Vector3 &p_min, const Vector3 &p_max) {
+	const int64_t count = p_positions.size();
+	const Vector3 *positions = p_positions.ptr();
+	std::vector<int32_t> kept;
+	kept.reserve(count);
+	for (int64_t i = 0; i < count; i++) {
+		const Vector3 &p = positions[i];
+		if (p.x >= p_min.x && p.x < p_max.x && p.z >= p_min.z && p.z < p_max.z && p.y >= p_min.y && p.y <= p_max.y) {
+			kept.push_back((int32_t)i);
+		}
+	}
+	PackedInt32Array result;
+	result.resize((int64_t)kept.size());
+	if (!kept.empty()) {
+		std::memcpy(result.ptrw(), kept.data(), kept.size() * sizeof(int32_t));
+	}
+	return result;
+}
+
+PackedFloat32Array LoomKernels::normal_to_density(const PackedVector3Array &p_normals, const PackedFloat32Array &p_densities, int64_t p_count,
+		const Vector3 &p_compare, double p_offset, double p_strength, int64_t p_mode) {
+	PackedFloat32Array result;
+	const int64_t normal_count = p_normals.size();
+	const int64_t density_count = p_densities.size();
+	if (p_count <= 0 || p_mode < 0 || p_mode > 4 || (normal_count != 1 && normal_count != p_count) ||
+			(density_count != 0 && density_count != 1 && density_count != p_count)) {
+		return result;
+	}
+	result.resize(p_count);
+	float *out = result.ptrw();
+	const Vector3 *normals = p_normals.ptr();
+	const float *densities = p_densities.ptr();
+	for (int64_t i = 0; i < p_count; i++) {
+		const Vector3 normal = HeightGrid::unit_of(normals[normal_count > 1 ? i : 0]);
+		const real_t dot = normal.x * p_compare.x + normal.y * p_compare.y + normal.z * p_compare.z;
+		double aligned = (double)dot + p_offset;
+		aligned = aligned < 0.0 ? 0.0 : (aligned > 1.0 ? 1.0 : aligned);
+		const double value = std::pow(aligned, p_strength);
+		const double current = density_count == 0 ? 1.0 : (double)densities[density_count > 1 ? i : 0];
+		double combined;
+		switch (p_mode) {
+			case 1:
+				combined = current < value ? current : value;
+				break;
+			case 2:
+				combined = current > value ? current : value;
+				break;
+			case 3:
+				combined = current + value;
+				break;
+			case 4:
+				combined = current * value;
+				break;
+			default:
+				combined = value;
+		}
+		out[i] = (float)(combined < 0.0 ? 0.0 : (combined > 1.0 ? 1.0 : combined));
+	}
+	return result;
+}
+
+Variant LoomKernels::pick_weighted_entries(const Variant &p_seeds, const Variant &p_positions, int64_t p_count, int64_t p_node_seed,
+		const PackedFloat32Array &p_weights, double p_total) {
+	if (p_count < 0) {
+		return Variant();
+	}
+	// LoomData.resolve_seed(): the seed stream when it has values, else the
+	// positions when they have values, else the index.
+	PackedInt32Array seed_array;
+	PackedVector3Array position_array;
+	int64_t seed_count = 0;
+	int64_t position_count = 0;
+	if (p_seeds.get_type() == Variant::PACKED_INT32_ARRAY) {
+		seed_array = p_seeds;
+		seed_count = seed_array.size();
+		if (seed_count != p_count && seed_count > 1) {
+			return Variant();
+		}
+	} else if (p_seeds.get_type() != Variant::NIL) {
+		return Variant();
+	}
+	if (p_positions.get_type() == Variant::PACKED_VECTOR3_ARRAY) {
+		position_array = p_positions;
+		position_count = position_array.size();
+		if (seed_count == 0 && position_count != p_count && position_count > 1) {
+			return Variant();
+		}
+	} else if (p_positions.get_type() != Variant::NIL) {
+		return Variant();
+	}
+	const int32_t *seeds = seed_array.ptr();
+	const Vector3 *positions = position_array.ptr();
+	const int64_t weight_count = p_weights.size();
+	const float *weights = p_weights.ptr();
+
+	PackedInt32Array picks;
+	picks.resize(p_count);
+	int32_t *out = picks.ptrw();
+	Pcg32 generator;
+	for (int64_t i = 0; i < p_count; i++) {
+		int64_t seed;
+		if (seed_count > 0) {
+			seed = (int64_t)seeds[seed_count > 1 ? i : 0] ^ p_node_seed;
+		} else if (position_count > 0) {
+			seed = point_seed(positions[position_count > 1 ? i : 0], p_node_seed);
+		} else {
+			seed = (int64_t)((uint64_t)p_node_seed + (uint64_t)i * 256u);
+		}
+		generator.seed((uint64_t)seed);
+		const double draw = generator.randf();
+		// LoomSpawnUtil._pick_weighted().
+		int64_t pick = weight_count - 1;
+		if (p_total <= 0.0) {
+			pick = 0;
+		} else {
+			const double mark = draw * p_total;
+			double running = 0.0;
+			bool found = false;
+			for (int64_t w = 0; w < weight_count; w++) {
+				running += (double)weights[w];
+				if (mark <= running && weights[w] > 0.0f) {
+					pick = w;
+					found = true;
+					break;
+				}
+			}
+			if (!found) {
+				for (int64_t w = weight_count - 1; w >= 0; w--) {
+					if (weights[w] > 0.0f) {
+						pick = w;
+						break;
+					}
+				}
+			}
+		}
+		out[i] = (int32_t)pick;
+	}
+	return picks;
+}
+
+Array LoomKernels::group_rows(const PackedInt32Array &p_picks, const PackedInt32Array &p_group_of_pick) {
+	const int64_t count = p_picks.size();
+	const int64_t pick_count = p_group_of_pick.size();
+	const int32_t *picks = p_picks.ptr();
+	const int32_t *group_of_pick = p_group_of_pick.ptr();
+	int32_t group_count = 0;
+	for (int64_t i = 0; i < pick_count; i++) {
+		group_count = std::max(group_count, group_of_pick[i] + 1);
+	}
+	std::vector<std::vector<int32_t>> members((size_t)group_count);
+	std::vector<int32_t> order;
+	for (int64_t row = 0; row < count; row++) {
+		const int32_t pick = picks[row];
+		if (pick < 0 || pick >= pick_count) {
+			continue;
+		}
+		const int32_t group = group_of_pick[pick];
+		if (group < 0) {
+			continue;
+		}
+		if (members[(size_t)group].empty()) {
+			order.push_back(group);
+		}
+		members[(size_t)group].push_back((int32_t)row);
+	}
+	PackedInt32Array out_order;
+	out_order.resize((int64_t)order.size());
+	if (!order.empty()) {
+		std::memcpy(out_order.ptrw(), order.data(), order.size() * sizeof(int32_t));
+	}
+	Array out_members;
+	for (const std::vector<int32_t> &rows : members) {
+		PackedInt32Array packed;
+		packed.resize((int64_t)rows.size());
+		if (!rows.empty()) {
+			std::memcpy(packed.ptrw(), rows.data(), rows.size() * sizeof(int32_t));
+		}
+		out_members.push_back(packed);
+	}
+	Array result;
+	result.push_back(out_order);
+	result.push_back(out_members);
+	return result;
+}
+
+// LoomWorldGrid.distance_to_footprint() along one axis: the offset from the
+// coordinate to the nearest point of [low, low + size], in the script's
+// precision (a double difference stored in a Vector2).
+static inline float footprint_offset(float p_coordinate, float p_low, float p_size) {
+	const double low = (double)p_low;
+	const double high = (double)(float)(p_low + p_size);
+	const double at = (double)p_coordinate;
+	const double nearest = at < low ? low : (at > high ? high : at);
+	return (float)(at - nearest);
+}
+
+static inline float length_2d(float p_x, float p_y) {
+	const float xx = p_x * p_x;
+	const float yy = p_y * p_y;
+	return std::sqrt((float)(xx + yy));
+}
+
+double LoomKernels::world_cells_near(const Vector3 &p_source, double p_radius, int64_t p_level, const AABB &p_world, int64_t p_x0, int64_t p_x1,
+		int64_t p_z0, int64_t p_z1, Dictionary p_wanted, Dictionary p_wanted_by, int64_t p_source_index, double p_margin) {
+	double margin = p_margin;
+	const float world_low_x = p_world.position.x;
+	const float world_low_z = p_world.position.z;
+	const float world_high_x = (float)(p_world.position.x + p_world.size.x);
+	const float world_high_z = (float)(p_world.position.z + p_world.size.z);
+	const float side = (float)p_level;
+	for (int64_t cz = p_z0; cz <= p_z1; cz++) {
+		// LoomWorldGrid.execution_bounds(): the cell's box clipped to the world.
+		const float box_low_z = (float)(cz * p_level);
+		const float box_high_z = (float)(box_low_z + side);
+		const float low_z = box_low_z > world_low_z ? box_low_z : world_low_z;
+		float high_z = box_high_z < world_high_z ? box_high_z : world_high_z;
+		high_z = high_z > low_z ? high_z : low_z;
+		const float size_z = (float)(high_z - low_z);
+		if (size_z <= 0.0f) {
+			continue;
+		}
+		const float offset_z = footprint_offset(p_source.z, low_z, size_z);
+		const float center_z = (float)(low_z + (float)(size_z * 0.5f));
+		const float to_center_z = (float)((double)p_source.z - (double)center_z);
+		for (int64_t cx = p_x0; cx <= p_x1; cx++) {
+			const float box_low_x = (float)(cx * p_level);
+			const float box_high_x = (float)(box_low_x + side);
+			const float low_x = box_low_x > world_low_x ? box_low_x : world_low_x;
+			float high_x = box_high_x < world_high_x ? box_high_x : world_high_x;
+			high_x = high_x > low_x ? high_x : low_x;
+			const float size_x = (float)(high_x - low_x);
+			if (size_x <= 0.0f) {
+				continue;
+			}
+			const double distance = (double)length_2d(footprint_offset(p_source.x, low_x, size_x), offset_z);
+			const double gap = std::fabs(distance - p_radius);
+			margin = margin < gap ? margin : gap;
+			if (!(distance <= p_radius)) {
+				continue;
+			}
+			const float center_x = (float)(low_x + (float)(size_x * 0.5f));
+			const double to_center = (double)length_2d((float)((double)p_source.x - (double)center_x), to_center_z);
+			const Variant key = Vector3i((int32_t)p_level, (int32_t)cx, (int32_t)cz);
+			const double before = p_wanted.has(key) ? (double)p_wanted[key] : std::numeric_limits<double>::infinity();
+			p_wanted[key] = before < to_center ? before : to_center;
+			PackedInt32Array indices;
+			if (p_wanted_by.has(key)) {
+				indices = p_wanted_by[key];
+			}
+			indices.push_back((int32_t)p_source_index);
+			p_wanted_by[key] = indices;
+		}
+	}
+	return margin;
 }
