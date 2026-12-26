@@ -306,6 +306,15 @@ public:
 	static double world_cells_near(const Vector3 &p_source, double p_radius, int64_t p_level, const AABB &p_world, int64_t p_x0, int64_t p_x1,
 			int64_t p_z0, int64_t p_z1, Dictionary p_wanted, Dictionary p_wanted_by, int64_t p_source_index, double p_margin);
 
+	/// Which cells of the window are within `p_radius` of `p_source`, as a
+	/// number: `p_signature` mixed with the window and with every cell that
+	/// world_cells_near() would file. Two calls give the same number when
+	/// they would file the same cells (and, but for a chance in 2^64, only
+	/// then), so the world can tell that a source has not moved across the
+	/// reach of any cell without working the cells out again.
+	static int64_t world_reach_signature(const Vector3 &p_source, double p_radius, int64_t p_level, const AABB &p_world, int64_t p_x0, int64_t p_x1,
+			int64_t p_z0, int64_t p_z1, int64_t p_signature);
+
 	// --- Spawning ----------------------------------------------------------------
 
 	/// The entry each point picks at random by weight (LoomSpawnUtil's
@@ -337,6 +346,13 @@ public:
 	/// the script has to do it (a missing or odd entry, a height count that
 	/// does not match, a coordinate that is not a number).
 	static Variant sample_heightfield_grid(const Dictionary &p_query);
+
+	/// Settle On Surface over a heightfield (`p_surface`: heights, width,
+	/// depth, cell_size, origin, transform, inverse, normal_basis, tolerance,
+	/// as for sample_heightfield_grid). Returns [positions, rotations, rows
+	/// kept], or null when the script has to do it.
+	static Variant settle_on_heightfield(const Dictionary &p_surface, const PackedVector3Array &p_positions, const PackedVector3Array &p_rotations,
+			const PackedVector3Array &p_sizes, const Vector2 &p_footprint, double p_follow, double p_steepest, double p_sink, bool p_discard);
 
 	// --- Threads -----------------------------------------------------------------
 

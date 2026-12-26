@@ -74,6 +74,9 @@ var node_filter : Callable = Callable()
 var preseeded : Dictionary = {}
 ## Node names whose generated bulks finalize() copies into `captured`.
 var capture_nodes : Array = []
+## When set (node name -> true), the only elements begin() makes, besides the
+## preseeded ones: for a run whose node_filter lets no other element run.
+var only_nodes = null
 ## Node name -> generated bulks (Array of Array of Data) of `capture_nodes`,
 ## filled by finalize(). The bulk arrays are copies; the Data are shared.
 var captured : Dictionary = {}
@@ -111,7 +114,14 @@ func begin(graph : LoomGraphResource, input_data_map : Dictionary, parent_ctx : 
 		push_error(recursion)
 		_log_error(_error_log_of(parent_ctx), { "node": "", "template": "", "message": recursion })
 		return false
-	state = build_state(graph, input_data_map, parent_ctx, runtime_params, depth)
+	var keep = null
+	if only_nodes != null:
+		keep = {}
+		for node_name in only_nodes:
+			keep[node_name] = true
+		for node_name in preseeded:
+			keep[node_name] = true
+	state = build_state(graph, input_data_map, parent_ctx, runtime_params, depth, keep)
 	if state.is_empty():
 		return false
 	_index = 0
@@ -474,8 +484,21 @@ static func _report_compile_problems(compiled : LoomCompiledGraph, parent_ctx : 
 ## Returns the state Dictionary ("graph", "parent_ctx", "instances",
 ## "node_list", "ordered_nodes", "ctx", "local_params", "owns_override_hits",
 ## "compiled").
-static func build_state(graph : LoomGraphResource, input_data_map : Dictionary, parent_ctx : LoomData.EvaluationContext, runtime_params : Dictionary, depth : int) -> Dictionary:
+##
+## `keep` (node name -> true), when given, names the only elements this run
+## can execute or read (a world cell: the nodes of its level and the coarser
+## nodes handed in). The others are not made: an element that is never run
+## holds nothing, and what reads it finds the same nothing when it is absent.
+## Only used once the graph's execution order is known, and dropped when a
+## bound setting changes that order.
+static func build_state(graph : LoomGraphResource, input_data_map : Dictionary, parent_ctx : LoomData.EvaluationContext, runtime_params : Dictionary, depth : int, keep = null) -> Dictionary:
 	var compiled := LoomCompiledGraph.for_graph(graph)
+	# Until the order is known every element is made, and the ones `keep`
+	# leaves out are only taken off the list of elements to step through, so
+	# that a run is as many steps long the first time as every time after.
+	var listed = keep
+	if keep != null and not compiled.ordered:
+		keep = null
 	_report_compile_problems(compiled, parent_ctx)
 	var instances := {}
 	var node_list := []
@@ -490,6 +513,8 @@ static func build_state(graph : LoomGraphResource, input_data_map : Dictionary, 
 	var order_changed := false
 	var use_cache : bool = parent_ctx.get_meta(OUTPUT_CACHE_META, false)
 	for desc in compiled.nodes:
+		if keep != null and not keep.has(desc.name):
+			continue
 		var raw_instance = desc.node_script.new()
 		var instance := raw_instance as LoomNodeBase
 		if instance == null:
@@ -522,6 +547,11 @@ static func build_state(graph : LoomGraphResource, input_data_map : Dictionary, 
 		node_list.append(instance)
 		node_descs.append(desc)
 
+	if keep != null and order_changed:
+		var whole := build_state(graph, input_data_map, parent_ctx, runtime_params, depth)
+		if not whole.is_empty():
+			whole["ordered_nodes"] = whole["ordered_nodes"].filter(func(element): return listed.has(element.name))
+		return whole
 	var ordered_nodes : Array = []
 	if compiled.ordered and not order_changed:
 		for i in range(node_list.size()):
@@ -531,7 +561,8 @@ static func build_state(graph : LoomGraphResource, input_data_map : Dictionary, 
 		for i in range(node_list.size()):
 			element_by_index[node_descs[i].index] = node_list[i]
 		for index in compiled.execution_order:
-			ordered_nodes.append(element_by_index[index])
+			if element_by_index.has(index):
+				ordered_nodes.append(element_by_index[index])
 	else:
 		# Connections (deps and dependants), virtual variable dependencies and
 		# the shared execution order, on this run's elements.
@@ -545,6 +576,8 @@ static func build_state(graph : LoomGraphResource, input_data_map : Dictionary, 
 		ordered_nodes = LoomNodeIO.build_execution_order(node_list, instances)
 		if not order_changed:
 			compiled.store_order(node_descs, node_list, ordered_nodes)
+		if listed != null:
+			ordered_nodes = ordered_nodes.filter(func(element): return listed.has(element.name))
 
 
 	# Construct EvaluationContext for subgraph

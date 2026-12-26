@@ -205,7 +205,11 @@ func test_library_and_script_find_the_same_cells() -> void:
 			scripted.world.tick()
 			LoomAccel.force_script = false
 			var difference := _first_difference(_snapshot(native.world), _snapshot(scripted.world))
-			var same_margin : bool = var_to_bytes(native.world._targets_margin) == var_to_bytes(scripted.world._targets_margin)
+			# With the library a world skips the passes that would change nothing
+			# (LoomKernels.world_reach_signature), so its margin, which a pass
+			# leaves behind, is only compared when both have run as many.
+			var same_margin : bool = native.world.target_updates != scripted.world.target_updates \
+					or var_to_bytes(native.world._targets_margin) == var_to_bytes(scripted.world._targets_margin)
 			var same_wanted : bool = var_to_bytes(native.world._targets_wanted) == var_to_bytes(scripted.world._targets_wanted)
 			if not difference.is_empty() or not same_margin or not same_wanted or native.events != scripted.events:
 				assert_str(difference).override_failure_message("world %d, tick %d: %s" % [case, tick, difference]).is_empty()
@@ -213,5 +217,6 @@ func test_library_and_script_find_the_same_cells() -> void:
 				assert_bool(same_wanted).override_failure_message("world %d, tick %d: the wanted cells differ" % [case, tick]).is_true()
 				assert_bool(native.events == scripted.events).override_failure_message("world %d, tick %d: generated and cleaned-up cells differ" % [case, tick]).is_true()
 				return
-		assert_int(native.world.target_updates).is_equal(scripted.world.target_updates)
+		assert_int(native.world.target_updates).is_less_equal(scripted.world.target_updates)
+		assert_int(native.world.target_updates).override_failure_message("world %d: the library skipped no pass" % case).is_less(scripted.world.target_updates)
 		assert_int(native.events.size()).override_failure_message("world %d generated nothing" % case).is_greater(20)

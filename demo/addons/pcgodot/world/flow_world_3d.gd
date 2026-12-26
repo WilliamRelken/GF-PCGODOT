@@ -147,6 +147,9 @@ class CellRecord:
 	## levels in parent_levels; worked out once per set of levels.
 	var parents : Array[Vector3i] = []
 	var parent_levels : PackedInt32Array = PackedInt32Array()
+	## Centre of the cell's execution bounds, in the world of _centre_bounds.
+	var centre : Vector3 = Vector3.ZERO
+	var has_centre : bool = false
 	var has_parents : bool = false
 
 var _cells : Dictionary = {}		# Vector3i key -> CellRecord
@@ -165,6 +168,12 @@ var _targets_wanted : Dictionary = {}	# wanted key -> the sources (by index) tha
 # How far (XZ) a source may move before some cell changes sides of a
 # generation or cleanup radius. Gathered while the pass tests distances.
 var _targets_margin : float = 0.0
+var _targets_signature = null
+var _tick_compiled : LoomCompiledGraph = null
+# Where the sources were when the queued cells last took their priority, and
+# the world the cells' centres were worked out in.
+var _priority_positions := PackedVector3Array()
+var _centre_bounds := AABB()
 # No queued cell could be started when _fill_active last looked, and nothing
 # that could change that has happened since.
 var _queue_idle : bool = false
@@ -399,6 +408,13 @@ func queue_bounds(aabb : AABB) -> void:
 ## starts and steps cells until frame_budget_ms is spent on `clock`.
 ## Called from _process in OnLoad and Runtime mode; tests call it directly.
 func tick() -> void:
+	# Asking for the compiled graph checks that the graph is still the one it
+	# was compiled from, which reads all of it: once per tick is enough.
+	_tick_compiled = LoomCompiledGraph.for_graph(graph) if graph != null else null
+	_tick()
+	_tick_compiled = null
+
+func _tick() -> void:
 	last_tick_elements = 0
 	last_tick_started = 0
 	last_tick_cleaned = 0
@@ -472,6 +488,8 @@ func get_generation_radius(level : int) -> float:
 # --- Internals: records ----------------------------------------------------------------------
 
 func _compiled() -> LoomCompiledGraph:
+	if _tick_compiled != null:
+		return _tick_compiled
 	return LoomCompiledGraph.for_graph(graph) if graph != null else null
 
 # The Unbounded level has a single cell, (0, 0), whatever coordinate is asked.
@@ -640,7 +658,11 @@ func _fill_active() -> void:
 
 func _parents_ready(record : CellRecord, levels : PackedInt32Array) -> bool:
 	var ready := true
-	for parent_key in _parent_keys(levels, record.level, record.coord):
+	if not record.has_parents or record.parent_levels != levels:
+		record.parents = _parent_keys(levels, record.level, record.coord)
+		record.parent_levels = levels
+		record.has_parents = true
+	for parent_key in record.parents:
 		var parent : CellRecord = _cells.get(parent_key)
 		if parent == null:
 			parent = _new_record(parent_key.x, Vector2i(parent_key.y, parent_key.z))
@@ -777,9 +799,18 @@ func _update_runtime_targets() -> void:
 		if moved < _targets_margin * 0.98 - 0.01:
 			_refresh_queued_priorities(positions)
 			return
+		# Past the margin a source may still not have crossed the reach of any
+		# cell (among hundreds of cells one edge is always near): the pass
+		# would find what the last one found.
+		var signature = _reach_signature(srcs, levels)
+		if signature != null and signature == _targets_signature:
+			_refresh_queued_priorities(positions)
+			return
 	_targets_settings = settings
 	_targets_positions = positions
+	_priority_positions = positions
 	_targets_margin = INF
+	_targets_signature = _reach_signature(srcs, levels)
 	target_updates += 1
 	var wanted := {}	# key -> priority distance
 	var wanted_by := {}	# key -> indices of the sources that want it
@@ -889,17 +920,67 @@ func _update_runtime_targets() -> void:
 		_targets_margin = 0.0
 	_targets_dirty = false
 
+# Which cells are within the generation radius and which within the cleanup
+# radius of each source, on every level, as one number (see
+# LoomKernels.world_reach_signature). The full pass decides from these two
+# sets and from the cells the world holds, so while the number and the cells
+# stay the same its outcome does too. Null when it cannot be told this way
+# (no library, a window cut down to MAX_RUNTIME_CELLS_PER_LEVEL, a position
+# that is not a number): the pass then runs as before.
+func _reach_signature(srcs : Array, levels : PackedInt32Array):
+	if not LoomAccel.has_kernels():
+		return null
+	var signature := 0
+	for level in levels:
+		var base_radius := get_generation_radius(level)
+		var cleanup_radius := base_radius * cleanup_radius_multiplier
+		for source_index in srcs.size():
+			var src : Dictionary = srcs[source_index]
+			var p : Vector3 = src.position
+			if is_nan(p.x) or is_nan(p.z) or is_inf(p.x) or is_inf(p.z):
+				return null
+			for r in [base_radius * float(src.radius_scale), cleanup_radius * float(src.radius_scale)]:
+				if is_nan(r):
+					return null
+				if level == UNBOUNDED:
+					signature = signature * 31 + (1 if LoomWorldGrid.distance_to_footprint(p, world_bounds) <= r else 2)
+					continue
+				if is_inf(r) or r < 0.0:
+					signature = signature * 31 + (3 if r > 0.0 else 4)
+					continue
+				if level <= 0 or level >= 1048576:
+					return null
+				var x0 := int(maxf(ceilf((p.x - r) / level) - 1.0, floorf(world_bounds.position.x / level)))
+				var x1 := int(minf(floorf((p.x + r) / level), ceilf(world_bounds.end.x / level) - 1.0))
+				var z0 := int(maxf(ceilf((p.z - r) / level) - 1.0, floorf(world_bounds.position.z / level)))
+				var z1 := int(minf(floorf((p.z + r) / level), ceilf(world_bounds.end.z / level) - 1.0))
+				if float(x1 - x0 + 1) * float(z1 - z0 + 1) > float(MAX_RUNTIME_CELLS_PER_LEVEL):
+					return null
+				signature = ClassDB.class_call_static(&"LoomKernels", &"world_reach_signature", p, r, level, world_bounds, x0, x1, z0, z1, signature)
+	return signature
+
 # Between full passes: the queued cells the sources want take their priority
 # from where the sources that want them are now, as the full pass would give
 # them.
 func _refresh_queued_priorities(positions : PackedVector3Array) -> void:
+	# Sources that have not moved give the priorities the cells already have.
+	if positions == _priority_positions:
+		return
+	_priority_positions = positions
+	var same_world := world_bounds == _centre_bounds
+	_centre_bounds = world_bounds
 	for key in _cells:
 		var record : CellRecord = _cells[key]
 		if record.state != CellState.Queued or not _targets_wanted.has(key):
 			continue
+		if not record.has_centre or not same_world:
+			record.centre = get_cell_bounds(record.level, record.coord).get_center()
+			record.has_centre = true
+		var c := record.centre
 		var nearest := INF
 		for source_index in _targets_wanted[key]:
-			nearest = minf(nearest, _center_distance(positions[source_index], record.level, record.coord))
+			var p := positions[source_index]
+			nearest = minf(nearest, Vector2(p.x - c.x, p.z - c.z).length())
 		record.distance = nearest
 
 static func _note_wanted_by(wanted_by : Dictionary, key : Vector3i, source_index : int) -> void:

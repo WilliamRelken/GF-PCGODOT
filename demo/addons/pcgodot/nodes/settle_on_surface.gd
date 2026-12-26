@@ -50,6 +50,15 @@ func execute( ctx : LoomData.EvaluationContext ):
 	var sink := float( getSettingValue( ctx, "sink", 0.0 ) )
 	var discard : bool = getSettingValue( ctx, "discard_misses", false )
 
+	var settled = _settle_natively( surface, positions, rotations, scales, footprint, follow, steepest, sink, discard )
+	if settled != null:
+		out_data.registerStream( LoomData.AttrPosition, settled[0], LoomData.DataType.Vector )
+		out_data.registerStream( LoomData.AttrRotation, settled[1], LoomData.DataType.Vector )
+		if settled[2].size() < n:
+			out_data = out_data.filter( settled[2] )
+		set_output( 0, out_data )
+		return
+
 	var out_pos := PackedVector3Array()
 	var out_rot := PackedVector3Array()
 	out_pos.resize( n )
@@ -108,3 +117,22 @@ func execute( ctx : LoomData.EvaluationContext ):
 	if keep.size() < n:
 		out_data = out_data.filter( keep )
 	set_output( 0, out_data )
+
+## The loop of execute() worked out by LoomKernels over a plain heightfield
+## (what Get Surface Data gives for a terrain). Returns [positions, rotations,
+## rows kept], or null when the loop has to run.
+static func _settle_natively( surface : LoomSpatial, positions : PackedVector3Array, rotations : PackedVector3Array, scales : PackedVector3Array,
+		footprint : Vector2, follow : float, steepest : float, sink : float, discard : bool ):
+	if not LoomAccel.has_kernels() or surface.get_script() != LoomHeightfieldSurface:
+		return null
+	return ClassDB.class_call_static( &"LoomKernels", &"settle_on_heightfield", {
+		"heights": surface.heights,
+		"width": surface.width,
+		"depth": surface.depth,
+		"cell_size": surface.cell_size,
+		"origin": surface.origin,
+		"transform": surface.transform,
+		"inverse": surface._inv,
+		"normal_basis": surface.transform.basis.inverse().transposed(),
+		"tolerance": surface.vertical_tolerance,
+	}, positions, rotations, scales, footprint, follow, steepest, sink, discard )

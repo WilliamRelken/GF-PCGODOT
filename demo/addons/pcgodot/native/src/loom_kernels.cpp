@@ -523,6 +523,11 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("rows_touched", "centers_a", "sizes_a", "centers_b", "sizes_b", "return_hit"), &LoomKernels::rows_touched);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("merge_streams", "stream_tables", "storage", "canonical"), &LoomKernels::merge_streams);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("sample_heightfield_grid", "query"), &LoomKernels::sample_heightfield_grid);
+	ClassDB::bind_static_method("LoomKernels",
+			D_METHOD("settle_on_heightfield", "surface", "positions", "rotations", "sizes", "footprint", "follow", "steepest", "sink", "discard"),
+			&LoomKernels::settle_on_heightfield);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("world_reach_signature", "source", "radius", "level", "world", "x0", "x1", "z0", "z1", "signature"),
+			&LoomKernels::world_reach_signature);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("rows_owned", "positions", "min", "max"), &LoomKernels::rows_owned);
 	ClassDB::bind_static_method("LoomKernels",
 			D_METHOD("world_cells_near", "source", "radius", "level", "world", "x0", "x1", "z0", "z1", "wanted", "wanted_by", "source_index", "margin"),
@@ -2756,6 +2761,161 @@ Variant LoomKernels::sample_heightfield_grid(const Dictionary &p_query) {
 	return result;
 }
 
+namespace {
+
+// Vector3.normalized().
+inline Vector3 normalized_of(const Vector3 &p_vector) {
+	const real_t length_squared = p_vector.x * p_vector.x + p_vector.y * p_vector.y + p_vector.z * p_vector.z;
+	if (length_squared == 0) {
+		return Vector3();
+	}
+	const real_t length = std::sqrt(length_squared);
+	return Vector3(p_vector.x / length, p_vector.y / length, p_vector.z / length);
+}
+
+inline real_t length_squared_of(const Vector3 &p_vector) {
+	return p_vector.x * p_vector.x + p_vector.y * p_vector.y + p_vector.z * p_vector.z;
+}
+
+// clampf() of the script.
+inline double clamp_d(double p_value, double p_low, double p_high) {
+	return p_value < p_low ? p_low : (p_value > p_high ? p_high : p_value);
+}
+
+} // namespace
+
+Variant LoomKernels::settle_on_heightfield(const Dictionary &p_surface, const PackedVector3Array &p_positions, const PackedVector3Array &p_rotations,
+		const PackedVector3Array &p_sizes, const Vector2 &p_footprint, double p_follow, double p_steepest, double p_sink, bool p_discard) {
+	Variant heights_v, width_v, depth_v, cell_size_v, origin_v, transform_v, inverse_v, normal_basis_v, tolerance_v;
+	if (!entry_of(p_surface, "heights", Variant::PACKED_FLOAT32_ARRAY, heights_v) || !entry_of(p_surface, "width", Variant::INT, width_v) ||
+			!entry_of(p_surface, "depth", Variant::INT, depth_v) || !entry_of(p_surface, "cell_size", Variant::FLOAT, cell_size_v) ||
+			!entry_of(p_surface, "origin", Variant::VECTOR3, origin_v) || !entry_of(p_surface, "transform", Variant::TRANSFORM3D, transform_v) ||
+			!entry_of(p_surface, "inverse", Variant::TRANSFORM3D, inverse_v) || !entry_of(p_surface, "normal_basis", Variant::BASIS, normal_basis_v) ||
+			!entry_of(p_surface, "tolerance", Variant::FLOAT, tolerance_v)) {
+		return Variant();
+	}
+	const PackedFloat32Array heights = heights_v;
+	HeightGrid grid;
+	grid.width = width_v;
+	grid.depth = depth_v;
+	if (grid.width < 0 || grid.depth < 0 || grid.width > 65536 || grid.depth > 65536 || heights.size() != grid.width * grid.depth) {
+		return Variant();
+	}
+	grid.heights = heights.ptr();
+	grid.cell_size = cell_size_v;
+	grid.origin = origin_v;
+	const Transform3D transform = transform_v;
+	const Transform3D inverse = inverse_v;
+	grid.basis = transform.basis;
+	grid.translation = transform.origin;
+	grid.inverse_basis = inverse.basis;
+	grid.inverse_translation = inverse.origin;
+	grid.normal_basis = normal_basis_v;
+	grid.tolerance = tolerance_v;
+
+	const int64_t count = p_positions.size();
+	const int64_t rotation_count = p_rotations.size();
+	const int64_t size_count = p_sizes.size();
+	if ((rotation_count > 1 && rotation_count != count) || (size_count > 1 && size_count != count)) {
+		return Variant();
+	}
+	PackedVector3Array out_positions;
+	PackedVector3Array out_rotations;
+	out_positions.resize(count);
+	out_rotations.resize(count);
+	std::vector<int32_t> keep;
+	keep.reserve((size_t)count);
+	const Vector3 *positions = p_positions.ptr();
+	const Vector3 *rotations = p_rotations.ptr();
+	const Vector3 *sizes = p_sizes.ptr();
+	Vector3 *positions_out = out_positions.ptrw();
+	Vector3 *rotations_out = out_rotations.ptrw();
+	const double footprint_x = (double)p_footprint.x;
+	const double footprint_y = (double)p_footprint.y;
+	for (int64_t i = 0; i < count; i++) {
+		const Vector3 p = positions[i];
+		const Vector3 euler = rotation_count > 0 ? rotations[rotation_count > 1 ? i : 0] : Vector3();
+		const Vector3 size = size_count > 0 ? sizes[size_count > 1 ? i : 0] : Vector3(1, 1, 1);
+		positions_out[i] = p;
+		rotations_out[i] = euler;
+		Vector3 middle;
+		Vector3 unused;
+		if (!grid.project_vertical((double)p.x, (double)p.z, middle, unused)) {
+			if (!p_discard) {
+				keep.push_back((int32_t)i);
+			}
+			continue;
+		}
+		keep.push_back((int32_t)i);
+		Basis basis = Basis::from_euler(radians_of(euler));
+		const Vector3 axis_x = Vector3(basis.rows[0][0], basis.rows[1][0], basis.rows[2][0]);
+		Vector3 along = Vector3(axis_x.x, 0, axis_x.z);
+		along = (double)length_squared_of(along) > 1e-8 ? normalized_of(along) : Vector3(1, 0, 0);
+		const Vector3 across = Vector3(-along.z, 0, along.x);
+		const double wide_x = std::fabs(footprint_x * (double)size.x);
+		const double wide_z = std::fabs(footprint_y * (double)size.z);
+		const double half_x = wide_x > 0.001 ? wide_x : 0.001;
+		const double half_z = wide_z > 0.001 ? wide_z : 0.001;
+		const double centre = (double)middle.y;
+		const real_t reach_x = (real_t)half_x;
+		const real_t reach_z = (real_t)half_z;
+		const Vector3 ends[4] = {
+			Vector3(along.x * reach_x, along.y * reach_x, along.z * reach_x),
+			Vector3(-along.x * reach_x, -along.y * reach_x, -along.z * reach_x),
+			Vector3(across.x * reach_z, across.y * reach_z, across.z * reach_z),
+			Vector3(-across.x * reach_z, -across.y * reach_z, -across.z * reach_z),
+		};
+		float found[4] = { middle.y, middle.y, middle.y, middle.y };
+		for (int e = 0; e < 4; e++) {
+			Vector3 hit;
+			if (grid.project_vertical((double)p.x + (double)ends[e].x, (double)p.z + (double)ends[e].z, hit, unused)) {
+				found[e] = hit.y;
+			}
+		}
+		if (p_follow > 0.0) {
+			const double rise_x = clamp_d(((double)found[0] - (double)found[1]) / (2.0 * half_x), -p_steepest, p_steepest);
+			const double rise_z = clamp_d(((double)found[2] - (double)found[3]) / (2.0 * half_z), -p_steepest, p_steepest);
+			const real_t rx = (real_t)rise_x;
+			const real_t rz = (real_t)rise_z;
+			// Vector3.UP - along * rise_x - across * rise_z, one operation after the other.
+			Vector3 normal = Vector3((real_t)0 - along.x * rx, (real_t)1 - along.y * rx, (real_t)0 - along.z * rx);
+			normal = Vector3(normal.x - across.x * rz, normal.y - across.y * rz, normal.z - across.z * rz);
+			normal = normalized_of(normal);
+			const Vector3 axis_y = Vector3(basis.rows[0][1], basis.rows[1][1], basis.rows[2][1]);
+			const Vector3 up = (double)axis_y.dot(normal) < 0.99999 ? normalized_of(axis_y.slerp(normal, (real_t)p_follow)) : axis_y;
+			const real_t lean = along.dot(up);
+			Vector3 forward = Vector3(along.x - up.x * lean, along.y - up.y * lean, along.z - up.z * lean);
+			forward = (double)length_squared_of(forward) > 1e-8 ? normalized_of(forward) : axis_x;
+			const Vector3 side = normalized_of(forward.cross(up));
+			basis = Basis(forward, up, side);
+			rotations_out[i] = degrees_of(euler_yxz_of(basis));
+		}
+		const Vector3 up_axis = Vector3(basis.rows[0][1], basis.rows[1][1], basis.rows[2][1]);
+		double y = centre;
+		if ((double)up_axis.y > 0.05) {
+			for (int e = 0; e < 4; e++) {
+				const double plane_rise = -((double)up_axis.x * (double)ends[e].x + (double)up_axis.z * (double)ends[e].z) / (double)up_axis.y;
+				const double candidate = (double)found[e] - plane_rise;
+				y = y < candidate ? y : candidate;
+			}
+		}
+		positions_out[i] = Vector3(p.x, (real_t)(y - p_sink * std::fabs((double)size.y)), p.z);
+	}
+	if (grid.odd) {
+		return Variant();
+	}
+	PackedInt32Array out_keep;
+	out_keep.resize((int64_t)keep.size());
+	if (!keep.empty()) {
+		std::memcpy(out_keep.ptrw(), keep.data(), keep.size() * sizeof(int32_t));
+	}
+	Array result;
+	result.push_back(out_positions);
+	result.push_back(out_rotations);
+	result.push_back(out_keep);
+	return result;
+}
+
 PackedInt32Array LoomKernels::rows_owned(const PackedVector3Array &p_positions, const Vector3 &p_min, const Vector3 &p_max) {
 	const int64_t count = p_positions.size();
 	const Vector3 *positions = p_positions.ptr();
@@ -2956,6 +3116,54 @@ static inline float length_2d(float p_x, float p_y) {
 	const float xx = p_x * p_x;
 	const float yy = p_y * p_y;
 	return std::sqrt((float)(xx + yy));
+}
+
+int64_t LoomKernels::world_reach_signature(const Vector3 &p_source, double p_radius, int64_t p_level, const AABB &p_world, int64_t p_x0, int64_t p_x1,
+		int64_t p_z0, int64_t p_z1, int64_t p_signature) {
+	uint64_t h = (uint64_t)p_signature;
+	const auto mix = [&h](uint64_t p_value) {
+		h ^= p_value + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+		h *= 0xff51afd7ed558ccdULL;
+		h ^= h >> 33;
+	};
+	mix((uint64_t)p_level);
+	mix((uint64_t)p_x0);
+	mix((uint64_t)p_x1);
+	mix((uint64_t)p_z0);
+	mix((uint64_t)p_z1);
+	const float world_low_x = p_world.position.x;
+	const float world_low_z = p_world.position.z;
+	const float world_high_x = (float)(p_world.position.x + p_world.size.x);
+	const float world_high_z = (float)(p_world.position.z + p_world.size.z);
+	const float side = (float)p_level;
+	for (int64_t cz = p_z0; cz <= p_z1; cz++) {
+		const float box_low_z = (float)(cz * p_level);
+		const float box_high_z = (float)(box_low_z + side);
+		const float low_z = box_low_z > world_low_z ? box_low_z : world_low_z;
+		float high_z = box_high_z < world_high_z ? box_high_z : world_high_z;
+		high_z = high_z > low_z ? high_z : low_z;
+		const float size_z = (float)(high_z - low_z);
+		if (size_z <= 0.0f) {
+			continue;
+		}
+		const float offset_z = footprint_offset(p_source.z, low_z, size_z);
+		for (int64_t cx = p_x0; cx <= p_x1; cx++) {
+			const float box_low_x = (float)(cx * p_level);
+			const float box_high_x = (float)(box_low_x + side);
+			const float low_x = box_low_x > world_low_x ? box_low_x : world_low_x;
+			float high_x = box_high_x < world_high_x ? box_high_x : world_high_x;
+			high_x = high_x > low_x ? high_x : low_x;
+			const float size_x = (float)(high_x - low_x);
+			if (size_x <= 0.0f) {
+				continue;
+			}
+			const double distance = (double)length_2d(footprint_offset(p_source.x, low_x, size_x), offset_z);
+			if (distance <= p_radius) {
+				mix((uint64_t)cx * 0x100000001b3ULL + (uint64_t)cz);
+			}
+		}
+	}
+	return (int64_t)h;
 }
 
 double LoomKernels::world_cells_near(const Vector3 &p_source, double p_radius, int64_t p_level, const AABB &p_world, int64_t p_x0, int64_t p_x1,

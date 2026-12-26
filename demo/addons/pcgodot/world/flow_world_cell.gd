@@ -26,6 +26,9 @@ var coord : Vector2i = Vector2i.ZERO
 var bounds : AABB = AABB()
 var hierarchy_level : int = 0
 var run_nodes : Dictionary = {}
+## Node name -> true: the nodes of this level and the coarser nodes they read.
+## An evaluation of the cell makes no other element. Null when not known.
+var needed_nodes = null
 var capture_nodes : Array = []
 var variables : Dictionary = {}
 
@@ -42,6 +45,7 @@ static func for_graph(graph : LoomGraphResource, cell_level : int, cell_coord : 
 		var plan := compiled.level_plan(cell_level)
 		cell.run_nodes = plan["run"]
 		cell.capture_nodes = plan["capture"]
+		cell.needed_nodes = plan["needed"]
 	return cell
 
 ## Dictionary key of a cell: Vector3i(level, x, z).

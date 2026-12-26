@@ -364,7 +364,10 @@ func level_plan(level : int) -> Dictionary:
 			preseed.append(src)
 		if src_level == level and LoomWorldGrid.is_coarser(level, dst_level) and not capture.has(src):
 			capture.append(src)
-	plan = { "run": run, "preseed": preseed, "capture": capture }
+	var needed := run.duplicate()
+	for node_name in preseed:
+		needed[node_name] = true
+	plan = { "run": run, "preseed": preseed, "capture": capture, "needed": needed }
 	_level_plans[level] = plan
 	return plan
 

@@ -333,6 +333,7 @@ func begin_cell( cell : LoomWorldCell, preseeded : Dictionary = {}, time_sliced 
 	elif ctx.get_meta( LoomExecutor.THREADED_META, false ):
 		executor.mode = LoomExecutor.Mode.THREADED
 	executor.node_filter = cell.node_filter()
+	executor.only_nodes = cell.needed_nodes
 	executor.preseeded = preseeded
 	executor.capture_nodes = cell.capture_nodes
 	last_cell = cell

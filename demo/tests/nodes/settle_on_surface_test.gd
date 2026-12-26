@@ -95,3 +95,36 @@ func test_misses_pass_or_are_dropped() -> void:
 func test_needs_surface_data() -> void:
 	var node = _run(_points(PackedVector3Array([Vector3.ZERO])), _points(PackedVector3Array([Vector3.ZERO])), Vector2(1, 1), 1.0)
 	assert_object(_out(node)).is_null()
+
+## The library and the script give the same bytes, over rough ground, with
+## turned, tilted and scaled points, points off the edge, and every setting.
+func test_library_and_script_agree_exactly() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261
+	var heights := PackedFloat32Array()
+	for z in range(33):
+		for x in range(33):
+			heights.append(sin(x * 0.7) * 2.0 + cos(z * 0.45) * 3.0 + rng.randf_range(-0.4, 0.4))
+	for surface_transform in [Transform3D.IDENTITY, Transform3D(Basis(Vector3.UP, 0.6), Vector3(3.5, -2.0, 7.25))]:
+		var surface := LoomData.Data.new()
+		surface.shape = LoomHeightfieldSurface.new(heights, 33, 33, 1.5, Vector3(-4.0, 1.0, -6.0), surface_transform)
+		var positions := PackedVector3Array()
+		var rotations := PackedVector3Array()
+		var sizes := PackedVector3Array()
+		for i in range(600):
+			positions.append(Vector3(rng.randf_range(-12.0, 52.0), rng.randf_range(-5.0, 30.0), rng.randf_range(-14.0, 50.0)))
+			rotations.append(Vector3(rng.randf_range(-35.0, 35.0), rng.randf_range(-180.0, 180.0), rng.randf_range(-35.0, 35.0)) if i % 7 != 0 else Vector3(0, 90, 0))
+			sizes.append(Vector3(rng.randf_range(0.3, 3.0), rng.randf_range(0.3, 3.0), rng.randf_range(0.3, 3.0)))
+		for case in [[Vector2(1.5, 0.2), 1.0, 0.05, false, true, true], [Vector2(0.7, 0.7), 0.0, 0.08, true, true, true],
+				[Vector2(0.5, 0.75), 0.7, 0.15, false, false, true], [Vector2(0.6, 0.6), 0.5, 0.0, true, true, false], [Vector2(0.0, 2.0), 0.3, -0.1, false, false, false]]:
+			var points := _points(positions, rotations if case[4] else PackedVector3Array(), sizes if case[5] else PackedVector3Array())
+			var native := _out(_run(points, surface, case[0], case[1], case[2], case[3]))
+			LoomAccel.force_script = true
+			var script := _out(_run(points, surface, case[0], case[1], case[2], case[3]))
+			LoomAccel.force_script = false
+			assert_int(native.size()).is_equal(script.size())
+			assert_bool(native.size() > 100).is_true()
+			assert_bool(native.getVector3Container(LoomData.AttrPosition).to_byte_array() == script.getVector3Container(LoomData.AttrPosition).to_byte_array()).is_true()
+			assert_bool(native.getVector3Container(LoomData.AttrRotation).to_byte_array() == script.getVector3Container(LoomData.AttrRotation).to_byte_array()).is_true()
