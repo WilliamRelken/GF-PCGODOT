@@ -25,7 +25,7 @@ made more or less likely by how far it is from the nearest tree or solid
 | 1 | 32 m | Tall firs and pines (6 trees) | the slope and large patches of noise |
 | 2 | 32 m | Young firs and pines, 4 to 11 m (6 trees) | the gaps between tall trees, clear of their trunks |
 | 3 | 32 m | Boulders, then mossy rocks (13) | clear of trunks and young trees (rocks also of boulders) |
-| 4 | 32 m | Logs (2) | room to lie between trees and rocks |
+| 4 | 32 m | Logs (2, each in four rolls) | room to lie between trees and rocks |
 | 5 | 32 m | Stumps (2) | clear of trees, rocks and logs |
 | 6 | 32 m | Fallen branches and bark | mostly within a few metres of a trunk, off the solids |
 | 7 | 16 m | Bushes, fir and pine saplings | the gaps between trees, off the solids |
@@ -76,8 +76,10 @@ the blue channel of the third holds the height).
 
 Trunks, rocks, logs and stumps use the same layers at their foot
 (`shaders/ground_blend.gdshaderinc`): the lowest centimetres of each are drawn
-as the forest floor beside them, with a broken edge and lit like the ground,
-so there is no hard line where something goes into the ground. For this the
+as the forest floor beside them and lit like the ground. Where the two meet
+they interlock like the ground's own layers: the ground fills the cracks of
+the surface first and leaves its ridges showing, and above that line the
+surface is soiled by the ground, less and less over three times the height. For this the
 scene hands their materials the height of the ground as a texture when it
 starts (`_tell_materials_about_the_ground` in `forest_realistic.gd`).
 

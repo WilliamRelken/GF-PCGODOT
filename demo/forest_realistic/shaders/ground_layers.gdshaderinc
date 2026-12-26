@@ -33,6 +33,8 @@ struct Ground {
 	vec3 normal_map;
 	float occlusion;
 	float roughness;
+	// Height of the surface within its layer, 0 to 1.
+	float height;
 };
 
 // The ground at a place: `up` is the Y of its normal (1 on level ground),
@@ -70,7 +72,7 @@ Ground ground_at(vec2 xz, float up, float away, vec2 dx, vec2 dy, bool with_norm
 
 	// Far away each map is also read much larger, which hides its repeat.
 	float far = smoothstep(18.0, 70.0, away) * 0.75;
-	Ground ground = Ground(vec3(0.0), vec3(0.0), 0.0, 0.0);
+	Ground ground = Ground(vec3(0.0), vec3(0.0), 0.0, 0.0, 0.0);
 	float total = 0.0;
 	for (int i = 0; i < LAYERS; i++) {
 		float share = level[i] - (highest - layer_depth);
@@ -89,6 +91,7 @@ Ground ground_at(vec2 xz, float up, float away, vec2 dx, vec2 dy, bool with_norm
 			}
 			ground.occlusion += arm[i].r * share;
 			ground.roughness += arm[i].g * share;
+			ground.height += arm[i].b * share;
 			total += share;
 		}
 	}
@@ -98,5 +101,6 @@ Ground ground_at(vec2 xz, float up, float away, vec2 dx, vec2 dy, bool with_norm
 	ground.normal_map /= total;
 	ground.occlusion /= total;
 	ground.roughness /= total;
+	ground.height /= total;
 	return ground;
 }

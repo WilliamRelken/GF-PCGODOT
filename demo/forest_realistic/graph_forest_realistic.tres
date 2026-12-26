@@ -1,311 +1,304 @@
 [gd_resource type="Resource" script_class="LoomGraphResource" format=3]
 
-[ext_resource type="Script" path="res://addons/pcgodot/spawn/flow_mesh_spawn_entry.gd" id="1_212uj"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_A.res" id="2_qfbmx"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_A.res" id="3_33o7h"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_A.res" id="4_n0dsg"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_A.res" id="5_t4ax6"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_A.res" id="6_30lxa"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_A.res" id="7_6m8uk"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_B.res" id="8_gi3u7"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_B.res" id="9_4j6ah"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_B.res" id="10_xsqhr"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_B.res" id="11_uvfwt"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_B.res" id="12_3dyx7"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_B.res" id="13_07i45"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_C.res" id="14_o17xg"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_C.res" id="15_c61ij"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_C.res" id="16_fo2ph"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_C.res" id="17_nngld"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_C.res" id="18_jx78a"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_C.res" id="19_upxfs"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_far.res" id="20_jfmcq"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_far.res" id="21_kfego"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_far.res" id="22_x4hnk"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_far.res" id="23_dkdn2"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_far.res" id="24_nfs6l"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_far.res" id="25_4i2o1"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_A.res" id="26_6w340"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_A.res" id="27_8oog2"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_A.res" id="28_rhiw2"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_A.res" id="29_26u21"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_A.res" id="30_pvnha"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_A.res" id="31_31lxy"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_B.res" id="32_5gn5e"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_B.res" id="33_hbxkx"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_B.res" id="34_rugq0"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_B.res" id="35_pclwv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_B.res" id="36_7suog"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_B.res" id="37_wdmft"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_far.res" id="38_lauon"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_far.res" id="39_uhovv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_far.res" id="40_p2wnm"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_far.res" id="41_4oxu7"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_far.res" id="42_lju2y"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_far.res" id="43_b0jcx"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/boulder.res" id="44_wyv33"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_01.res" id="45_hpg82"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_02.res" id="46_3m3oo"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_03.res" id="47_r3tpi"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_04.res" id="48_b2lg1"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_05.res" id="49_yk4uk"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_06.res" id="50_djjge"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_07.res" id="51_2tv7k"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_08.res" id="52_fswtv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_09.res" id="53_148vg"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_10.res" id="54_3471j"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_11.res" id="55_s64cs"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_12.res" id="56_jfbsk"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_13.res" id="57_jxhyw"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dead_trunk.res" id="58_e4nat"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/log_2.res" id="59_73ye4"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_1.res" id="60_0ke2g"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_2.res" id="61_vanxq"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_a.res" id="62_2e8w2"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_b.res" id="63_ccbyv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_c.res" id="64_4roew"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_a.res" id="65_ch3fl"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_b.res" id="66_yfsnp"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_c.res" id="67_jjyru"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_d.res" id="68_u7p1i"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_a_A.res" id="69_m8yw4"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_b_A.res" id="70_lgfu2"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_c_A.res" id="71_cp844"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_d_A.res" id="72_5vmuj"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_a_B.res" id="73_3ydfv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_b_B.res" id="74_cjkgj"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_c_B.res" id="75_h0f85"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_d_B.res" id="76_5gmw7"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_A.res" id="77_wnl6r"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_A.res" id="78_h8esb"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_A.res" id="79_3xs60"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_a_A.res" id="80_uatmc"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_b_A.res" id="81_xo1m7"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_c_A.res" id="82_731co"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_B.res" id="83_vcac7"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_B.res" id="84_n0372"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_B.res" id="85_y2avg"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_a_B.res" id="86_vnfs8"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_b_B.res" id="87_wpwko"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_c_B.res" id="88_g2hlm"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_A.res" id="89_x2rlf"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_A.res" id="90_qfjn6"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_A.res" id="91_lhalm"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_A.res" id="92_ip5e0"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_B.res" id="93_h0huf"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_B.res" id="94_uv6ye"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_B.res" id="95_qabwi"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_B.res" id="96_12n0g"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_a_A.res" id="97_ovrra"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_e_A.res" id="98_h2xw6"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_f_A.res" id="99_e1hh6"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_a_A.res" id="100_qmapo"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_b_A.res" id="101_tl7u3"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_a_A.res" id="102_27eyv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_b_A.res" id="103_2e8xi"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_a_B.res" id="104_anofq"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_e_B.res" id="105_ks57e"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_f_B.res" id="106_dmg57"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_a_B.res" id="107_6ptn5"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_b_B.res" id="108_hq5ts"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_a_B.res" id="109_3k5ww"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_b_B.res" id="110_jlifx"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_a_A.res" id="111_6qup6"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_b_A.res" id="112_c4cio"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_c_A.res" id="113_33hvn"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_e_A.res" id="114_4df2t"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_a_A.res" id="115_k1ph8"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_b_A.res" id="116_bnmhq"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_a_B.res" id="117_vbmja"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_b_B.res" id="118_v63mp"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_c_B.res" id="119_kq3cv"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_e_B.res" id="120_vrfbr"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_a_B.res" id="121_kdbts"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_b_B.res" id="122_60ntu"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_a.res" id="123_wyan3"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_b.res" id="124_i4dcn"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_c.res" id="125_20w23"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_A.res" id="126_hxe0c"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_A.res" id="127_8b3by"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_A.res" id="128_8kvfk"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_A.res" id="129_3enhn"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_A.res" id="130_l4c3h"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_A.res" id="131_vx1j5"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_A.res" id="132_j3r0y"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_A.res" id="133_818lf"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_B.res" id="134_8t45w"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_B.res" id="135_30ke7"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_B.res" id="136_esnqu"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_B.res" id="137_8t4yd"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_B.res" id="138_i2eoi"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_B.res" id="139_7cuwg"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_B.res" id="140_lxgud"]
-[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_B.res" id="141_8ug22"]
-[ext_resource type="Script" path="res://addons/pcgodot/graph_input_parameter.gd" id="142_p42u5"]
-[ext_resource type="Script" path="res://addons/pcgodot/flow_graph_resource.gd" id="143_kbjdi"]
-
-[sub_resource type="Resource" id="Resource_oj6fh"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("2_qfbmx")
-weight = 3.0
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_f7nd3"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("3_33o7h")
-weight = 4.0
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_k0e7m"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("4_n0dsg")
-weight = 4.0
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_c8y3h"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("5_t4ax6")
-weight = 2.0
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_ejuvq"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("6_30lxa")
-weight = 2.5
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_hugh5"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("7_6m8uk")
-weight = 2.5
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_i3m5x"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("8_gi3u7")
-weight = 3.0
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_fmkan"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("9_4j6ah")
-weight = 4.0
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_u0t2q"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("10_xsqhr")
-weight = 4.0
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_etm35"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("11_uvfwt")
-weight = 2.0
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_ngycj"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("12_3dyx7")
-weight = 2.5
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_6054g"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("13_07i45")
-weight = 2.5
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 80.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
+[ext_resource type="Script" path="res://addons/pcgodot/spawn/flow_mesh_spawn_entry.gd" id="1_6m8uk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_A.res" id="2_gi3u7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_A.res" id="3_4j6ah"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_A.res" id="4_xsqhr"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_A.res" id="5_uvfwt"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_A.res" id="6_3dyx7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_A.res" id="7_07i45"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_B.res" id="8_o17xg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_B.res" id="9_c61ij"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_B.res" id="10_fo2ph"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_B.res" id="11_nngld"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_B.res" id="12_jx78a"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_B.res" id="13_upxfs"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_C.res" id="14_jfmcq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_C.res" id="15_kfego"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_C.res" id="16_x4hnk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_C.res" id="17_dkdn2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_C.res" id="18_nfs6l"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_C.res" id="19_4i2o1"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_a_far.res" id="20_6w340"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_b_far.res" id="21_8oog2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fir_c_far.res" id="22_rhiw2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_a_far.res" id="23_26u21"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_b_far.res" id="24_pvnha"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pine_c_far.res" id="25_31lxy"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_A.res" id="26_5gn5e"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_A.res" id="27_hbxkx"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_A.res" id="28_rugq0"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_A.res" id="29_pclwv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_A.res" id="30_7suog"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_A.res" id="31_wdmft"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_B.res" id="32_lauon"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_B.res" id="33_uhovv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_B.res" id="34_p2wnm"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_B.res" id="35_4oxu7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_B.res" id="36_lju2y"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_B.res" id="37_b0jcx"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_a_far.res" id="38_wyv33"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_b_far.res" id="39_hpg82"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngfir_c_far.res" id="40_3m3oo"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_a_far.res" id="41_r3tpi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_b_far.res" id="42_b2lg1"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/youngpine_c_far.res" id="43_yk4uk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/boulder.res" id="44_djjge"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_01.res" id="45_2tv7k"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_02.res" id="46_fswtv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_03.res" id="47_148vg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_04.res" id="48_3471j"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_05.res" id="49_s64cs"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_06.res" id="50_jfbsk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_07.res" id="51_jxhyw"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_08.res" id="52_e4nat"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_09.res" id="53_73ye4"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_10.res" id="54_0ke2g"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_11.res" id="55_vanxq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_12.res" id="56_2e8w2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/rock_13.res" id="57_ccbyv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dead_trunk.res" id="58_4roew"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dead_trunk_r1.res" id="59_ch3fl"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dead_trunk_r2.res" id="60_yfsnp"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dead_trunk_r3.res" id="61_jjyru"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/log_2.res" id="62_u7p1i"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/log_2_r1.res" id="63_m8yw4"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/log_2_r2.res" id="64_lgfu2"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/log_2_r3.res" id="65_cp844"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_1.res" id="66_5vmuj"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stump_2.res" id="67_3ydfv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_a.res" id="68_cjkgj"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_b.res" id="69_h0f85"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/branch_c.res" id="70_5gmw7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_a.res" id="71_wnl6r"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_b.res" id="72_h8esb"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_c.res" id="73_3xs60"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bark_d.res" id="74_uatmc"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_a_A.res" id="75_xo1m7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_b_A.res" id="76_731co"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_c_A.res" id="77_vcac7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_d_A.res" id="78_n0372"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_a_B.res" id="79_y2avg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_b_B.res" id="80_vnfs8"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_c_B.res" id="81_wpwko"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/bush_d_B.res" id="82_g2hlm"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_A.res" id="83_x2rlf"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_A.res" id="84_qfjn6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_A.res" id="85_lhalm"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_a_A.res" id="86_ip5e0"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_b_A.res" id="87_h0huf"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_c_A.res" id="88_uv6ye"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_a_B.res" id="89_qabwi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_b_B.res" id="90_12n0g"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sapling_c_B.res" id="91_ovrra"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_a_B.res" id="92_h2xw6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_b_B.res" id="93_e1hh6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/pinesap_c_B.res" id="94_qmapo"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_A.res" id="95_tl7u3"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_A.res" id="96_27eyv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_A.res" id="97_2e8xi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_A.res" id="98_anofq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_a_B.res" id="99_ks57e"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_b_B.res" id="100_dmg57"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_c_B.res" id="101_6ptn5"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/fern_d_B.res" id="102_hq5ts"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_a_A.res" id="103_3k5ww"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_e_A.res" id="104_jlifx"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_f_A.res" id="105_6qup6"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_a_A.res" id="106_c4cio"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_b_A.res" id="107_33hvn"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_a_A.res" id="108_4df2t"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_b_A.res" id="109_k1ph8"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_a_B.res" id="110_bnmhq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_e_B.res" id="111_vbmja"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/nettle_f_B.res" id="112_v63mp"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_a_B.res" id="113_kq3cv"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/shrub_b_B.res" id="114_vrfbr"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_a_B.res" id="115_kdbts"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/periwinkle_b_B.res" id="116_60ntu"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_a_A.res" id="117_wyan3"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_b_A.res" id="118_i4dcn"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_c_A.res" id="119_20w23"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_e_A.res" id="120_hxe0c"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_a_A.res" id="121_8b3by"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_b_A.res" id="122_8kvfk"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_a_B.res" id="123_3enhn"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/weed_b_B.res" id="124_l4c3h"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_c_B.res" id="125_vx1j5"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/dandelion_e_B.res" id="126_j3r0y"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_a_B.res" id="127_818lf"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/sorrel_b_B.res" id="128_8t45w"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_a.res" id="129_30ke7"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_b.res" id="130_esnqu"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/stone_c.res" id="131_8t4yd"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_A.res" id="132_i2eoi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_A.res" id="133_7cuwg"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_A.res" id="134_lxgud"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_A.res" id="135_8ug22"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_A.res" id="136_p42u5"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_A.res" id="137_kbjdi"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_A.res" id="138_oj6fh"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_A.res" id="139_f7nd3"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_a_B.res" id="140_k0e7m"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_small_b_B.res" id="141_c8y3h"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_b_B.res" id="142_ejuvq"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_mid_c_B.res" id="143_hugh5"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_a_B.res" id="144_i3m5x"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_b_B.res" id="145_fmkan"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_tall_c_B.res" id="146_u0t2q"]
+[ext_resource type="ArrayMesh" path="res://forest_realistic/meshes/grass_large_b_B.res" id="147_etm35"]
+[ext_resource type="Script" path="res://addons/pcgodot/graph_input_parameter.gd" id="148_ngycj"]
+[ext_resource type="Script" path="res://addons/pcgodot/flow_graph_resource.gd" id="149_6054g"]
 
 [sub_resource type="Resource" id="Resource_3jkyx"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("14_o17xg")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("2_gi3u7")
 weight = 3.0
-cast_shadow = 0
-visibility_range_begin = 80.0
-visibility_range_begin_margin = 12.0
-visibility_range_end = 150.0
-visibility_range_end_margin = 12.0
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ux2bx"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("15_c61ij")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("3_4j6ah")
 weight = 4.0
-cast_shadow = 0
-visibility_range_begin = 80.0
-visibility_range_begin_margin = 12.0
-visibility_range_end = 150.0
-visibility_range_end_margin = 12.0
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_uxr0h"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("16_fo2ph")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("4_xsqhr")
+weight = 4.0
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rpk63"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("5_uvfwt")
+weight = 2.0
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2ppp0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("6_3dyx7")
+weight = 2.5
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_scji5"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("7_07i45")
+weight = 2.5
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4x1xt"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("8_o17xg")
+weight = 3.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_vwp6w"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("9_c61ij")
+weight = 4.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_oxpxx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("10_fo2ph")
+weight = 4.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_nnpu6"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("11_nngld")
+weight = 2.0
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_icjkq"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("12_jx78a")
+weight = 2.5
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a3qw3"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("13_upxfs")
+weight = 2.5
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 80.0
+visibility_range_end_margin = 8.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_520tm"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("14_jfmcq")
+weight = 3.0
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cvito"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("15_kfego")
 weight = 4.0
 cast_shadow = 0
 visibility_range_begin = 80.0
@@ -315,10 +308,23 @@ visibility_range_end_margin = 12.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_rpk63"]
+[sub_resource type="Resource" id="Resource_vnajc"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("17_nngld")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("16_x4hnk")
+weight = 4.0
+cast_shadow = 0
+visibility_range_begin = 80.0
+visibility_range_begin_margin = 12.0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7fqge"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("17_dkdn2")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 80.0
@@ -328,10 +334,10 @@ visibility_range_end_margin = 12.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_2ppp0"]
+[sub_resource type="Resource" id="Resource_m0iwx"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("18_jx78a")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("18_nfs6l")
 weight = 2.5
 cast_shadow = 0
 visibility_range_begin = 80.0
@@ -341,10 +347,10 @@ visibility_range_end_margin = 12.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_scji5"]
+[sub_resource type="Resource" id="Resource_j0bk5"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("19_upxfs")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("19_4i2o1")
 weight = 2.5
 cast_shadow = 0
 visibility_range_begin = 80.0
@@ -354,10 +360,10 @@ visibility_range_end_margin = 12.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_4x1xt"]
+[sub_resource type="Resource" id="Resource_dhfiv"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("20_jfmcq")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("20_6w340")
 weight = 3.0
 cast_shadow = 0
 visibility_range_begin = 126.0
@@ -365,10 +371,10 @@ visibility_range_begin_margin = 6.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_vwp6w"]
+[sub_resource type="Resource" id="Resource_05ytb"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("21_kfego")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("21_8oog2")
 weight = 4.0
 cast_shadow = 0
 visibility_range_begin = 126.0
@@ -376,10 +382,10 @@ visibility_range_begin_margin = 6.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_oxpxx"]
+[sub_resource type="Resource" id="Resource_tf7w2"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("22_x4hnk")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("22_rhiw2")
 weight = 4.0
 cast_shadow = 0
 visibility_range_begin = 126.0
@@ -387,10 +393,10 @@ visibility_range_begin_margin = 6.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_nnpu6"]
+[sub_resource type="Resource" id="Resource_bh2ln"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("23_dkdn2")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("23_26u21")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 126.0
@@ -398,141 +404,86 @@ visibility_range_begin_margin = 6.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_icjkq"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("24_nfs6l")
-weight = 2.5
-cast_shadow = 0
-visibility_range_begin = 126.0
-visibility_range_begin_margin = 6.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_a3qw3"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("25_4i2o1")
-weight = 2.5
-cast_shadow = 0
-visibility_range_begin = 126.0
-visibility_range_begin_margin = 6.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_520tm"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("26_6w340")
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_cvito"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("27_8oog2")
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_vnajc"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("28_rhiw2")
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_7fqge"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("29_26u21")
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_m0iwx"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("30_pvnha")
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_j0bk5"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("31_31lxy")
-visibility_range_end = 26.0
-visibility_range_end_margin = 5.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_dhfiv"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("32_5gn5e")
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 70.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_05ytb"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("33_hbxkx")
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 70.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_tf7w2"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("34_rugq0")
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 70.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_bh2ln"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("35_pclwv")
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 70.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
 [sub_resource type="Resource" id="Resource_3s7i0"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("36_7suog")
-visibility_range_begin = 26.0
-visibility_range_begin_margin = 8.0
-visibility_range_end = 70.0
-visibility_range_end_margin = 8.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("24_pvnha")
+weight = 2.5
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_yvbnx"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("37_wdmft")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("25_31lxy")
+weight = 2.5
+cast_shadow = 0
+visibility_range_begin = 126.0
+visibility_range_begin_margin = 6.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ep614"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("26_5gn5e")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8cbaf"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("27_hbxkx")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_73tug"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("28_rugq0")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mhgsn"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("29_pclwv")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_n2cjf"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("30_7suog")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6btl1"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("31_wdmft")
+visibility_range_end = 26.0
+visibility_range_end_margin = 5.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a7ceg"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("32_lauon")
 visibility_range_begin = 26.0
 visibility_range_begin_margin = 8.0
 visibility_range_end = 70.0
@@ -540,187 +491,134 @@ visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_ep614"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("38_lauon")
-cast_shadow = 0
-visibility_range_begin = 70.0
-visibility_range_begin_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_8cbaf"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("39_uhovv")
-cast_shadow = 0
-visibility_range_begin = 70.0
-visibility_range_begin_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_73tug"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("40_p2wnm")
-cast_shadow = 0
-visibility_range_begin = 70.0
-visibility_range_begin_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_mhgsn"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("41_4oxu7")
-cast_shadow = 0
-visibility_range_begin = 70.0
-visibility_range_begin_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_n2cjf"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("42_lju2y")
-cast_shadow = 0
-visibility_range_begin = 70.0
-visibility_range_begin_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_6btl1"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("43_b0jcx")
-cast_shadow = 0
-visibility_range_begin = 70.0
-visibility_range_begin_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_a7ceg"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("44_wyv33")
-visibility_range_end = 237.99999999999997
-visibility_range_end_margin = 15.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
 [sub_resource type="Resource" id="Resource_aw3jd"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("45_hpg82")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("33_uhovv")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3j7tr"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("46_3m3oo")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("34_p2wnm")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_mwhb6"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("47_r3tpi")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("35_4oxu7")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_slw52"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("48_b2lg1")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("36_lju2y")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_egmx4"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("49_yk4uk")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("37_b0jcx")
+visibility_range_begin = 26.0
+visibility_range_begin_margin = 8.0
+visibility_range_end = 70.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_85wq0"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("50_djjge")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("38_wyv33")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_6t4fb"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("51_2tv7k")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("39_hpg82")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jhwbi"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("52_fswtv")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("40_3m3oo")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_hjrpn"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("53_148vg")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("41_r3tpi")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jfo8n"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("54_3471j")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("42_b2lg1")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vsej3"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("55_s64cs")
-visibility_range_end = 170.0
-visibility_range_end_margin = 15.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("43_yk4uk")
+cast_shadow = 0
+visibility_range_begin = 70.0
+visibility_range_begin_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_lp0th"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("56_jfbsk")
-visibility_range_end = 170.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("44_djjge")
+visibility_range_end = 237.99999999999997
 visibility_range_end_margin = 15.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_p7fgf"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("57_jxhyw")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("45_2tv7k")
 visibility_range_end = 170.0
 visibility_range_end_margin = 15.0
 gi_mode = 0
@@ -728,361 +626,498 @@ custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_byr2w"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("58_e4nat")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("46_fswtv")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5e0hw"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("47_148vg")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_gopwc"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("48_3471j")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4rcxj"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("49_s64cs")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_fovsq"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("50_jfbsk")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_6ggr6"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("51_jxhyw")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_re5j2"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("52_e4nat")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wboor"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("53_73ye4")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7xkn8"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("54_0ke2g")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3rm7p"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("55_vanxq")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_3vdes"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("56_2e8w2")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_j4jj5"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("57_ccbyv")
+visibility_range_end = 170.0
+visibility_range_end_margin = 15.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4twaa"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("58_4roew")
 weight = 3.0
 visibility_range_end = 110.0
 visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_5e0hw"]
+[sub_resource type="Resource" id="Resource_a8awb"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("59_73ye4")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("59_ch3fl")
+weight = 3.0
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4reeh"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("60_yfsnp")
+weight = 3.0
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8j08y"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("61_jjyru")
+weight = 3.0
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jycbx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("62_u7p1i")
 weight = 2.0
 visibility_range_end = 110.0
 visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_gopwc"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("60_0ke2g")
-visibility_range_end = 110.0
-visibility_range_end_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_4rcxj"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("61_vanxq")
-visibility_range_end = 110.0
-visibility_range_end_margin = 10.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_fovsq"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("62_2e8w2")
-cast_shadow = 0
-visibility_range_end = 55.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_6ggr6"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("63_ccbyv")
-cast_shadow = 0
-visibility_range_end = 55.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_re5j2"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("64_4roew")
-cast_shadow = 0
-visibility_range_end = 55.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_wboor"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("65_ch3fl")
-weight = 0.6
-cast_shadow = 0
-visibility_range_end = 55.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_7xkn8"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("66_yfsnp")
-weight = 0.6
-cast_shadow = 0
-visibility_range_end = 55.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_3rm7p"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("67_jjyru")
-weight = 0.6
-cast_shadow = 0
-visibility_range_end = 55.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_3vdes"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("68_u7p1i")
-weight = 0.6
-cast_shadow = 0
-visibility_range_end = 55.0
-visibility_range_end_margin = 8.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_j4jj5"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("69_m8yw4")
-visibility_range_end = 22.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_4twaa"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("70_lgfu2")
-visibility_range_end = 22.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_a8awb"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("71_cp844")
-visibility_range_end = 22.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_4reeh"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("72_5vmuj")
-visibility_range_end = 22.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_8j08y"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("73_3ydfv")
-cast_shadow = 0
-visibility_range_begin = 22.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 64.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_jycbx"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("74_cjkgj")
-cast_shadow = 0
-visibility_range_begin = 22.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 64.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
 [sub_resource type="Resource" id="Resource_ygmyt"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("75_h0f85")
-cast_shadow = 0
-visibility_range_begin = 22.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 64.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("63_m8yw4")
+weight = 2.0
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ugfv7"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("76_5gmw7")
-cast_shadow = 0
-visibility_range_begin = 22.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 64.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("64_lgfu2")
+weight = 2.0
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_m5tcj"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("77_wnl6r")
-visibility_range_end = 20.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("65_cp844")
+weight = 2.0
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_865hq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("78_h8esb")
-visibility_range_end = 20.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("66_5vmuj")
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_r4ibu"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("79_3xs60")
-visibility_range_end = 20.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("67_3ydfv")
+visibility_range_end = 110.0
+visibility_range_end_margin = 10.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3q1ae"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("80_uatmc")
-visibility_range_end = 20.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("68_cjkgj")
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_js2t2"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("81_xo1m7")
-visibility_range_end = 20.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("69_h0f85")
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_8od1w"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("82_731co")
-visibility_range_end = 20.0
-visibility_range_end_margin = 4.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("70_5gmw7")
+cast_shadow = 0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_15bg4"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("83_vcac7")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("71_wnl6r")
+weight = 0.6
 cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_sa1yq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("84_n0372")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("72_h8esb")
+weight = 0.6
 cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_2qtwf"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("85_y2avg")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("73_3xs60")
+weight = 0.6
 cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jhx4t"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("86_vnfs8")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("74_uatmc")
+weight = 0.6
 cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
+visibility_range_end = 55.0
+visibility_range_end_margin = 8.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_knbo2"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("87_wpwko")
-cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("75_xo1m7")
+visibility_range_end = 22.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_lp2qm"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("88_g2hlm")
-cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("76_731co")
+visibility_range_end = 22.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ebael"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("89_x2rlf")
-weight = 2.0
-cast_shadow = 0
-visibility_range_end = 20.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("77_vcac7")
+visibility_range_end = 22.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_fwqfq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("90_qfjn6")
-cast_shadow = 0
-visibility_range_end = 20.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("78_n0372")
+visibility_range_end = 22.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_mvcdw"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("91_lhalm")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("79_y2avg")
 cast_shadow = 0
-visibility_range_end = 20.0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4a6q4"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("92_ip5e0")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("80_vnfs8")
+cast_shadow = 0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_rth57"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("81_wpwko")
+cast_shadow = 0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_o4tsc"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("82_g2hlm")
+cast_shadow = 0
+visibility_range_begin = 22.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 64.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kui51"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("83_x2rlf")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2iisi"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("84_qfjn6")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_a77v4"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("85_lhalm")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mim42"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("86_ip5e0")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_76kx1"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("87_h0huf")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_8cryt"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("88_uv6ye")
+visibility_range_end = 20.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_avfql"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("89_qabwi")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tqm1a"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("90_12n0g")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_yyrnh"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("91_ovrra")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_tahc7"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("92_h2xw6")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ievc0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("93_e1hh6")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sesbv"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("94_qmapo")
+cast_shadow = 0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_kia5s"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("95_tl7u3")
 weight = 2.0
 cast_shadow = 0
 visibility_range_end = 20.0
@@ -1090,254 +1125,91 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_rth57"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("93_h0huf")
-weight = 2.0
-cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_o4tsc"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("94_uv6ye")
-cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_kui51"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("95_qabwi")
-cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_2iisi"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("96_12n0g")
-weight = 2.0
-cast_shadow = 0
-visibility_range_begin = 20.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 52.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_a77v4"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("97_ovrra")
-cast_shadow = 0
-visibility_range_end = 14.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_mim42"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("98_h2xw6")
-cast_shadow = 0
-visibility_range_end = 14.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_76kx1"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("99_e1hh6")
-cast_shadow = 0
-visibility_range_end = 14.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_8cryt"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("100_qmapo")
-cast_shadow = 0
-visibility_range_end = 14.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_avfql"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("101_tl7u3")
-cast_shadow = 0
-visibility_range_end = 14.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_tqm1a"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("102_27eyv")
-cast_shadow = 0
-visibility_range_end = 14.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_yyrnh"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("103_2e8xi")
-cast_shadow = 0
-visibility_range_end = 14.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_tahc7"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("104_anofq")
-cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_ievc0"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("105_ks57e")
-cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_sesbv"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("106_dmg57")
-cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
-[sub_resource type="Resource" id="Resource_kia5s"]
-resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("107_6ptn5")
-cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
-visibility_range_end_margin = 4.0
-gi_mode = 0
-custom_data_attributes = PackedStringArray()
-
 [sub_resource type="Resource" id="Resource_qg1c1"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("108_hq5ts")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("96_27eyv")
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_1c57g"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("109_3k5ww")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("97_2e8xi")
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_quac5"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("110_jlifx")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("98_anofq")
+weight = 2.0
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 20.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_pa8cs"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("111_6qup6")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("99_ks57e")
+weight = 2.0
 cast_shadow = 0
-visibility_range_end = 14.0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_kgpt2"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("112_c4cio")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("100_dmg57")
 cast_shadow = 0
-visibility_range_end = 14.0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_j2uhq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("113_33hvn")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("101_6ptn5")
 cast_shadow = 0
-visibility_range_end = 14.0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_davay"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("114_4df2t")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("102_hq5ts")
+weight = 2.0
 cast_shadow = 0
-visibility_range_end = 14.0
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 52.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ueils"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("115_k1ph8")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("103_3k5ww")
 cast_shadow = 0
 visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
@@ -1346,8 +1218,8 @@ custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_56jyk"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("116_bnmhq")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("104_jlifx")
 cast_shadow = 0
 visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
@@ -1356,68 +1228,58 @@ custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4f44r"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("117_vbmja")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("105_6qup6")
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4a1ig"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("118_v63mp")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("106_c4cio")
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_melwe"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("119_kq3cv")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("107_33hvn")
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_1yj3u"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("120_vrfbr")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("108_4df2t")
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_w1r8d"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("121_kdbts")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("109_k1ph8")
 cast_shadow = 0
-visibility_range_begin = 14.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 38.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jyi3a"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("122_60ntu")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("110_bnmhq")
 cast_shadow = 0
 visibility_range_begin = 14.0
 visibility_range_begin_margin = 4.0
@@ -1428,9 +1290,11 @@ custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_f1snb"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("123_wyan3")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("111_vbmja")
 cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
@@ -1438,9 +1302,11 @@ custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_tbuik"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("124_i4dcn")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("112_v63mp")
 cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
@@ -1448,9 +1314,11 @@ custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_heqfg"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("125_20w23")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("113_kq3cv")
 cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
 visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
@@ -1458,131 +1326,290 @@ custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_hw78k"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("126_hxe0c")
-weight = 2.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("114_vrfbr")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_oxg2d"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("127_8b3by")
-weight = 2.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("115_kdbts")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_sjplj"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("128_8kvfk")
-weight = 2.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("116_60ntu")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4mumt"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("129_3enhn")
-weight = 2.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("117_wyan3")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_nqjij"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("130_l4c3h")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("118_i4dcn")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_8vwoq"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("131_vx1j5")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("119_20w23")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3ehss"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("132_j3r0y")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("120_hxe0c")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_w3d01"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("133_818lf")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("121_8b3by")
 cast_shadow = 0
-visibility_range_end = 16.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_2wlxt"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("134_8t45w")
-weight = 2.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("122_8kvfk")
 cast_shadow = 0
-visibility_range_begin = 16.0
-visibility_range_begin_margin = 4.0
-visibility_range_end = 46.0
+visibility_range_end = 14.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_fu834"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("135_30ke7")
-weight = 2.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("123_3enhn")
 cast_shadow = 0
-visibility_range_begin = 16.0
+visibility_range_begin = 14.0
 visibility_range_begin_margin = 4.0
-visibility_range_end = 46.0
+visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_afswu"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("136_esnqu")
-weight = 2.0
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("124_l4c3h")
 cast_shadow = 0
-visibility_range_begin = 16.0
+visibility_range_begin = 14.0
 visibility_range_begin_margin = 4.0
-visibility_range_end = 46.0
+visibility_range_end = 38.0
 visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_b5edg"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("137_8t4yd")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("125_vx1j5")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cxikd"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("126_j3r0y")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_jcw1i"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("127_818lf")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_qln5v"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("128_8t45w")
+cast_shadow = 0
+visibility_range_begin = 14.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_4p3r3"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("129_30ke7")
+cast_shadow = 0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_m2kmg"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("130_esnqu")
+cast_shadow = 0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_etu2v"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("131_8t4yd")
+cast_shadow = 0
+visibility_range_end = 38.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_brx7g"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("132_i2eoi")
+weight = 2.0
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2d2cd"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("133_7cuwg")
+weight = 2.0
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_5vjb5"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("134_lxgud")
+weight = 2.0
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_hwa1a"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("135_8ug22")
+weight = 2.0
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_d8le0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("136_p42u5")
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_7ubt0"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("137_kbjdi")
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_sv5wh"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("138_oj6fh")
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_mrvlx"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("139_f7nd3")
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_14cmk"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("140_k0e7m")
 weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
@@ -1592,10 +1619,11 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_cxikd"]
+[sub_resource type="Resource" id="Resource_qkdof"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("138_i2eoi")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("141_c8y3h")
+weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
 visibility_range_begin_margin = 4.0
@@ -1604,10 +1632,11 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_jcw1i"]
+[sub_resource type="Resource" id="Resource_t66u8"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("139_7cuwg")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("142_ejuvq")
+weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
 visibility_range_begin_margin = 4.0
@@ -1616,10 +1645,11 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_qln5v"]
+[sub_resource type="Resource" id="Resource_4c780"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("140_lxgud")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("143_hugh5")
+weight = 2.0
 cast_shadow = 0
 visibility_range_begin = 16.0
 visibility_range_begin_margin = 4.0
@@ -1628,10 +1658,46 @@ visibility_range_end_margin = 4.0
 gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_4p3r3"]
+[sub_resource type="Resource" id="Resource_p0al6"]
 resource_name = "Mesh Spawn Entry"
-script = ExtResource("1_212uj")
-mesh = ExtResource("141_8ug22")
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("144_i3m5x")
+cast_shadow = 0
+visibility_range_begin = 16.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 46.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_2iv76"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("145_fmkan")
+cast_shadow = 0
+visibility_range_begin = 16.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 46.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_l5p7l"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("146_u0t2q")
+cast_shadow = 0
+visibility_range_begin = 16.0
+visibility_range_begin_margin = 4.0
+visibility_range_end = 46.0
+visibility_range_end_margin = 4.0
+gi_mode = 0
+custom_data_attributes = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_ckcci"]
+resource_name = "Mesh Spawn Entry"
+script = ExtResource("1_6m8uk")
+mesh = ExtResource("147_etm35")
 cast_shadow = 0
 visibility_range_begin = 16.0
 visibility_range_begin_margin = 4.0
@@ -1641,7 +1707,7 @@ gi_mode = 0
 custom_data_attributes = PackedStringArray()
 
 [resource]
-script = ExtResource("143_kbjdi")
+script = ExtResource("149_6054g")
 data = {
 "frames": [],
 "links": [{
@@ -3243,7 +3309,7 @@ data = {
 "name": &"trees_full_spawn",
 "position": Vector2(1900, 0),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_oj6fh"), SubResource("Resource_f7nd3"), SubResource("Resource_k0e7m"), SubResource("Resource_c8y3h"), SubResource("Resource_ejuvq"), SubResource("Resource_hugh5")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_3jkyx"), SubResource("Resource_ux2bx"), SubResource("Resource_uxr0h"), SubResource("Resource_rpk63"), SubResource("Resource_2ppp0"), SubResource("Resource_scji5")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3254,7 +3320,7 @@ data = {
 "name": &"trees_medium_spawn",
 "position": Vector2(1900, 150),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_i3m5x"), SubResource("Resource_fmkan"), SubResource("Resource_u0t2q"), SubResource("Resource_etm35"), SubResource("Resource_ngycj"), SubResource("Resource_6054g")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_4x1xt"), SubResource("Resource_vwp6w"), SubResource("Resource_oxpxx"), SubResource("Resource_nnpu6"), SubResource("Resource_icjkq"), SubResource("Resource_a3qw3")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3265,7 +3331,7 @@ data = {
 "name": &"trees_light_spawn",
 "position": Vector2(1900, 300),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_3jkyx"), SubResource("Resource_ux2bx"), SubResource("Resource_uxr0h"), SubResource("Resource_rpk63"), SubResource("Resource_2ppp0"), SubResource("Resource_scji5")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_520tm"), SubResource("Resource_cvito"), SubResource("Resource_vnajc"), SubResource("Resource_7fqge"), SubResource("Resource_m0iwx"), SubResource("Resource_j0bk5")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3402,7 +3468,7 @@ data = {
 "name": &"far_trees_picture_spawn",
 "position": Vector2(1900, 300),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_4x1xt"), SubResource("Resource_vwp6w"), SubResource("Resource_oxpxx"), SubResource("Resource_nnpu6"), SubResource("Resource_icjkq"), SubResource("Resource_a3qw3")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_dhfiv"), SubResource("Resource_05ytb"), SubResource("Resource_tf7w2"), SubResource("Resource_bh2ln"), SubResource("Resource_3s7i0"), SubResource("Resource_yvbnx")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3540,7 +3606,7 @@ data = {
 "name": &"young_full_spawn",
 "position": Vector2(1900, 500),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_520tm"), SubResource("Resource_cvito"), SubResource("Resource_vnajc"), SubResource("Resource_7fqge"), SubResource("Resource_m0iwx"), SubResource("Resource_j0bk5")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_ep614"), SubResource("Resource_8cbaf"), SubResource("Resource_73tug"), SubResource("Resource_mhgsn"), SubResource("Resource_n2cjf"), SubResource("Resource_6btl1")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3551,7 +3617,7 @@ data = {
 "name": &"young_medium_spawn",
 "position": Vector2(1900, 650),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_dhfiv"), SubResource("Resource_05ytb"), SubResource("Resource_tf7w2"), SubResource("Resource_bh2ln"), SubResource("Resource_3s7i0"), SubResource("Resource_yvbnx")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_a7ceg"), SubResource("Resource_aw3jd"), SubResource("Resource_3j7tr"), SubResource("Resource_mwhb6"), SubResource("Resource_slw52"), SubResource("Resource_egmx4")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3562,7 +3628,7 @@ data = {
 "name": &"young_picture_spawn",
 "position": Vector2(1900, 800),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_ep614"), SubResource("Resource_8cbaf"), SubResource("Resource_73tug"), SubResource("Resource_mhgsn"), SubResource("Resource_n2cjf"), SubResource("Resource_6btl1")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_85wq0"), SubResource("Resource_6t4fb"), SubResource("Resource_jhwbi"), SubResource("Resource_hjrpn"), SubResource("Resource_jfo8n"), SubResource("Resource_vsej3")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3698,7 +3764,7 @@ data = {
 "name": &"boulders_all_spawn",
 "position": Vector2(1900, 1000),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_a7ceg")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_lp0th")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3823,7 +3889,7 @@ data = {
 "name": &"rocks_all_spawn",
 "position": Vector2(1900, 1300),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_aw3jd"), SubResource("Resource_3j7tr"), SubResource("Resource_mwhb6"), SubResource("Resource_slw52"), SubResource("Resource_egmx4"), SubResource("Resource_85wq0"), SubResource("Resource_6t4fb"), SubResource("Resource_jhwbi"), SubResource("Resource_hjrpn"), SubResource("Resource_jfo8n"), SubResource("Resource_vsej3"), SubResource("Resource_lp0th"), SubResource("Resource_p7fgf")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_p7fgf"), SubResource("Resource_byr2w"), SubResource("Resource_5e0hw"), SubResource("Resource_gopwc"), SubResource("Resource_4rcxj"), SubResource("Resource_fovsq"), SubResource("Resource_6ggr6"), SubResource("Resource_re5j2"), SubResource("Resource_wboor"), SubResource("Resource_7xkn8"), SubResource("Resource_3rm7p"), SubResource("Resource_3vdes"), SubResource("Resource_j4jj5")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -3948,7 +4014,7 @@ data = {
 "name": &"logs_all_spawn",
 "position": Vector2(1900, 1700),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_byr2w"), SubResource("Resource_5e0hw")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_4twaa"), SubResource("Resource_a8awb"), SubResource("Resource_4reeh"), SubResource("Resource_8j08y"), SubResource("Resource_jycbx"), SubResource("Resource_ygmyt"), SubResource("Resource_ugfv7"), SubResource("Resource_m5tcj")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4094,7 +4160,7 @@ data = {
 "name": &"stumps_all_spawn",
 "position": Vector2(1900, 2100),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_gopwc"), SubResource("Resource_4rcxj")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_865hq"), SubResource("Resource_r4ibu")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4247,7 +4313,7 @@ data = {
 "name": &"litter_all_spawn",
 "position": Vector2(1900, 2500),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_fovsq"), SubResource("Resource_6ggr6"), SubResource("Resource_re5j2"), SubResource("Resource_wboor"), SubResource("Resource_7xkn8"), SubResource("Resource_3rm7p"), SubResource("Resource_3vdes")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_3q1ae"), SubResource("Resource_js2t2"), SubResource("Resource_8od1w"), SubResource("Resource_15bg4"), SubResource("Resource_sa1yq"), SubResource("Resource_2qtwf"), SubResource("Resource_jhx4t")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4393,7 +4459,7 @@ data = {
 "name": &"bushes_full_spawn",
 "position": Vector2(1900, 2900),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_j4jj5"), SubResource("Resource_4twaa"), SubResource("Resource_a8awb"), SubResource("Resource_4reeh")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_knbo2"), SubResource("Resource_lp2qm"), SubResource("Resource_ebael"), SubResource("Resource_fwqfq")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4404,7 +4470,7 @@ data = {
 "name": &"bushes_light_spawn",
 "position": Vector2(1900, 3050),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_8j08y"), SubResource("Resource_jycbx"), SubResource("Resource_ygmyt"), SubResource("Resource_ugfv7")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_mvcdw"), SubResource("Resource_4a6q4"), SubResource("Resource_rth57"), SubResource("Resource_o4tsc")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4531,7 +4597,7 @@ data = {
 "name": &"saplings_full_spawn",
 "position": Vector2(1900, 3300),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_m5tcj"), SubResource("Resource_865hq"), SubResource("Resource_r4ibu"), SubResource("Resource_3q1ae"), SubResource("Resource_js2t2"), SubResource("Resource_8od1w")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_kui51"), SubResource("Resource_2iisi"), SubResource("Resource_a77v4"), SubResource("Resource_mim42"), SubResource("Resource_76kx1"), SubResource("Resource_8cryt")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4542,7 +4608,7 @@ data = {
 "name": &"saplings_light_spawn",
 "position": Vector2(1900, 3450),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_15bg4"), SubResource("Resource_sa1yq"), SubResource("Resource_2qtwf"), SubResource("Resource_jhx4t"), SubResource("Resource_knbo2"), SubResource("Resource_lp2qm")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_avfql"), SubResource("Resource_tqm1a"), SubResource("Resource_yyrnh"), SubResource("Resource_tahc7"), SubResource("Resource_ievc0"), SubResource("Resource_sesbv")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4669,7 +4735,7 @@ data = {
 "name": &"ferns_full_spawn",
 "position": Vector2(1900, 3700),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_ebael"), SubResource("Resource_fwqfq"), SubResource("Resource_mvcdw"), SubResource("Resource_4a6q4")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_kia5s"), SubResource("Resource_qg1c1"), SubResource("Resource_1c57g"), SubResource("Resource_quac5")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4680,7 +4746,7 @@ data = {
 "name": &"ferns_light_spawn",
 "position": Vector2(1900, 3850),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_rth57"), SubResource("Resource_o4tsc"), SubResource("Resource_kui51"), SubResource("Resource_2iisi")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_pa8cs"), SubResource("Resource_kgpt2"), SubResource("Resource_j2uhq"), SubResource("Resource_davay")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4807,7 +4873,7 @@ data = {
 "name": &"shade_plants_full_spawn",
 "position": Vector2(1900, 4100),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_a77v4"), SubResource("Resource_mim42"), SubResource("Resource_76kx1"), SubResource("Resource_8cryt"), SubResource("Resource_avfql"), SubResource("Resource_tqm1a"), SubResource("Resource_yyrnh")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_ueils"), SubResource("Resource_56jyk"), SubResource("Resource_4f44r"), SubResource("Resource_4a1ig"), SubResource("Resource_melwe"), SubResource("Resource_1yj3u"), SubResource("Resource_w1r8d")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4818,7 +4884,7 @@ data = {
 "name": &"shade_plants_light_spawn",
 "position": Vector2(1900, 4250),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_tahc7"), SubResource("Resource_ievc0"), SubResource("Resource_sesbv"), SubResource("Resource_kia5s"), SubResource("Resource_qg1c1"), SubResource("Resource_1c57g"), SubResource("Resource_quac5")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_jyi3a"), SubResource("Resource_f1snb"), SubResource("Resource_tbuik"), SubResource("Resource_heqfg"), SubResource("Resource_hw78k"), SubResource("Resource_oxg2d"), SubResource("Resource_sjplj")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4945,7 +5011,7 @@ data = {
 "name": &"light_plants_full_spawn",
 "position": Vector2(1900, 4500),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_pa8cs"), SubResource("Resource_kgpt2"), SubResource("Resource_j2uhq"), SubResource("Resource_davay"), SubResource("Resource_ueils"), SubResource("Resource_56jyk")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_4mumt"), SubResource("Resource_nqjij"), SubResource("Resource_8vwoq"), SubResource("Resource_3ehss"), SubResource("Resource_w3d01"), SubResource("Resource_2wlxt")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -4956,7 +5022,7 @@ data = {
 "name": &"light_plants_light_spawn",
 "position": Vector2(1900, 4650),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_4f44r"), SubResource("Resource_4a1ig"), SubResource("Resource_melwe"), SubResource("Resource_1yj3u"), SubResource("Resource_w1r8d"), SubResource("Resource_jyi3a")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_fu834"), SubResource("Resource_afswu"), SubResource("Resource_b5edg"), SubResource("Resource_cxikd"), SubResource("Resource_jcw1i"), SubResource("Resource_qln5v")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -5063,7 +5129,7 @@ data = {
 "name": &"stones_all_spawn",
 "position": Vector2(1900, 4900),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_f1snb"), SubResource("Resource_tbuik"), SubResource("Resource_heqfg")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_4p3r3"), SubResource("Resource_m2kmg"), SubResource("Resource_etu2v")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -5190,7 +5256,7 @@ data = {
 "name": &"grass_full_spawn",
 "position": Vector2(1900, 5300),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_hw78k"), SubResource("Resource_oxg2d"), SubResource("Resource_sjplj"), SubResource("Resource_4mumt"), SubResource("Resource_nqjij"), SubResource("Resource_8vwoq"), SubResource("Resource_3ehss"), SubResource("Resource_w3d01")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_brx7g"), SubResource("Resource_2d2cd"), SubResource("Resource_5vjb5"), SubResource("Resource_hwa1a"), SubResource("Resource_d8le0"), SubResource("Resource_7ubt0"), SubResource("Resource_sv5wh"), SubResource("Resource_mrvlx")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },
@@ -5201,7 +5267,7 @@ data = {
 "name": &"grass_light_spawn",
 "position": Vector2(1900, 5450),
 "settings": {
-"mesh_entries": Array[ExtResource("1_212uj")]([SubResource("Resource_2wlxt"), SubResource("Resource_fu834"), SubResource("Resource_afswu"), SubResource("Resource_b5edg"), SubResource("Resource_cxikd"), SubResource("Resource_jcw1i"), SubResource("Resource_qln5v"), SubResource("Resource_4p3r3")]),
+"mesh_entries": Array[ExtResource("1_6m8uk")]([SubResource("Resource_14cmk"), SubResource("Resource_qkdof"), SubResource("Resource_t66u8"), SubResource("Resource_4c780"), SubResource("Resource_p0al6"), SubResource("Resource_2iv76"), SubResource("Resource_l5p7l"), SubResource("Resource_ckcci")]),
 "random_seed": 4242,
 "use_vertex_colors": false
 },

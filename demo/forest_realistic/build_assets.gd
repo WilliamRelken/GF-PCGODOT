@@ -31,6 +31,12 @@ func _initialize() -> void:
 		print("build_assets: %d materials" % _materials.size())
 		quit()
 		return
+	if OS.get_environment("FOREST_ONLY_LOGS") == "1":
+		_build_logs(models)
+		for line in _report:
+			print(line)
+		quit()
+		return
 	_build_firs(reduced)
 	_build_saplings(reduced)
 	_build_pines_and_young_trees(reduced)
@@ -653,6 +659,31 @@ func _build_grass(folder : String) -> void:
 			var parts := _load_reduced(folder, "grass_%s_%s" % [clump, band])
 			_save("grass_%s_%s" % [clump, band], [[parts["grass_medium_01"], "grass", false]])
 
+## A log lies along X. Each is saved four times, rolled a quarter further
+## about its own middle each time and sunk as deep as the original, so that
+## logs do not all show the same side.
+func _build_logs(folder : String) -> void:
+	for log in [["dead_tree_trunk", "dead_trunk"], ["dead_tree_trunk_02", "log_2"]]:
+		var found := _gltf_surfaces(folder.path_join("%s/%s_2k.gltf" % [log[0], log[0]]))
+		var surface : Array = _simplified(found.values()[0], 6000)
+		var box := AABB(surface[0][0], Vector3.ZERO)
+		for p in surface[0]:
+			box = box.expand(p)
+		var middle := box.get_center()
+		for quarter in 4:
+			var turn := Basis(Vector3.RIGHT, quarter * PI * 0.5)
+			var rolled := [PackedVector3Array(), PackedVector3Array(), surface[2], surface[3]]
+			var lowest := INF
+			for p in surface[0]:
+				var q : Vector3 = middle + turn * (p - middle)
+				rolled[0].append(q)
+				lowest = minf(lowest, q.y)
+			for i in rolled[0].size():
+				rolled[0][i].y += box.position.y - lowest
+			for n in surface[1]:
+				rolled[1].append(turn * n)
+			_save(log[1] if quarter == 0 else "%s_r%d" % [log[1], quarter], [[rolled, log[1], true]])
+
 # --- Whole models --------------------------------------------------------------------------
 
 ## The meshes of a glTF file by node name, as surfaces with the node's scale applied.
@@ -705,8 +736,7 @@ func _build_models(folder : String) -> void:
 	for stump in [1, 2]:
 		var stumps := _gltf_surfaces(folder.path_join("tree_stump_0%d/tree_stump_0%d_2k.gltf" % [stump, stump]))
 		_save("stump_%d" % stump, [[_simplified(stumps.values()[0], 5000), "stump_%d" % stump, true]])
-	var trunk := _gltf_surfaces(folder.path_join("dead_tree_trunk/dead_tree_trunk_2k.gltf"))
-	_save("dead_trunk", [[_simplified(trunk.values()[0], 6000), "dead_trunk", true]])
+	_build_logs(folder)
 	var branches := _gltf_surfaces(folder.path_join("dry_branches_medium_01/dry_branches_medium_01_2k.gltf"))
 	for name in branches:
 		_save(name.replace("dry_branches_medium_01", "branch"), [[_simplified(branches[name], 1200), "dry_branches", false]])
@@ -731,7 +761,7 @@ func _build_models(folder : String) -> void:
 			_save(label + "_A", [[_simplified(found[name], plant[3]), plant[1], false]])
 			_save(label + "_B", [[_thinned(found[name], plant[4]), plant[1], false]])
 	# More solid things.
-	for solid in [["boulder_01", "boulder", "boulder", 1.0, 6000], ["dead_tree_trunk_02", "log_2", "log_2", 1.0, 6000],
+	for solid in [["boulder_01", "boulder", "boulder", 1.0, 6000],
 			["rock_07", "stone_a", "stone_a", 1.6, 700], ["rock_09", "stone_b", "stone_b", 2.5, 500], ["stone_01", "stone_c", "stone_c", 2.0, 600],
 			["bark_debris_01", "bark", "bark_debris", 1.0, 260]]:
 		var found := _gltf_surfaces(folder.path_join("%s/%s_2k.gltf" % [solid[0], solid[0]]), solid[3])

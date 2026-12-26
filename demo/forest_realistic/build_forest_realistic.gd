@@ -114,6 +114,9 @@ func _entries(list : Array) -> Array[LoomMeshSpawnEntry]:
 ## placed later ends up inside a solid that belongs to the cell next door.
 const REACH := 8.0
 
+## Two logs, each in four rolls (see _build_logs in build_assets.gd).
+const LOGS := ["dead_trunk", "dead_trunk_r1", "dead_trunk_r2", "dead_trunk_r3", "log_2", "log_2_r1", "log_2_r2", "log_2_r3"]
+
 ## Tall trees stand on the low side of their foot (the roots spread 0.7 m), a little into the ground,
 ## and lean up to 3 degrees off straight.
 const TREE_SETTLE := [0.7, 0.7, 0.0, 0.08, 3.0]
@@ -322,7 +325,7 @@ func _rocks_and_deadwood() -> void:
 	# has room whichever way it lies.
 	var logs := _end("logs", _begin("logs", 1700.0, 32.0, 0.007, 0.03, 0.15, 3.0, 53, REACH, true), 1700.0, 0.45, 0.8, 1.3, 53, 1.4, [1.5, 0.2, 1.0, 0.05])
 	logs = _fit("logs", logs, standing, 1700.0)
-	_banded("logs", _own_cell("logs", logs, 1700.0), 1700.0, ["dead_trunk", "log_2"], [3.0, 2.0],
+	_banded("logs", _own_cell("logs", logs, 1700.0), 1700.0, LOGS, [3.0, 3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 2.0],
 		[{ "name": "all", "suffix": "", "begin": 0.0, "end": DEADWOOD_DISTANCE, "shadows": true, "margin": 10.0 }])
 	# What grows later is kept off the log itself: boxes along its length.
 	var lengths : Array[Vector3] = []

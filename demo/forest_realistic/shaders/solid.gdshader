@@ -26,7 +26,13 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = 0.3;
 	Ground ground;
-	float amount = blend_into_ground(world_position, normalize(world_normal), length(VERTEX), ground);
+	float stain;
+	float amount = blend_into_ground(world_position, normalize(world_normal), length(VERTEX), arm.r, ground, stain);
+	if (stain > 0.0) {
+		// Soiled by the ground it stands in, more so the nearer to it.
+		ALBEDO = mix(ALBEDO, mix(ALBEDO, ground.albedo, 0.6) * 0.85, stain * 0.6);
+		ROUGHNESS = mix(ROUGHNESS, max(ROUGHNESS, ground.roughness), stain);
+	}
 	if (amount > 0.0) {
 		ALBEDO = mix(ALBEDO, ground.albedo, amount);
 		AO = mix(AO, ground.occlusion, amount);
