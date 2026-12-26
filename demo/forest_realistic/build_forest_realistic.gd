@@ -9,7 +9,7 @@ const DIR := "res://forest_realistic/"
 ## Distances (metres from the camera to the middle of a cell) at which the
 ## firs change to a lighter version: full, medium, light, two crossed pictures.
 const FIR_MEDIUM := 26.0
-const FIR_LIGHT := 80.0
+const FIR_LIGHT := 62.0
 const FIR_PICTURE := 150.0
 const YOUNG_PICTURE := 70.0
 const UNDERGROWTH_DISTANCE := 52.0
@@ -89,7 +89,7 @@ func _node(node_name : String, template : String, settings : Dictionary, at : Ve
 func _link(from : StringName, to : StringName, to_port : int = 0) -> void:
 	_links.append({ "from_node": from, "from_port": 0, "keep_alive": false, "to_node": to, "to_port": to_port })
 
-func _entry(mesh : Mesh, weight : float, begin : float, end : float, shadows : bool = true, margin : float = 12.0) -> LoomMeshSpawnEntry:
+func _entry(mesh : Mesh, weight : float, begin : float, end : float, shadows : bool = true, margin : float = 12.0, only_shadow : bool = false) -> LoomMeshSpawnEntry:
 	var entry := LoomMeshSpawnEntry.new()
 	entry.mesh = mesh
 	entry.weight = weight
@@ -100,6 +100,8 @@ func _entry(mesh : Mesh, weight : float, begin : float, end : float, shadows : b
 	if end > 0.0:
 		entry.visibility_range_end_margin = margin
 	entry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if only_shadow:
+		entry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	entry.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	return entry
 
@@ -268,6 +270,14 @@ func _banded(prefix : String, from : StringName, row : float, names : Array, wei
 		for i in names.size():
 			entries.append(_entry(_mesh(names[i] + band.suffix), weights[i], band.begin, band.end, band.shadows, band.get("margin", 8.0)))
 		_spawn("%s_%s" % [prefix, band.name], from, row + 150.0 * b, 1900.0, entries)
+		# A band with "shadow" is not drawn into the shadow maps itself: the
+		# lighter version named there is, in its place and unseen. A shadow does
+		# not show the detail of what casts it.
+		if band.has("shadow"):
+			var casters := []
+			for i in names.size():
+				casters.append(_entry(_mesh(names[i] + band.shadow), weights[i], band.begin, band.end, true, band.get("margin", 8.0), true))
+			_spawn("%s_%s_shadow" % [prefix, band.name], from, row + 150.0 * b + 70.0, 2200.0, casters)
 
 var _trunks : StringName
 var _solids : StringName
@@ -277,8 +287,8 @@ func _trees() -> void:
 	var trees := _end("trees", _begin("trees", 0.0, 32.0, 0.04, 0.006, 0.46, 7.0, 11, REACH), 0.0, 0.5, 0.85, 1.3, 11, 0.5, TREE_SETTLE)
 	_trunks = trees
 	_banded("trees", _own_cell("trees", trees, 0.0), 0.0, TALL, [3.0, 4.0, 4.0, 2.0, 2.5, 2.5], [
-		{ "name": "full", "suffix": "_A", "begin": 0.0, "end": FIR_MEDIUM, "shadows": true, "margin": 5.0 },
-		{ "name": "medium", "suffix": "_B", "begin": FIR_MEDIUM, "end": FIR_LIGHT, "shadows": true },
+		{ "name": "full", "suffix": "_A", "begin": 0.0, "end": FIR_MEDIUM, "shadows": false, "shadow": "_B", "margin": 5.0 },
+		{ "name": "medium", "suffix": "_B", "begin": FIR_MEDIUM, "end": FIR_LIGHT, "shadows": false, "shadow": "_C" },
 		{ "name": "light", "suffix": "_C", "begin": FIR_LIGHT, "end": FIR_PICTURE, "shadows": false, "margin": 12.0 },
 	])
 	# Beyond that the trees are pictures, placed per 64 m cell so that the far
@@ -297,7 +307,7 @@ func _young_trees() -> StringName:
 	young = _weigh("young", young, _trunks, 500.0, "tree_gap", 5.0, "density * (0.25 + 1.15 * tree_gap)")
 	young = _fit("young", _end("young", young, 500.0, 0.5, 0.6, 1.1, 17, 0.9, [0.2, 0.2, 0.0, 0.04, 4.0]), _trunks, 500.0)
 	_banded("young", _own_cell("young", young, 500.0), 500.0, YOUNG, _even(YOUNG), [
-		{ "name": "full", "suffix": "_A", "begin": 0.0, "end": FIR_MEDIUM, "shadows": true, "margin": 5.0 },
+		{ "name": "full", "suffix": "_A", "begin": 0.0, "end": FIR_MEDIUM, "shadows": false, "shadow": "_B", "margin": 5.0 },
 		{ "name": "medium", "suffix": "_B", "begin": FIR_MEDIUM, "end": YOUNG_PICTURE, "shadows": true },
 		{ "name": "picture", "suffix": "_far", "begin": YOUNG_PICTURE, "end": 0.0, "shadows": false, "margin": 10.0 },
 	])

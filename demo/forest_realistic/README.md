@@ -83,6 +83,27 @@ surface is soiled by the ground, less and less over three times the height. For 
 scene hands their materials the height of the ground as a texture when it
 starts (`_tell_materials_about_the_ground` in `forest_realistic.gd`).
 
+## What the picture costs
+
+`tools/profile_render.gd` stands at four places on the benchmark route and
+measures the GPU time of a frame with one thing switched off at a time (a kind
+of mesh, the sun's shadow, the ambient occlusion), at the window's size and at
+four times the pixels:
+
+    godot --path demo --resolution 1920x1080 --disable-vsync -s res://forest_realistic/tools/profile_render.gd
+
+Three things it found shape the scene:
+
+- Needle cards are drawn many layers deep, and with ambient occlusion on each
+  layer is shaded twice. The tree crowns therefore read no normal map and no
+  roughness map (`normal_strength = 0`, `fixed_roughness` in
+  `foliage.gdshader`); this alone was a quarter of the frame.
+- A tree near the camera does not cast its own shadow: an unseen copy of its
+  next lighter version does (`"shadow"` in the bands of
+  `build_forest_realistic.gd`).
+- The sun's shadow is not blended between its splits, and the tall trees go
+  to their lightest version at 62 m.
+
 ## Wind
 
 Needles, leaves and grass (`shaders/foliage.gdshader`) and the wood of the

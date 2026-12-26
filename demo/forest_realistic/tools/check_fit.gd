@@ -25,6 +25,8 @@ func _process(_d : float) -> bool:
 		stack.append_array(n.get_children())
 		if not (n is MultiMeshInstance3D):
 			continue
+		if n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue          # an unseen stand-in that only casts the shadow
 		if n.visibility_range_begin > 0.0:
 			continue          # one version of each thing is enough
 		var mm : MultiMesh = n.multimesh

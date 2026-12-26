@@ -97,8 +97,13 @@ func _wood(name : String, stem : String, triplanar : float = 0.0, uv_scale := Ve
 ## and the wood and the needles of a tree always agree.
 const TREE_WIND := { "sway": 0.18, "sway_height": 14.0, "branch_sway": 0.05 }
 
+## Needle cards carry the rounded normals of the whole crown and are drawn
+## without their normal and roughness maps (see foliage.gdshader); the
+## roughness is the one that gives the crowns the brightness they had with
+## the map (rougher than the map's average, which makes them shine grey).
 func _tree_twig(name : String, stem : String, flutter : float, backlight : Color, tint : Color) -> void:
-	var settings := { "flutter": flutter, "backlight": backlight, "flip_back_faces": false, "normal_strength": 0.5, "tint": tint }
+	var settings := { "flutter": flutter, "backlight": backlight, "flip_back_faces": false, "normal_strength": 0.0, "tint": tint,
+		"fixed_roughness": 0.77 if stem == "fir_twig" else 0.68 }
 	settings.merge(TREE_WIND)
 	_foliage(name, stem, settings)
 

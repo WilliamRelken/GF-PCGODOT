@@ -14,6 +14,7 @@ shader_parameter/arm_map = ExtResource("3_okq2q")
 shader_parameter/tint = null
 shader_parameter/alpha_cut = null
 shader_parameter/normal_strength = null
+shader_parameter/fixed_roughness = null
 shader_parameter/backlight = Color(0.16, 0.24, 0.06, 1)
 shader_parameter/flip_back_faces = null
 shader_parameter/flutter = 0.01

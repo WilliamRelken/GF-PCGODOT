@@ -19,6 +19,8 @@ func _process(_d : float) -> bool:
 		stack.append_array(n.get_children())
 		if not (n is MultiMeshInstance3D):
 			continue
+		if n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue          # an unseen stand-in that only casts the shadow
 		var name : String = n.multimesh.mesh.resource_name
 		if not (name.begins_with("fir_") or name.begins_with("pine_")):
 			continue
