@@ -1,12 +1,26 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_albedo.jpg" id="1_cwcxr"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_normal.jpg" id="2_pnfil"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_arm.jpg" id="3_swanm"]
+[ext_resource type="Shader" path="res://forest_realistic/shaders/solid.gdshader" id="1_6turb"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_albedo.jpg" id="2_50rfo"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_arm.jpg" id="3_h0ytx"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_albedo.jpg" id="4_2kh7u"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_arm.jpg" id="5_lm5xl"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_normal.jpg" id="6_78bub"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dry_branches_normal.jpg" id="7_pgmnw"]
 
 [resource]
-albedo_texture = ExtResource("1_cwcxr")
-orm_texture = ExtResource("3_swanm")
-normal_enabled = true
-normal_texture = ExtResource("2_pnfil")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_6turb")
+shader_parameter/ground_albedo = ExtResource("4_2kh7u")
+shader_parameter/ground_normal = ExtResource("6_78bub")
+shader_parameter/ground_arm = ExtResource("5_lm5xl")
+shader_parameter/ground_tile = null
+shader_parameter/rock_tile = null
+shader_parameter/patch_size = null
+shader_parameter/layer_depth = null
+shader_parameter/ground_tint = null
+shader_parameter/terrain_rect = null
+shader_parameter/ground_blend_height = 0.03
+shader_parameter/albedo_map = ExtResource("2_50rfo")
+shader_parameter/normal_map = ExtResource("7_pgmnw")
+shader_parameter/arm_map = ExtResource("3_h0ytx")

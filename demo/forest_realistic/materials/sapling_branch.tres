@@ -1,22 +1,35 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://forest_realistic/shaders/wood.gdshader" id="1_1jxqp"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_albedo.jpg" id="2_ja01n"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_arm.jpg" id="3_q3ocd"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_normal.jpg" id="4_w4tdx"]
+[ext_resource type="Shader" path="res://forest_realistic/shaders/wood.gdshader" id="1_w4tdx"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_albedo.jpg" id="2_u3erj"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_arm.jpg" id="3_dwnxk"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_albedo.jpg" id="4_ahbqt"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_arm.jpg" id="5_n8hcb"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_normal.jpg" id="6_r7053"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/sapling_branch_normal.jpg" id="7_e222i"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_1jxqp")
+shader = ExtResource("1_w4tdx")
 shader_parameter/sway = 0.18
 shader_parameter/sway_height = 14.0
 shader_parameter/branch_sway = 0.05
 shader_parameter/wind_direction = null
 shader_parameter/wind_speed = null
 shader_parameter/wind_strength = null
-shader_parameter/albedo_map = ExtResource("2_ja01n")
-shader_parameter/normal_map = ExtResource("4_w4tdx")
-shader_parameter/arm_map = ExtResource("3_q3ocd")
+shader_parameter/ground_albedo = ExtResource("4_ahbqt")
+shader_parameter/ground_normal = ExtResource("6_r7053")
+shader_parameter/ground_arm = ExtResource("5_n8hcb")
+shader_parameter/ground_tile = null
+shader_parameter/rock_tile = null
+shader_parameter/patch_size = null
+shader_parameter/layer_depth = null
+shader_parameter/ground_tint = null
+shader_parameter/terrain_rect = null
+shader_parameter/ground_blend_height = 0.0
+shader_parameter/albedo_map = ExtResource("2_u3erj")
+shader_parameter/normal_map = ExtResource("7_e222i")
+shader_parameter/arm_map = ExtResource("3_dwnxk")
 shader_parameter/triplanar = 0.0
 shader_parameter/uv_scale = Vector2(1, 1)
 shader_parameter/uv_offset = Vector2(0, 0)

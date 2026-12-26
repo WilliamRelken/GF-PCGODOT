@@ -12,7 +12,7 @@ python3 -I "$here/fetch_polyhaven.py" "$models" gltf 2k fern_02 grass_medium_01 
 	shrub_02 shrub_03 nettle_plant weed_plant_02 periwinkle_plant dandelion_01 shrub_sorrel_01 boulder_01 rock_07 rock_09 stone_01 \
 	dead_tree_trunk_02 bark_debris_01 pine_sapling_small
 python3 -I "$here/fetch_polyhaven.py" "$models" gltf 1k fir_sapling fir_tree_01 fir_sapling_medium pine_sapling_medium pine_tree_01
-python3 -I "$here/fetch_polyhaven.py" "$models" tex 2k forrest_ground_03 forrest_ground_01 mossy_rock
+python3 -I "$here/fetch_polyhaven.py" "$models" tex 2k forrest_ground_03 forrest_ground_01 mossy_rock brown_mud_02 forest_leaves_02 forest_ground_04
 base=https://dl.polyhaven.org/file/ph-assets
 fetch() { [ -s "$2" ] || curl -sS -A "asset-fetch/1.0" -o "$2" "$1"; }
 fetch $base/Models/png/1k/fir_tree_01/fir_tree_01_twig_alpha_1k.png "$models/fir_tree_01/textures/fir_tree_01_twig_alpha_1k.png"

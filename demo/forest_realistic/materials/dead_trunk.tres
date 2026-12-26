@@ -1,12 +1,26 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_albedo.jpg" id="1_4m326"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_normal.jpg" id="2_8we2k"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_arm.jpg" id="3_ih8g6"]
+[ext_resource type="Shader" path="res://forest_realistic/shaders/solid.gdshader" id="1_y3tjv"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_albedo.jpg" id="2_f1wx2"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_arm.jpg" id="3_02vr4"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_albedo.jpg" id="4_iyij0"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_arm.jpg" id="5_jloy3"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_normal.jpg" id="6_fox7m"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/dead_trunk_normal.jpg" id="7_7bpn6"]
 
 [resource]
-albedo_texture = ExtResource("1_4m326")
-orm_texture = ExtResource("3_ih8g6")
-normal_enabled = true
-normal_texture = ExtResource("2_8we2k")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_y3tjv")
+shader_parameter/ground_albedo = ExtResource("4_iyij0")
+shader_parameter/ground_normal = ExtResource("6_fox7m")
+shader_parameter/ground_arm = ExtResource("5_jloy3")
+shader_parameter/ground_tile = null
+shader_parameter/rock_tile = null
+shader_parameter/patch_size = null
+shader_parameter/layer_depth = null
+shader_parameter/ground_tint = null
+shader_parameter/terrain_rect = null
+shader_parameter/ground_blend_height = 0.05
+shader_parameter/albedo_map = ExtResource("2_f1wx2")
+shader_parameter/normal_map = ExtResource("7_7bpn6")
+shader_parameter/arm_map = ExtResource("3_02vr4")

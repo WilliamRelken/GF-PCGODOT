@@ -27,6 +27,10 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT + "meshes"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT + "materials"))
 	_make_materials()
+	if OS.get_environment("FOREST_ONLY_MATERIALS") == "1":
+		print("build_assets: %d materials" % _materials.size())
+		quit()
+		return
 	_build_firs(reduced)
 	_build_saplings(reduced)
 	_build_pines_and_young_trees(reduced)
@@ -49,19 +53,21 @@ func _foliage(name : String, stem : String, settings : Dictionary) -> void:
 		material.set_shader_parameter(key, settings[key])
 	_keep(name, material)
 
-func _solid(name : String, stem : String, triplanar : float = 0.0, uv_scale := Vector3.ONE, uv_offset := Vector3.ZERO) -> void:
-	var material := ORMMaterial3D.new()
-	material.albedo_texture = load(TEX + stem + "_albedo.jpg")
-	material.orm_texture = load(TEX + stem + "_arm.jpg")
-	material.normal_enabled = true
-	material.normal_texture = load(TEX + stem + "_normal.jpg")
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if triplanar > 0.0:
-		material.uv1_triplanar = true
-		material.uv1_scale = Vector3.ONE * triplanar
-	else:
-		material.uv1_scale = uv_scale
-		material.uv1_offset = uv_offset
+## The layered forest floor, which everything that stands in the ground goes
+## over into at its foot (shaders/ground_blend.gdshaderinc). `blend` is the
+## height in metres over which it does.
+func _ground_layers(material : ShaderMaterial, blend : float) -> void:
+	for map in ["albedo", "normal", "arm"]:
+		material.set_shader_parameter("ground_" + map, load(TEX + "ground_layers_%s.jpg" % map))
+	material.set_shader_parameter("ground_blend_height", blend)
+
+func _solid(name : String, stem : String, blend : float = 0.2) -> void:
+	var material := ShaderMaterial.new()
+	material.shader = load(ROOT + "shaders/solid.gdshader")
+	material.set_shader_parameter("albedo_map", load(TEX + stem + "_albedo.jpg"))
+	material.set_shader_parameter("normal_map", load(TEX + stem + "_normal.jpg"))
+	material.set_shader_parameter("arm_map", load(TEX + stem + "_arm.jpg"))
+	_ground_layers(material, blend)
 	_keep(name, material)
 
 ## Bark of a living tree: it sways with the tree's needles, so both take the
@@ -77,6 +83,7 @@ func _wood(name : String, stem : String, triplanar : float = 0.0, uv_scale := Ve
 	material.set_shader_parameter("uv_offset", uv_offset)
 	for key in TREE_WIND:
 		material.set_shader_parameter(key, TREE_WIND[key])
+	_ground_layers(material, 0.3 if triplanar > 0.0 else 0.0)
 	_keep(name, material)
 
 ## One wind for every tree, whatever its size: the lean depends on the height
@@ -111,17 +118,20 @@ func _make_materials() -> void:
 	_wood("pine_trunk", "pine_bark", 0.5)
 	_foliage("fern", "fern", { "sway": 0.05, "sway_height": 0.5, "branch_sway": 0.02, "flutter": 0.008, "backlight": Color(0.20, 0.30, 0.08) })
 	_foliage("grass", "grass", { "sway": 0.06, "sway_height": 0.3, "branch_sway": 0.0, "flutter": 0.004, "backlight": Color(0.22, 0.30, 0.08), "alpha_cut": 0.35 })
-	_solid("rock_set_1", "rock_set_1")
-	_solid("rock_set_2", "rock_set_2")
-	_solid("stump_1", "stump_1")
-	_solid("stump_2", "stump_2")
-	_solid("dead_trunk", "dead_trunk")
-	_solid("dry_branches", "dry_branches")
+	_solid("rock_set_1", "rock_set_1", 0.22)
+	_solid("rock_set_2", "rock_set_2", 0.22)
+	_solid("stump_1", "stump_1", 0.25)
+	_solid("stump_2", "stump_2", 0.25)
+	_solid("dead_trunk", "dead_trunk", 0.05)
+	_solid("dry_branches", "dry_branches", 0.03)
 	_foliage("bush", "bush", { "sway": 0.05, "sway_height": 1.5, "branch_sway": 0.03, "flutter": 0.01, "backlight": Color(0.16, 0.24, 0.06) })
 	for plant in ["shrub", "nettle", "weed", "periwinkle", "dandelion", "sorrel"]:
 		_foliage(plant, plant, { "sway": 0.04, "sway_height": 0.5, "branch_sway": 0.02, "flutter": 0.006, "backlight": Color(0.18, 0.26, 0.07) })
-	for solid in ["boulder", "log_2", "bark_debris", "stone_a", "stone_b", "stone_c"]:
-		_solid(solid, solid)
+	_solid("boulder", "boulder", 0.35)
+	_solid("log_2", "log_2", 0.12)
+	_solid("bark_debris", "bark_debris", 0.02)
+	for stone in ["stone_a", "stone_b", "stone_c"]:
+		_solid(stone, stone, 0.05)
 
 # --- Geometry helpers ----------------------------------------------------------------------
 

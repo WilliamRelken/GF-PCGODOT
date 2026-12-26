@@ -1,12 +1,26 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_albedo.jpg" id="1_87gxc"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_normal.jpg" id="2_ghvjc"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_arm.jpg" id="3_jfp8p"]
+[ext_resource type="Shader" path="res://forest_realistic/shaders/solid.gdshader" id="1_ykhkt"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_albedo.jpg" id="2_qfpdn"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_arm.jpg" id="3_g436u"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_albedo.jpg" id="4_sehtw"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_arm.jpg" id="5_cjt5a"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_normal.jpg" id="6_6cj5u"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/bark_debris_normal.jpg" id="7_7udvv"]
 
 [resource]
-albedo_texture = ExtResource("1_87gxc")
-orm_texture = ExtResource("3_jfp8p")
-normal_enabled = true
-normal_texture = ExtResource("2_ghvjc")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_ykhkt")
+shader_parameter/ground_albedo = ExtResource("4_sehtw")
+shader_parameter/ground_normal = ExtResource("6_6cj5u")
+shader_parameter/ground_arm = ExtResource("5_cjt5a")
+shader_parameter/ground_tile = null
+shader_parameter/rock_tile = null
+shader_parameter/patch_size = null
+shader_parameter/layer_depth = null
+shader_parameter/ground_tint = null
+shader_parameter/terrain_rect = null
+shader_parameter/ground_blend_height = 0.02
+shader_parameter/albedo_map = ExtResource("2_qfpdn")
+shader_parameter/normal_map = ExtResource("7_7udvv")
+shader_parameter/arm_map = ExtResource("3_g436u")

@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://b4ndk4e4c1cwp"
+path.s3tc="res://.godot/imported/ground_layers_normal.jpg-5e287894df5c60a481fc46db93a43b9a.s3tc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://forest_realistic/textures/ground_layers_normal.jpg"
+dest_files=["res://.godot/imported/ground_layers_normal.jpg-5e287894df5c60a481fc46db93a43b9a.s3tc.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/high_quality_mode=0
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=3
+slices/vertical=2

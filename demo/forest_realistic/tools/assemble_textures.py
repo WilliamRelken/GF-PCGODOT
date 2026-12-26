@@ -114,8 +114,49 @@ for asset, out, size in (("boulder_01", "boulder", 1024), ("dead_tree_trunk_02",
         ("rock_07", "stone_a", 512), ("rock_09", "stone_b", 512), ("stone_01", "stone_c", 512)):
     for kind in ("diff", "nor_gl", "arm"):
         copy(asset, "%s_%s_2k.jpg" % (asset, kind), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]), size=size)
-for asset, out in (("forrest_ground_03", "ground_needles"), ("forrest_ground_01", "ground_litter"), ("mossy_rock", "ground_rock")):
-    for kind in ("diff", "nor_gl", "arm"):
-        copy(asset, "%s_%s_2k.jpg" % (asset, kind), "%s_%s.jpg" % (out, {"nor_gl": "normal", "arm": "arm", "diff": "albedo"}[kind]), sub=None, size=2048)
+# The ground is drawn in layers that lie on top of each other (see
+# shaders/ground_layers.gdshaderinc). Each kind of map is one picture of 3 x 2
+# squares that Godot imports as a texture array, in this order:
+GROUND_LAYERS = ("brown_mud_02", "forrest_ground_03", "forest_leaves_02", "forrest_ground_01", "forest_ground_04", "mossy_rock")
+def ground_layers(size=2048):
+    import glob
+    sheets = {kind: Image.new("RGB", (size * 3, size * 2)) for kind in ("albedo", "normal", "arm")}
+    for at, asset in enumerate(GROUND_LAYERS):
+        def read(kind):
+            return Image.open(glob.glob(os.path.join(src, asset, "%s_%s*_2k.jpg" % (asset, kind)))[0])
+        where = ((at % 3) * size, (at // 3) * size)
+        sheets["albedo"].paste(read("diff").convert("RGB").resize((size, size), Image.LANCZOS), where)
+        sheets["normal"].paste(read("nor_gl").convert("RGB").resize((size, size), Image.LANCZOS), where)
+        # Occlusion, roughness, and in place of the unused metal channel the
+        # height of the surface, stretched to the full range: the layers are
+        # blended by it, so that one fills the hollows of another.
+        occlusion, roughness, _ = read("arm").convert("RGB").resize((size, size), Image.LANCZOS).split()
+        height = grey(glob.glob(os.path.join(src, asset, "%s_disp*_2k.*" % asset))[0]).resize((size, size), Image.LANCZOS)
+        low, high = height.getextrema()
+        height = height.point(lambda v: (v - low) * 255.0 / max(high - low, 1))
+        sheets["arm"].paste(Image.merge("RGB", (occlusion, roughness, height)), where)
+    for kind, sheet in sheets.items():
+        out = "ground_layers_%s.jpg" % kind
+        sheet.save(os.path.join(dst, out), quality=88)
+        path = os.path.join(dst, out + ".import")
+        if not os.path.exists(path):
+            open(path, "w").write("""[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+
+[deps]
+
+source_file="res://forest_realistic/textures/%s"
+
+[params]
+
+compress/mode=2
+compress/channel_pack=0
+mipmaps/generate=true
+slices/horizontal=3
+slices/vertical=2
+""" % out)
+ground_layers()
 copy("hdri", "kloofendal_48d_partly_cloudy_puresky_2k.hdr", "sky_partly_cloudy_2k.hdr", sub=None)
 print(len(os.listdir(dst)), "files")

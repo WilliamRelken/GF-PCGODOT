@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode diffuse_burley, cull_disabled;
 
 #include "wind.gdshaderinc"
+#include "ground_blend.gdshaderinc"
 
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -16,6 +17,8 @@ uniform vec2 uv_offset = vec2(0.0);
 
 varying vec3 local_position;
 varying vec3 local_normal;
+varying vec3 world_position;
+varying vec3 world_normal;
 
 void vertex() {
 	local_position = VERTEX;
@@ -27,6 +30,8 @@ void vertex() {
 		BINORMAL = normalize(cross(NORMAL, TANGENT));
 	}
 	VERTEX += wind_offset_local(MODEL_MATRIX, VERTEX, TIME, 0.0);
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
@@ -55,5 +60,15 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 		AO *= 0.35;
+	}
+	// The foot of the stem goes over into the forest floor.
+	Ground ground;
+	float amount = blend_into_ground(world_position, normalize(world_normal), length(VERTEX), ground);
+	if (amount > 0.0) {
+		ALBEDO = mix(ALBEDO, ground.albedo, amount);
+		AO = mix(AO, ground.occlusion, amount);
+		ROUGHNESS = mix(ROUGHNESS, ground.roughness, amount);
+		NORMAL_MAP_DEPTH = 1.0 - amount * 0.7;
+		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, amount * 0.75));
 	}
 }

@@ -60,6 +60,27 @@ Three checks generate the forest and test this (each needs a window):
     godot --path demo -s res://forest_realistic/tools/check_versions.gd   # every version of a tree is the same tree
     godot --path demo -s res://forest_realistic/tools/check_settled.gd    # no tree, rock, log or stump floats
 
+## The ground
+
+The floor is drawn in six layers that lie on top of each other
+(`shaders/ground_layers.gdshaderinc`): bare soil, pine needles, leaf litter
+with moss, grass, gravel, and mossy rock. Large patches of noise and the slope
+say where each layer wants to be (grass in broad flat patches, gravel and rock
+as the ground steepens, litter and bare soil in smaller patches, needles
+everywhere else). Which one shows at a given spot is then decided by height,
+texel by texel: every layer carries the height of its surface, and the highest
+wins, so needles fill the hollows between stones and soil shows through thin
+grass instead of the layers fading into each other. The maps of all layers are
+packed as texture arrays (`textures/ground_layers_*.jpg`, 3 x 2 squares each;
+the blue channel of the third holds the height).
+
+Trunks, rocks, logs and stumps use the same layers at their foot
+(`shaders/ground_blend.gdshaderinc`): the lowest centimetres of each are drawn
+as the forest floor beside them, with a broken edge and lit like the ground,
+so there is no hard line where something goes into the ground. For this the
+scene hands their materials the height of the ground as a texture when it
+starts (`_tell_materials_about_the_ground` in `forest_realistic.gd`).
+
 ## Wind
 
 Needles, leaves and grass (`shaders/foliage.gdshader`) and the wood of the
@@ -94,7 +115,7 @@ attribution required; given here anyway):
 | Stumps | https://polyhaven.com/a/tree_stump_01, https://polyhaven.com/a/tree_stump_02 |
 | Logs | https://polyhaven.com/a/dead_tree_trunk, https://polyhaven.com/a/dead_tree_trunk_02 |
 | Branches, bark | https://polyhaven.com/a/dry_branches_medium_01, https://polyhaven.com/a/bark_debris_01 |
-| Ground | https://polyhaven.com/a/forrest_ground_03, https://polyhaven.com/a/forrest_ground_01, https://polyhaven.com/a/mossy_rock |
+| Ground | https://polyhaven.com/a/forrest_ground_03, https://polyhaven.com/a/forrest_ground_01, https://polyhaven.com/a/brown_mud_02, https://polyhaven.com/a/forest_leaves_02, https://polyhaven.com/a/forest_ground_04, https://polyhaven.com/a/mossy_rock |
 | Sky | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
 
 The meshes are not the originals. The trees come as film models of 0.4 to 7

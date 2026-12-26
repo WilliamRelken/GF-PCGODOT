@@ -1,12 +1,26 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/stone_a_albedo.jpg" id="1_rf1k5"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/stone_a_normal.jpg" id="2_l0bw3"]
-[ext_resource type="Texture2D" path="res://forest_realistic/textures/stone_a_arm.jpg" id="3_1lv1l"]
+[ext_resource type="Shader" path="res://forest_realistic/shaders/solid.gdshader" id="1_jt2ka"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/stone_a_albedo.jpg" id="2_mhoth"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/stone_a_arm.jpg" id="3_14x7w"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_albedo.jpg" id="4_kg3tt"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_arm.jpg" id="5_o5hlx"]
+[ext_resource type="CompressedTexture2DArray" path="res://forest_realistic/textures/ground_layers_normal.jpg" id="6_sjg6x"]
+[ext_resource type="Texture2D" path="res://forest_realistic/textures/stone_a_normal.jpg" id="7_s1e47"]
 
 [resource]
-albedo_texture = ExtResource("1_rf1k5")
-orm_texture = ExtResource("3_1lv1l")
-normal_enabled = true
-normal_texture = ExtResource("2_l0bw3")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_jt2ka")
+shader_parameter/ground_albedo = ExtResource("4_kg3tt")
+shader_parameter/ground_normal = ExtResource("6_sjg6x")
+shader_parameter/ground_arm = ExtResource("5_o5hlx")
+shader_parameter/ground_tile = null
+shader_parameter/rock_tile = null
+shader_parameter/patch_size = null
+shader_parameter/layer_depth = null
+shader_parameter/ground_tint = null
+shader_parameter/terrain_rect = null
+shader_parameter/ground_blend_height = 0.05
+shader_parameter/albedo_map = ExtResource("2_mhoth")
+shader_parameter/normal_map = ExtResource("7_s1e47")
+shader_parameter/arm_map = ExtResource("3_14x7w")
