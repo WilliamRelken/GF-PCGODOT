@@ -411,7 +411,9 @@ func tick() -> void:
 	# Asking for the compiled graph checks that the graph is still the one it
 	# was compiled from, which reads all of it: once per tick is enough.
 	_tick_compiled = LoomCompiledGraph.for_graph(graph) if graph != null else null
+	LoomCompiledGraph.hold(_tick_compiled)
 	_tick()
+	LoomCompiledGraph.release()
 	_tick_compiled = null
 
 func _tick() -> void:

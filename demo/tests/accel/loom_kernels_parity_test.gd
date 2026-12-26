@@ -1792,3 +1792,45 @@ func test_spawn_meshes_batches_match_on_both_backends() -> void:
 		seen.append(batches)
 	assert_int(seen[0].size()).is_equal(3)
 	assert_array(seen[1]).is_equal(seen[0])
+
+## The buffer the library hands a MultiMesh holds, point by point, the
+## transforms of the script's TransformsStream.atIndex(), with Euler angles
+## and with quaternions.
+func test_multimesh_buffer_matches_the_point_transforms() -> void:
+	if not LoomAccel.has_kernels():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77123
+	var positions := PackedVector3Array()
+	var eulers := PackedVector3Array()
+	var sizes := PackedVector3Array()
+	var quats := PackedVector4Array()
+	for i in range(500):
+		positions.append(Vector3(rng.randf_range(-500, 500), rng.randf_range(-50, 50), rng.randf_range(-500, 500)))
+		eulers.append(Vector3(rng.randf_range(-180, 180), rng.randf_range(-180, 180), rng.randf_range(-180, 180)))
+		sizes.append(Vector3(rng.randf_range(0.1, 4), rng.randf_range(0.1, 4), rng.randf_range(-2, 4)))
+		var q := Quaternion.from_euler(Vector3(rng.randf_range(-3, 3), rng.randf_range(-3, 3), rng.randf_range(-3, 3)))
+		quats.append(Vector4(q.x, q.y, q.z, q.w))
+	var picks := PackedInt32Array()
+	for i in range(300):
+		picks.append(rng.randi_range(0, 499))
+	for with_quats in [false, true]:
+		var buffer = ClassDB.class_call_static(&"LoomKernels", &"multimesh_transforms", positions, eulers, sizes, quats if with_quats else PackedVector4Array(), picks)
+		LoomAccel.force_script = true
+		var data := LoomData.Data.new()
+		data.registerStream(LoomData.AttrPosition, positions, LoomData.DataType.Vector)
+		data.registerStream(LoomData.AttrSize, sizes, LoomData.DataType.Vector)
+		if with_quats:
+			data.registerStream(LoomData.AttrRotationQuat, quats, LoomData.DataType.Quaternion)
+		else:
+			data.registerStream(LoomData.AttrRotation, eulers, LoomData.DataType.Vector)
+		var placed : Array[Transform3D] = data.getTransformsStream().transformsAt(picks)
+		LoomAccel.force_script = false
+		var expected := PackedFloat32Array()
+		for t in placed:
+			for axis in 3:
+				var row := Vector3(t.basis.x[axis], t.basis.y[axis], t.basis.z[axis])
+				expected.append_array([row.x, row.y, row.z, t.origin[axis]])
+		assert_int(buffer.size()).is_equal(picks.size() * 12)
+		assert_bool(buffer.to_byte_array() == expected.to_byte_array()).override_failure_message("quaternions %s: the buffers differ" % with_quats).is_true()
+	assert_that(ClassDB.class_call_static(&"LoomKernels", &"multimesh_transforms", positions, eulers, sizes, PackedVector4Array(), PackedInt32Array([500]))).is_null()

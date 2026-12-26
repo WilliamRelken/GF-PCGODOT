@@ -332,6 +332,14 @@ class TransformsStream:
 	func transformsAt( indices : PackedInt32Array ) -> Array[Transform3D]:
 		return _batch( indices, false )
 
+	## The transforms of the points `indices` as the buffer of a MultiMesh that
+	## holds 3D transforms only, or null when the library is not there.
+	func bufferAt( indices : PackedInt32Array ):
+		if not LoomAccel.has_kernels():
+			return null
+		return ClassDB.class_call_static( &"LoomKernels", &"multimesh_transforms", positions, eulers, sizes,
+			quats if use_quats else PackedVector4Array(), indices )
+
 	## atIndex() for every point.
 	func transforms() -> Array[Transform3D]:
 		return _batch( PackedInt32Array(), true )

@@ -78,14 +78,31 @@ static func own_child( element, node : Node, scene_owner : Node, ctx ) -> void:
 ## (see unique_child_name). An unnamed node keeps the auto-name, as before,
 ## unless a sibling holds an auto-name the counter has not reached yet (one
 ## loaded from a saved scene); then it gets a readable name.
-static func add_spawned_child( parent : Node, node : Node ) -> void:
+##
+## `memo` (see auto_name_memo) remembers the parents found free of such
+## siblings, so that a spawner adding many children to one parent looks
+## through its children once and not once per child: the children added since
+## were named from the counter and cannot be ahead of it.
+static func add_spawned_child( parent : Node, node : Node, memo = null ) -> void:
 	if String( node.name ) != "":
 		node.name = unique_child_name( parent, String( node.name ), node )
+		parent.add_child( node )
+	elif memo != null and memo.has( parent.get_instance_id() ):
 		parent.add_child( node )
 	elif _auto_name_may_collide( parent ):
 		parent.add_child( node, true )
 	else:
+		if memo != null:
+			memo[ parent.get_instance_id() ] = true
 		parent.add_child( node )
+
+## The memo of add_spawned_child for one evaluation, kept on its context.
+static func auto_name_memo( ctx ) -> Dictionary:
+	if ctx == null:
+		return {}
+	if not ctx.has_meta( &"flow_auto_name_memo" ):
+		ctx.set_meta( &"flow_auto_name_memo", {} )
+	return ctx.get_meta( &"flow_auto_name_memo" )
 
 ## Renames spawned content `node` (a pooled node already under its parent, or a
 ## node about to be added with add_spawned_child) to `wanted`, or to the first

@@ -127,8 +127,16 @@ func _empty_multimesh( instance : MultiMeshInstance3D, pooled : bool ) -> MultiM
 	return kept
 
 ## Writes the transform (and colour, and custom data) of every point of a batch
-## and returns the transforms in instance order.
-func _write_instances( multimesh : MultiMesh, members : PackedInt32Array, poses : LoomData.TransformsStream, colors, custom ) -> Array[Transform3D]:
+## and returns the transforms in instance order (nothing when `want_placed`
+## is false and they could be written without being listed).
+func _write_instances( multimesh : MultiMesh, members : PackedInt32Array, poses : LoomData.TransformsStream, colors, custom, want_placed : bool = true ) -> Array[Transform3D]:
+	if colors == null and custom == null and not want_placed and not _headless():
+		# Transforms only: the library fills the whole buffer in one go.
+		var buffer = poses.bufferAt( members )
+		if buffer != null:
+			multimesh.instance_count = members.size()
+			multimesh.buffer = buffer
+			return []
 	var placed : Array[Transform3D] = poses.transformsAt( members )
 	multimesh.instance_count = members.size()
 	for slot in members.size():
@@ -139,6 +147,16 @@ func _write_instances( multimesh : MultiMesh, members : PackedInt32Array, poses 
 		if custom != null:
 			multimesh.set_instance_custom_data( slot, LoomSpawnUtil.custom_data_at( custom, point ) )
 	return placed
+
+## Without a renderer (--headless) a MultiMesh forgets what is written to it
+## instance by instance but hands back a buffer it was given whole. What is
+## generated is hashed in that mode (tests, baselines of saved scenes), so
+## there the instances are still written one by one, as they always were.
+static var _is_headless := -1
+static func _headless() -> bool:
+	if _is_headless < 0:
+		_is_headless = 1 if DisplayServer.get_name() == "headless" else 0
+	return _is_headless == 1
 
 ## Replaces the override material: instance colours only show through a
 ## material that reads vertex colour, so one is supplied when asked for. A mesh
@@ -174,7 +192,7 @@ func _place_instance( instance : MultiMeshInstance3D, pooled : bool, parent : No
 	if pooled:
 		LoomSpawnUtil.claim_spawned( self, instance, scene_owner, ctx )
 		return
-	LoomSpawnUtil.add_spawned_child( parent, instance )
+	LoomSpawnUtil.add_spawned_child( parent, instance, LoomSpawnUtil.auto_name_memo( ctx ) )
 	assignSpawnOwner( instance, scene_owner, ctx )
 	if pool != null:
 		LoomSpawnPool.tag( instance, pool_key )
@@ -295,7 +313,7 @@ func _spawn_from_mesh_sources( ctx : LoomData.EvaluationContext, points : LoomDa
 		multimesh.mesh = mesh
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		multimesh.use_colors = colored
-		_write_instances( multimesh, batches[batch_key], poses, colors, null )
+		_write_instances( multimesh, batches[batch_key], poses, colors, null, false )
 		instance.multimesh = multimesh
 		_set_color_material( instance, colored )
 		_place_instance( instance, pooled, parent, scene_owner, pool, pool_key, ctx )
@@ -483,7 +501,7 @@ func _spawn_from_entries( ctx : LoomData.EvaluationContext, points : LoomData.Da
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		multimesh.use_colors = colored
 		multimesh.use_custom_data = not plan.is_empty()
-		var placed : Array[Transform3D] = _write_instances( multimesh, batch.members, poses, colors, null if plan.is_empty() else plan )
+		var placed : Array[Transform3D] = _write_instances( multimesh, batch.members, poses, colors, null if plan.is_empty() else plan, entry.has_collision() )
 		instance.multimesh = multimesh
 
 		# An entry's own material takes precedence over the colour material.

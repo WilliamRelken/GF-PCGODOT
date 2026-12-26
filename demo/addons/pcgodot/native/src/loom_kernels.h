@@ -183,6 +183,13 @@ public:
 	static Variant point_transforms(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
 			const PackedVector3Array &p_sizes, const PackedVector4Array &p_quats, const PackedInt32Array &p_picks, bool p_all);
 
+	/// The transforms point_transforms() gives for `p_picks`, as the buffer of
+	/// a MultiMesh with 3D transforms and neither colours nor custom data
+	/// (12 numbers a point: the three rows of the basis, each followed by its
+	/// part of the origin). Null as for point_transforms().
+	static Variant multimesh_transforms(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+			const PackedVector3Array &p_sizes, const PackedVector4Array &p_quats, const PackedInt32Array &p_picks);
+
 	/// The Euler angles in degrees of quaternions stored as (x, y, z, w).
 	static PackedVector3Array eulers_of_quats(const PackedVector4Array &p_quats);
 

@@ -503,6 +503,8 @@ void LoomKernels::_bind_methods() {
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("block_ids", "blocks", "length"), &LoomKernels::block_ids);
 	ClassDB::bind_static_method("LoomKernels",
 			D_METHOD("point_transforms", "positions", "eulers", "sizes", "quats", "picks", "all"), &LoomKernels::point_transforms);
+	ClassDB::bind_static_method("LoomKernels", D_METHOD("multimesh_transforms", "positions", "eulers", "sizes", "quats", "picks"),
+			&LoomKernels::multimesh_transforms);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("eulers_of_quats", "quats"), &LoomKernels::eulers_of_quats);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("spread_vectors", "values", "count"), &LoomKernels::spread_vectors);
 	ClassDB::bind_static_method("LoomKernels", D_METHOD("symmetric_bounds", "sizes", "count"), &LoomKernels::symmetric_bounds);
@@ -1434,6 +1436,42 @@ Variant LoomKernels::point_transforms(const PackedVector3Array &p_positions, con
 		transforms[k] = Transform3D(point_basis(eulers, quats, sizes, point), positions[point]);
 	}
 	return transforms;
+}
+
+Variant LoomKernels::multimesh_transforms(const PackedVector3Array &p_positions, const PackedVector3Array &p_eulers,
+		const PackedVector3Array &p_sizes, const PackedVector4Array &p_quats, const PackedInt32Array &p_picks) {
+	const int64_t held = p_positions.size();
+	const bool use_quats = !p_quats.is_empty();
+	if (p_sizes.size() != held || (use_quats ? p_quats.size() : p_eulers.size()) != held) {
+		return Variant();
+	}
+	const int64_t count = p_picks.size();
+	const int32_t *picks = p_picks.ptr();
+	for (int64_t k = 0; k < count; k++) {
+		if (picks[k] < 0 || picks[k] >= held) {
+			return Variant();
+		}
+	}
+	PackedFloat32Array buffer;
+	buffer.resize(count * 12);
+	float *to = buffer.ptrw();
+	const Vector3 *positions = p_positions.ptr();
+	const Vector3 *eulers = p_eulers.ptr();
+	const Vector3 *sizes = p_sizes.ptr();
+	const Vector4 *quats = use_quats ? p_quats.ptr() : nullptr;
+	for (int64_t k = 0; k < count; k++) {
+		const int64_t point = picks[k];
+		const Basis basis = point_basis(eulers, quats, sizes, point);
+		const Vector3 &origin = positions[point];
+		float *row = to + k * 12;
+		for (int axis = 0; axis < 3; axis++) {
+			row[axis * 4 + 0] = (float)basis.rows[axis][0];
+			row[axis * 4 + 1] = (float)basis.rows[axis][1];
+			row[axis * 4 + 2] = (float)basis.rows[axis][2];
+			row[axis * 4 + 3] = (float)origin[axis];
+		}
+	}
+	return buffer;
 }
 
 PackedVector3Array LoomKernels::eulers_of_quats(const PackedVector4Array &p_quats) {

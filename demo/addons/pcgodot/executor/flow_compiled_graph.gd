@@ -154,12 +154,17 @@ var _level_plans : Dictionary = {}
 static var compile_count : int = 0
 
 static var _mutex := Mutex.new()
+static var _held : LoomCompiledGraph = null
 
 ## The compiled form of `graph`, compiled now if missing or stale.
 static func for_graph(graph : LoomGraphResource) -> LoomCompiledGraph:
 	if graph == null:
 		return null
 	_mutex.lock()
+	if _held != null and _held.graph_ref != null and _held.graph_ref.get_ref() == graph:
+		var held := _held
+		_mutex.unlock()
+		return held
 	var compiled = graph._flow_compiled
 	if compiled is LoomCompiledGraph and compiled.is_valid_for(graph):
 		_mutex.unlock()
@@ -169,12 +174,28 @@ static func for_graph(graph : LoomGraphResource) -> LoomCompiledGraph:
 	_mutex.unlock()
 	return compiled
 
+## Checking that a compilation still describes its graph reads the whole
+## graph. A caller that has just asked for one and will evaluate the graph
+## many times before anything can edit it (a world, within one tick) holds
+## it: until release() for_graph() returns it for that graph unchecked.
+static func hold(compiled : LoomCompiledGraph) -> void:
+	_mutex.lock()
+	_held = compiled
+	_mutex.unlock()
+
+static func release() -> void:
+	_mutex.lock()
+	_held = null
+	_mutex.unlock()
+
 ## Drops the compiled form of `graph`; the next evaluation compiles it again.
 static func invalidate(graph : LoomGraphResource) -> void:
 	if graph == null:
 		return
 	_mutex.lock()
 	graph._flow_compiled = null
+	if _held != null and _held.graph_ref != null and _held.graph_ref.get_ref() == graph:
+		_held = null
 	_mutex.unlock()
 
 ## True while this compilation still describes `graph`.
